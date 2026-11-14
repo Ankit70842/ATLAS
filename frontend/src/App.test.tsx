@@ -7,7 +7,8 @@ describe('foundation page', () => {
     const html = renderToStaticMarkup(<App />)
     expect(html).toContain('ATLAS')
     expect(html).toContain('Frontend running')
-    expect(html).toContain('<main>')
+    expect(html).toContain('<main')
+    expect(html).toContain('3D Globe Coming in Step 4')
   })
 
   it('clearly states that future functionality is unavailable', () => {

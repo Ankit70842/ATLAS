@@ -1,43 +1,231 @@
+import { useEffect, useState } from 'react'
+import { Icon } from './components/Icon'
+import { IconButton } from './components/ui'
+import { Modal } from './components/Modal'
+import { Sidebar, type Section } from './features/navigation/Sidebar'
+import { Viewport } from './features/viewport/Viewport'
+import { Inspector, InspectorContent } from './features/inspector/Inspector'
+import { LayerPanel } from './features/layers/LayerPanel'
+import { SearchPanel } from './features/search/SearchPanel'
+import { SettingsPanel } from './features/settings/SettingsPanel'
+import { usePreferences } from './hooks/usePreferences'
+import { useMediaQuery } from './hooks/useMediaQuery'
+import { useBackendHealth } from './hooks/useBackendHealth'
+import { StatusBar } from './app/StatusBar'
+
+type Overlay = 'search' | 'settings' | 'layers' | 'navigation' | null
+
 export default function App() {
+  const { preferences, storageAvailable, update, reset } = usePreferences()
+  const { health, retry } = useBackendHealth()
+  const wide = useMediaQuery('(min-width: 1440px)')
+  const desktop = useMediaQuery('(min-width: 1024px)')
+  const compact =
+    preferences.sidebar === 'compact' ||
+    (preferences.sidebar === 'auto' && !wide)
+  const [section, setSection] = useState<Section>('Global View')
+  const [overlay, setOverlay] = useState<Overlay>(null)
+  const [inspectorOpen, setInspectorOpen] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth >= 1440,
+  )
+  useEffect(() => {
+    const shortcut = (event: KeyboardEvent) => {
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === 'k' &&
+        !event.altKey &&
+        !event.repeat
+      ) {
+        event.preventDefault()
+        setInspectorOpen((open) => (desktop ? open : false))
+        setOverlay('search')
+      }
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [desktop])
+  function openOverlay(next: Overlay) {
+    if (!desktop) setInspectorOpen(false)
+    setOverlay(next)
+  }
+  function navigate(next: Section) {
+    setSection(next)
+    setOverlay(null)
+  }
+  const sidebar = (mobile = false) => (
+    <Sidebar
+      section={section}
+      compact={mobile ? false : compact}
+      mobile={mobile}
+      onNavigate={navigate}
+      onSearch={() => openOverlay('search')}
+      onSettings={() => openOverlay('settings')}
+      onLayers={() => openOverlay('layers')}
+      onCollapse={() =>
+        update({ ...preferences, sidebar: compact ? 'expanded' : 'compact' })
+      }
+    />
+  )
   return (
-    <div className="shell">
+    <div
+      className={`app-shell ${compact ? 'sidebar-compact' : ''}`}
+      data-density={preferences.density}
+      data-motion={preferences.motion}
+    >
+      <a className="skip-link" href="#main-workspace">
+        Skip to workspace
+      </a>
       <header className="topbar">
-        <a className="brand" href="/" aria-label="ATLAS home">
-          <span className="mark" aria-hidden="true">
+        <div className="brand-area">
+          <IconButton
+            className="mobile-menu"
+            icon="menu"
+            label="Open navigation"
+            onClick={() => openOverlay('navigation')}
+          />
+          <a className="brand" href="/" title="ATLAS home">
+            <span className="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="m4 26 12-21 12 21M10 20h12M16 5v21" />
+              </svg>
+            </span>
+            <span>
+              ATLAS<span className="brand-subtitle">GLOBAL INTELLIGENCE</span>
+            </span>
+          </a>
+        </div>
+        <div className="toolbar-workspace">
+          <span className="toolbar-divider" />
+          <span className="current-section">{section}</span>
+          <button
+            type="button"
+            className="global-search"
+            onClick={() => openOverlay('search')}
+            title="Open global search"
+          >
+            <Icon name="search" />
+            <span>Global search</span>
+            <kbd aria-hidden="true">Ctrl K</kbd>
+          </button>
+        </div>
+        <div className="toolbar-actions">
+          <span className="feed-badge">
+            <span className="small-dot" />
+            Data feeds not connected
+          </span>
+          <IconButton
+            className="mobile-search"
+            icon="search"
+            label="Open global search"
+            onClick={() => openOverlay('search')}
+          />
+          <IconButton
+            icon="settings"
+            label="Open settings"
+            onClick={() => openOverlay('settings')}
+          />
+          <span
+            className="workspace-avatar"
+            title="Local workspace"
+            aria-label="Local workspace"
+          >
             A
-          </span>{' '}
-          ATLAS
-        </a>
-        <span className="version">DEVELOPMENT / 0.1.0</span>
+          </span>
+        </div>
       </header>
-      <main>
-        <p className="eyebrow">GLOBAL INTELLIGENCE PLATFORM</p>
-        <h1>
-          A foundation for
-          <br />
-          <span>global perspective.</span>
-        </h1>
-        <p className="intro">
-          ATLAS is running. The project foundation is ready for the next stage
-          of development.
-        </p>
-        <section className="status" aria-labelledby="status-title">
-          <span className="indicator" aria-hidden="true" />
-          <div>
-            <h2 id="status-title">Frontend running</h2>
-            <p>React · TypeScript · Vite</p>
+      <div className="workspace-body">
+        {desktop && (
+          <aside className="sidebar" aria-label="Workspace navigation">
+            {sidebar()}
+          </aside>
+        )}
+        <main id="main-workspace" tabIndex={-1}>
+          <div className="workspace-toolbar">
+            <div className="workspace-breadcrumb">
+              <Icon name="globe" />
+              <span>Workspace</span>
+              <span>/</span>
+              <strong>{section}</strong>
+            </div>
+            <div className="workspace-tools">
+              <button
+                type="button"
+                className="tool-button"
+                onClick={() => openOverlay('layers')}
+              >
+                <Icon name="layers" />
+                <span>Layers</span>
+                <span className="tool-hint">Not connected</span>
+              </button>
+              <span className="tool-separator" />
+              <IconButton
+                icon="panel"
+                label={inspectorOpen ? 'Hide inspector' : 'Open inspector'}
+                aria-expanded={inspectorOpen}
+                onClick={() => {
+                  setOverlay(null)
+                  setInspectorOpen(!inspectorOpen)
+                }}
+              />
+            </div>
           </div>
-          <span className="step">STEP 01</span>
-        </section>
-        <p className="scope">
-          Foundation only. Live data, mapping and investigations are not
-          enabled.
-        </p>
-      </main>
-      <footer>
-        <span>ATLAS / PROJECT FOUNDATION</span>
-        <span>LOCAL DEVELOPMENT</span>
-      </footer>
+          <Viewport
+            section={section}
+            onLayers={() => openOverlay('layers')}
+            onSearch={() => openOverlay('search')}
+          />
+          <p className="sr-only">
+            Foundation only. Live data, mapping and investigations are not
+            enabled.
+          </p>
+        </main>
+        {desktop && inspectorOpen && (
+          <Inspector onClose={() => setInspectorOpen(false)} />
+        )}
+      </div>
+      <StatusBar health={health} onRetry={retry} />
+      {overlay === 'search' && (
+        <Modal
+          title="Global search"
+          onClose={() => setOverlay(null)}
+          className="search-dialog"
+        >
+          <SearchPanel />
+        </Modal>
+      )}
+      {overlay === 'settings' && (
+        <Modal title="Workspace settings" onClose={() => setOverlay(null)}>
+          <SettingsPanel
+            preferences={preferences}
+            storageAvailable={storageAvailable}
+            onChange={update}
+            onReset={reset}
+          />
+        </Modal>
+      )}
+      {overlay === 'layers' && (
+        <Modal title="Intelligence layers" onClose={() => setOverlay(null)}>
+          <LayerPanel />
+        </Modal>
+      )}
+      {overlay === 'navigation' && (
+        <Modal
+          title="Navigation"
+          className="navigation-dialog"
+          onClose={() => setOverlay(null)}
+        >
+          {sidebar(true)}
+        </Modal>
+      )}
+      {!desktop && inspectorOpen && overlay === null && (
+        <Modal
+          title="Inspector"
+          className="inspector-dialog"
+          onClose={() => setInspectorOpen(false)}
+        >
+          <InspectorContent />
+        </Modal>
+      )}
     </div>
   )
 }
