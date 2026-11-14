@@ -36,8 +36,8 @@ Frontend component tests use server rendering; no browser interaction or visual 
 
 ## Next milestone
 
-Steps 1–3 are complete following the verification records below. Step 4 (CesiumJS
-globe) awaits explicit approval and has not been started.
+Steps 1–4 are complete following the verification records below. Step 5 (geographic
+search) awaits explicit approval and has not been started.
 
 ## Step 2 inspection (2026-11-15)
 
@@ -285,3 +285,160 @@ in the verified scope. Step 4 (CesiumJS globe) is next and is **not started**.
 - `e67a75d`: verified responsive dashboard, accessibility, health integration and tests.
 - A separate documentation commit contains this record and the reviewed screenshots.
   No history was rewritten and no remote push was performed.
+
+## Step 4 — interactive CesiumJS Earth (2026-11-15)
+
+### Inspection and implementation
+
+Started from clean `8a6bef5`. Read the setup/progress records, viewport, shell,
+responsive CSS, telemetry placeholders, preference persistence, tests, manifests,
+proxy, launchers and Git history before editing. Preserved backend architecture,
+dashboard panels, search/layer unavailable states and quality tooling.
+
+- Installed the official, pinned `cesium==1.147.0` npm package without a React
+  wrapper. Node's declared minimum is now 22.17, matching Cesium; tested on 22.19.0.
+  No unrelated frontend packages were upgraded.
+- `scripts/prepare-cesium.mjs` copies matching Assets/Workers/ThirdParty/Widgets and
+  license notices into ignored public assets on `predev` and `prebuild`. Vite's
+  `CESIUM_BASE_URL` points to `/cesium/`; production output includes these resources.
+- Added `GlobeViewer`, a lazy engine adapter and a small typed lifecycle handle.
+  Camera command planning and coordinate formatting/store logic are separate from
+  initialization. Future tracking models are not coupled to the engine.
+- Local Natural Earth II raster tiles use a GeographicTilingScheme and correct TMS
+  Y ordering. Cesium's packaged license and Natural Earth's official public-domain
+  terms were checked. Credits remain visible; no remote tiles are requested in
+  default mode. Ellipsoid terrain is labelled, with no elevation/building claim.
+- Optional browser-public `VITE_CESIUM_ION_TOKEN` is documented. AERIAL imagery is
+  requested through the official ion API only when supplied, with local fallback
+  on timeout/provider failure. No credentials are committed or required.
+- Added zoom in/out, deterministic home, reset over the current center and north-up
+  controls. Limits are 1.5 km–60,000 km; new commands cancel flights. Home is
+  25° E / 20° N / 20,000 km. Reduced-motion settings remove transitions.
+- Actual cursor/ellipsoid coordinates and camera altitude reach the existing status
+  bar through a dedicated subscription. Updates are throttled to 200 ms; unrelated
+  dashboard components do not rerender for each telemetry sample. Pointer exit or
+  picking space clears cursor coordinates. Invalid values display unavailable.
+- ResizeObserver updates the renderer during sidebar/inspector transitions without
+  recreating the viewer or moving its camera. Request-render mode, static clock,
+  CSS-pixel rendering and background-tab pausing limit unnecessary work.
+- Added bounded loading and error/retry states: 12-second imagery feedback and a
+  15-second initialization deadline. Worker errors, WebGL absence, context loss and
+  imagery failure are contained. A failed renderer does not silently resume when
+  the tab becomes visible. Late async results are ignored/destroyed after unmount.
+- Cleanup removes input handlers, observers, events, deadlines, subscriptions and
+  the Cesium viewer. Strict Mode and pending initialization are covered by tests.
+
+### Automated verification actually executed
+
+Frontend commands below ran in `frontend`; Python commands used the existing
+Windows CPython 3.12.16 venv. The first resumed verification attempt was blocked by
+an account usage-limit failure in automatic approval review, not a safety finding.
+After the user's continuation, the command was rerun successfully.
+
+| Check / command | Result |
+| --- | --- |
+| `npm.cmd install cesium@1.147.0 --save-exact` | PASS; dependency installed and locked |
+| `npm.cmd ci --cache .npm-cache` | PASS; clean install, 389 packages added; audit 0 vulnerabilities |
+| `npm.cmd ls --depth=0` | PASS; compatible direct dependencies |
+| `npm.cmd audit --cache .npm-cache` | PASS; no known vulnerabilities |
+| `npm.cmd run lint` | PASS; zero warnings |
+| `npm.cmd run typecheck` | PASS |
+| `npm.cmd run format:check` | PASS |
+| `npm.cmd test` | PASS; 66 tests in 9 files, including all 40 earlier tests |
+| `npm.cmd run build` after clean install | PASS; 1,686 modules; visible Cesium chunk-size warning |
+| `python -m ruff check backend` from root | PASS |
+| `python -m ruff format --check backend` from root | PASS; 7 Python files |
+| `python -m pytest backend` from root | PASS; 12 tests, 2 existing upstream warnings |
+| Backend launcher on 8002 and live `/health` | PASS; HTTP 200, `{"status":"ok"}` |
+| Vite development proxy `/api/health` | PASS; same real health response |
+| Windows frontend launcher `--port 5174` | PASS; prepared assets and started Vite |
+| Production preview on 4173 | PASS; real Earth, zoom/home and updated altitude |
+| Production worker and base tile requests | PASS; both HTTP 200, one active canvas |
+| Git whitespace / generated artifact review | PASS; generated Cesium assets and dist ignored |
+| Common secret-signature scan of versioned candidates | PASS; no matches; no actual tokens used |
+
+New unit tests cover deterministic camera commands/limits, invalid pose recovery,
+coordinate/altitude formatting, invalid coordinates, telemetry subscriptions,
+loading/initialization failure/deadline/retry, reduced-motion command dispatch,
+recoverable imagery warnings, cancellation, cleanup, late initialization and Strict
+Mode replay. Unit tests mock our renderer boundary and never request real imagery.
+The existing app tests were updated only where the placeholder's text changed.
+
+Initial TypeScript checks caught unsupported Viewer `sun`/`moon` constructor
+options and optional scene members; these were corrected to supported Scene APIs.
+All affected checks were rerun successfully. No test failures remain.
+
+### Actual Chromium and visual verification
+
+Playwright 1.65.1 / Chromium 159.0.8154.6 on Windows rendered the real Cesium scene.
+The WebGL renderer reported Intel UHD through ANGLE/D3D11, not RTX 4050.
+
+- Drag changed the camera longitude; wheel and both zoom buttons changed altitude.
+  Home returned the exact deterministic pose. Ctrl-drag and north-up worked; reset
+  returned global altitude over the actual picked center. Cursor coordinates were
+  checked against the center ray and cleared after pointer exit.
+- Sidebar/inspector changes preserved camera pose and resized the canvas correctly.
+  Five Global View → Activity → Global View cycles removed the prior canvas and
+  created exactly one new canvas each time. No normal-use console errors, WebGL
+  context-limit warnings or external network requests were observed.
+- Actual zoom/home actions passed at **1920×1080, 1440×900, 1366×768, 1024×768,
+  768×1024 and 390×844**. Canvas dimensions matched the host, there was no horizontal
+  page overflow and each view contained one canvas. Emulated mobile touch drag
+  rotated Earth. Real finger gestures and pinch were not separately verified.
+- Search input/clear/focus/Escape, settings, reduced motion, disabled layer controls,
+  mobile navigation and inspector drawers continued working. Changing settings did
+  not recreate the existing canvas. Seven axe scans (desktop/mobile globe, search,
+  layers, settings, mobile navigation and inspector) reported zero violations.
+- Inspected real desktop/tablet/mobile and error-state screenshots. Reviewed desktop
+  and mobile captures are in `docs/screenshots/step-4-*.png`; additional captures
+  remain under ignored `.tools/step4-qa`.
+- Production preview rendered the real Earth using built assets. Zoom changed
+  altitude from 20,000 km to 13,000 km; home restored it. Workers/imagery returned
+  200 and there were no console errors. Preview's disconnected backend status is
+  expected because preview does not provide the development API proxy.
+
+### Failure-path verification in the browser
+
+- Missing worker file: viewport error, settings usable, retry recovered after removal
+  of the test route. No duplicate canvas.
+- Missing local imagery: clear warning and plain ellipsoid, camera controls usable;
+  retry recovered after imagery was restored.
+- Actual `WEBGL_lose_context` test: specific error, telemetry cleared, manual retry
+  created a working single canvas. This extension is used in QA only, not production.
+- WebGL disabled before startup: understandable contained failure; settings worked.
+- Delayed image routes: twelve-second feedback enabled navigation; warning cleared
+  automatically when tiles completed. Stalled worker route: fifteen-second timeout,
+  then retry successfully recovered. No infinite retry loops.
+- Deliberately blocked resources/context loss emitted expected browser diagnostics
+  during fault injection; fresh normal-operation checks reported zero errors.
+
+### Performance and limitations
+
+- Final build shell JS: 250.66 kB / 77.93 kB gzip. Lazy Cesium engine JS: 4,236.99 kB /
+  1,137.86 kB gzip. CSS: 24.25 + 24.43 kB (5.56 + 5.49 kB gzip). Static Cesium assets
+  add roughly 6.7 MiB. Vite's >500 kB warning remains visible, not suppressed.
+- One post-recovery, one-second idle DevTools sample measured about 0.087 main-thread
+  task seconds, 31.6 MiB used JS heap and 446 DOM nodes. This is a limited observation,
+  not an FPS, sustained GPU-memory, leak-free or RTX 4050 benchmark.
+- Bundled Natural Earth is a coarse level-0–2 reference basemap. No street-detail,
+  real terrain relief or buildings are supplied. Optional ion account imagery has
+  not been authenticated/tested with real credentials and is not required for core use.
+- Browser verification covers Chromium/Intel UHD. Firefox, WebKit, real mobile
+  hardware, screen-reader operation and full accessibility compliance are unverified.
+- Root-path deployment is supported; hosting under an arbitrary URL prefix requires
+  asset-path configuration. Production must retain `/cesium` files and configure its
+  own same-origin `/api` routing.
+- Navigating away from Global View intentionally destroys the renderer; returning
+  starts at home. Surrounding panel/preference changes preserve the active camera.
+- Existing ESLint deprecation and two backend TestClient warnings remain unchanged.
+  Remote CI is not claimed; nothing has been pushed. QA servers were stopped before
+  the final clean-install verification; unrelated listeners were left untouched.
+
+Step 4 is complete in the verified scope. Step 5, geographic search, is next and
+has **not started**. No tracking feeds, search providers or AI were implemented.
+
+### Step 4 local history
+
+- `9f1ef2b`: verified Cesium integration, local assets, controls, telemetry and tests.
+- A separate documentation commit records these results and the reviewed globe
+  screenshots. No earlier history was rewritten and nothing was pushed.

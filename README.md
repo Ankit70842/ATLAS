@@ -1,13 +1,16 @@
 # ATLAS
 
 ATLAS is a global intelligence and geospatial monitoring platform in development.
-Steps 1–3 establish the engineering foundation and a responsive intelligence
-dashboard. Mapping, live feeds, geographic search, AI, databases and authentication
-are future work. The only connected service is the existing FastAPI health endpoint.
+Steps 1–4 establish the engineering foundation, responsive dashboard and real
+interactive CesiumJS Earth. Live tracking, geographic search, AI, databases and
+authentication are future work. The default globe uses locally served imagery;
+the existing FastAPI endpoint reports backend health separately.
 
 ## Current interface
 
-- Dark dashboard with a full-height visualization viewport, top toolbar and status bar.
+- Dark dashboard with an interactive 3D Earth, top toolbar and status bar.
+- Mouse/touch navigation, zoom, home, reset and north-up camera controls, with actual
+  cursor coordinates and camera altitude in the status bar.
 - Collapsible navigation with active sections and clearly disabled future layers.
   Global View, Activity, Timeline and Bookmarks show honest informational empty states.
 - Docked inspector on desktop; modal inspector drawer on tablet/mobile. Metadata,
@@ -28,12 +31,74 @@ uses a simplified toolbar. Explicit sidebar preferences override automatic sizin
 on desktop/laptop. Native dialogs provide background inertness and Escape handling;
 focus wrapping/restoration and scrollable keyboard regions are implemented explicitly.
 
-[Desktop screenshot](docs/screenshots/step-3-desktop.png) ·
-[Mobile screenshot](docs/screenshots/step-3-mobile.png)
+[Desktop globe screenshot](docs/screenshots/step-4-desktop.png) ·
+[Mobile globe screenshot](docs/screenshots/step-4-mobile.png)
+
+## Interactive Earth (Step 4)
+
+The official **CesiumJS 1.147.0** package is lazy-loaded behind `GlobeViewer`.
+No React wrapper is used. `npm run dev` and `npm run build` automatically prepare
+version-matched `Assets`, `Workers`, `ThirdParty` and `Widgets` under ignored
+`frontend/public/cesium`. Vite serves these locally and copies them into the build.
+The package's license/third-party notices are copied alongside them. Keep all of
+`dist/cesium` when deploying; root-path hosting is the supported configuration.
+
+The default basemap is the package's **Natural Earth II** tiled imagery (levels
+0–2), using an ellipsoid surface. It provides a recognizable reference Earth,
+not street-level imagery, elevation terrain, photorealistic buildings or live data.
+[Natural Earth's published terms](https://www.naturalearthdata.com/about/terms-of-use/)
+place its raster/vector data in the public domain and permit redistribution.
+The viewport retains Cesium's credits and displays “Made with Natural Earth.”
+No external tile service, token, account or paid credential is needed by default.
+
+Optional Cesium ion World Imagery uses `VITE_CESIUM_ION_TOKEN` in the root `.env`:
+
+```dotenv
+VITE_CESIUM_ION_TOKEN=your_browser_public_read_only_token
+```
+
+Leave it blank for local imagery only. Vite embeds this value in browser code:
+use a public read-only token restricted to intended origins/assets, never a private
+administrative credential. Restart Vite or rebuild after changes. Optional imagery
+uses Cesium's documented ion AERIAL asset and its provider credit chain. Your ion
+account's [terms and service limits](https://cesium.com/legal/terms-of-service/)
+apply. Failed optional imagery falls back to Natural Earth; provider initialization
+has an eight-second fallback deadline. A successful authenticated ion account was
+not available for verification; the no-token path is fully browser-verified.
+
+| Control | Behavior |
+| --- | --- |
+| Left drag / one-finger drag | Rotate or pan around Earth |
+| Mouse wheel / pinch where supported | Zoom |
+| Ctrl + drag / middle drag | Tilt and change orientation |
+| Zoom in / out buttons | Bounded zoom, 1.5 km to 60,000 km camera limits |
+| Home view | Deterministic 25° E, 20° N, 20,000 km altitude, north-up |
+| Reset view over current location | Global altitude and down-facing orientation over the picked center |
+| North-up orientation | Preserve camera position/altitude/pitch and orient north |
+
+Home/reset/orientation transitions take at most 0.55 seconds and become immediate
+under system or workspace reduced motion. New commands cancel previous flights.
+Panel resizing and preference changes preserve the viewer and camera; leaving
+Global View destroys it, and returning initializes the deterministic home again.
+
+`CURSOR` reports actual ray/ellipsoid intersection coordinates to two decimal places;
+space or pointer exit shows unavailable values. `CAM ALT` is actual camera altitude,
+using metres/kilometres. Updates are throttled to at most five per second and only
+the status subscriber rerenders. No aircraft, event positions or telemetry are invented.
+
+Request-render mode avoids unnecessary scene rendering; browser-recommended CSS
+pixel resolution, no animated clock, simple atmosphere and a paused background-tab
+render loop limit overhead. Observers, events, input handlers, requests and timers
+are removed on teardown. Strict Mode and late initialization are covered by tests.
+
+Slow imagery gets feedback after twelve seconds; startup aborts after fifteen.
+Missing assets, WebGL failure or context loss remain contained to the viewport,
+with a manual retry. Missing imagery leaves a labelled plain ellipsoid and usable
+camera controls. An initialization retry never retries continuously on its own.
 
 ## Stack and prerequisites
 
-- Windows 11, Git, Node.js **22 LTS, 22.12+**, and npm.
+- Windows 11, Git, Node.js **22 LTS, 22.17+**, and npm (required by Cesium 1.147).
 - Standard Windows **CPython 3.12** (the verified Python version). Do not use
   MSYS/MinGW Python for this project. CI uses Node 22 and Python 3.12 on Ubuntu.
 - React 19, TypeScript 5.9 (strict), Vite 7 and Vitest.
@@ -116,6 +181,7 @@ No settings or credentials are required. Defaults work without `.env`.
 | --- | --- | --- |
 | `ATLAS_BACKEND_PORT` | `8001` | Shell environment, by `app.dev` |
 | `ATLAS_API_TARGET` | `http://127.0.0.1:8001` | Root `.env` or shell environment, by Vite |
+| `VITE_CESIUM_ION_TOKEN` | blank / local imagery | Optional public read-only browser token, root `.env` or shell |
 
 The backend intentionally does **not** load `.env`. Port precedence is CLI `--port`,
 then shell variable, then default. Invalid values fail clearly; valid ports are
@@ -187,11 +253,12 @@ The production build typechecks and writes `frontend/dist`. Run
 `npm.cmd --prefix frontend run preview` for a local preview at port 4173.
 Preview is not a production deployment or development API proxy.
 
-The Step 3 suite has 40 frontend tests and 12 backend tests. Unit tests mock network
+The current suite has 66 frontend tests and 12 backend tests. Unit tests mock network
 requests and provide jsdom's missing browser primitives; they do not establish real
 browser focus or layout correctness. Chromium/Playwright visual and keyboard checks
-were performed separately at 1920, 1440, 1366, 1024, 768 and 390px. Axe found no
-violations in the 12 final views checked. This is not a claim of complete accessibility
+were performed separately at 1920, 1440, 1366, 1024, 768 and 390px, including real
+Cesium camera interactions. Step 4 axe checks found no violations in seven globe/
+overlay views. This is not a claim of complete accessibility
 compliance or cross-browser coverage. See PROGRESS.md for exact scope and results.
 
 ESLint checks TypeScript, React, Hooks and Refresh. Prettier owns formatting;
@@ -217,6 +284,19 @@ No remote has been configured and nothing has been pushed.
 - **Missing Python/dependencies:** follow the install commands. MSYS Python is
   incompatible with Pydantic's Windows wheels; use standard CPython.
 - **Locked esbuild executable:** stop Vite before `npm ci` on Windows.
+- **Globe unavailable:** enable browser graphics acceleration and WebGL2, update GPU
+  drivers and close graphics-heavy tabs. Retry once the cause is resolved. Other
+  dashboard panels remain usable without the globe.
+- **Missing workers/imagery:** use `npm run dev` or `npm run build` so the pre-script
+  copies Cesium assets. Directly invoking `vite` bypasses preparation. Production
+  hosting must serve `/cesium/` as real files rather than its HTML fallback.
+- **Coarse imagery:** the bundled reference basemap has only levels 0–2. Zooming
+  closer does not create more detail. Optional ion imagery requires an appropriate
+  public token/account, network access and provider authorization.
+- **Build size warning:** Vite reports a large Cesium chunk (~4.24 MB, ~1.14 MB gzip).
+  It is already dynamically separated from the shell; the warning is left visible.
+  Asset directories add about 6.7 MiB to static output. No RTX-specific performance
+  claim or GPU-memory benchmark is made.
 - Use the actual checkout path when launching Vite. A synthetic directory-junction
   alias triggered an upstream optimizer error; a real path containing spaces passed.
 - **ESLint install warning:** ESLint 9 is currently deprecated upstream, but
@@ -243,16 +323,18 @@ jsdom setup. `frontend/config` retains development proxy validation and tests.
 development. `backend/tests` contains API and configuration tests. `scripts` owns
 the Windows launchers; `.github/workflows` owns CI.
 
-The viewport is isolated from navigation and inspector state and can be replaced
-with CesiumJS in Step 4. No mapping, charting, global-state or UI-library dependency
-was added. The wireframe sphere is a static illustration, not an interactive globe.
+`src/features/globe` owns the lazily imported Cesium engine adapter, exported
+lifecycle handle, camera planning and coordinate/store helpers. It is isolated from
+navigation, inspector and future object models. No charting, global-state or UI
+wrapper dependency was added. Data tracking layers are not implemented.
 Inspector/search loading and error variants are reusable components covered by tests;
 they are not exposed as invented provider activity. Only the dark theme is supported.
-No real-browser performance benchmark, screen-reader audit or Firefox/WebKit test
-has been performed. Browser QA tools are isolated under ignored `.tools` and are not
+Limited Chromium idle metrics and Intel UHD rendering were checked; this is not an
+RTX 4050 or formal graphics benchmark. No screen-reader audit or Firefox/WebKit test
+was performed. Browser QA tools are isolated under ignored `.tools` and are not
 application dependencies or CI jobs. Existing CI runs all repository unit checks;
 it has still not run remotely.
 
 No empty future-feature modules or deployment infrastructure are introduced.
 See [PROGRESS.md](PROGRESS.md) for actual verification results and remaining notes.
-Next planned milestone: **Step 4, CesiumJS globe**, pending explicit approval.
+Next planned milestone: **Step 5, geographic search**, pending explicit approval.
