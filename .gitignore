@@ -15,3 +15,4 @@ Thumbs.db
 *.log
 *.tsbuildinfo
 .tools/
+.ruff_cache/
