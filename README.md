@@ -1,9 +1,35 @@
 # ATLAS
 
 ATLAS is a global intelligence and geospatial monitoring platform in development.
-Steps 1 and 2 establish the application and engineering foundation. The implemented
-product is a minimal React status page and a FastAPI `/health` endpoint. Mapping,
-live feeds, AI, databases, authentication and the dashboard UI are future work.
+Steps 1–3 establish the engineering foundation and a responsive intelligence
+dashboard. Mapping, live feeds, geographic search, AI, databases and authentication
+are future work. The only connected service is the existing FastAPI health endpoint.
+
+## Current interface
+
+- Dark dashboard with a full-height visualization viewport, top toolbar and status bar.
+- Collapsible navigation with active sections and clearly disabled future layers.
+  Global View, Activity, Timeline and Bookmarks show honest informational empty states.
+- Docked inspector on desktop; modal inspector drawer on tablet/mobile. Metadata,
+  source attribution and timestamps remain unavailable until real objects exist.
+- Layer management with five planned categories, disabled visibility/filter controls
+  and source explanations. No counts, fake positions or generated events.
+- Search foundation with input, clear action, `Ctrl+K` / `⌘K`, focus handling and an
+  explicit Step 5 notice. It does not submit requests or fabricate results.
+- Functional sidebar mode, density and reduced-motion settings, with local
+  persistence, stored-value validation, session fallback and a reset action.
+- Backend checking/connected/disconnected states with a five-second timeout and
+  manual retry. Status reflects the last health check, not continuous availability.
+  The frontend remains usable without the backend. Data feeds always show disconnected.
+
+Desktop uses expanded navigation from 1440px; laptops use a compact rail by default.
+Below 1024px navigation and the inspector use keyboard-accessible dialogs. Mobile
+uses a simplified toolbar. Explicit sidebar preferences override automatic sizing
+on desktop/laptop. Native dialogs provide background inertness and Escape handling;
+focus wrapping/restoration and scrollable keyboard regions are implemented explicitly.
+
+[Desktop screenshot](docs/screenshots/step-3-desktop.png) ·
+[Mobile screenshot](docs/screenshots/step-3-mobile.png)
 
 ## Stack and prerequisites
 
@@ -65,7 +91,7 @@ Stop servers with Ctrl+C before reinstalling dependencies on Windows.
 | Development proxy health | http://127.0.0.1:5173/api/health |
 
 `GET /health` returns HTTP 200 and `{"status":"ok"}`. It checks application process
-health only. The page's frontend status does not claim backend connectivity.
+health only. Frontend availability, backend health and feed availability are separate.
 Both development servers bind to loopback. There is no permissive CORS middleware.
 
 Manual equivalents (each in a separate terminal):
@@ -113,9 +139,10 @@ Alternatively copy `.env.example` to root `.env` and edit `ATLAS_API_TARGET` the
 Restart Vite after configuration changes. Shell variables take precedence over
 the env file. The target must be an HTTP(S) origin without credentials, a path,
 query or fragment. The Vite development proxy forwards `/api/health` to `/health`;
-future clients can use relative `/api/...` requests. It is not a production proxy:
+the health client uses `/api/health`. It is not a production proxy:
 production routing will be configured when deployment is in scope. No production
-URLs are hardcoded and no runtime API client is added in this milestone.
+URLs are hardcoded. Production hosting must route `/api` to the backend; without
+that routing the dashboard reports disconnected and remains usable.
 
 `.env` files are ignored. Never commit real credentials or put secrets in `VITE_*`
 variables, which are public browser values. To clear a shell override use
@@ -150,13 +177,22 @@ cd backend
 
 Backend tests also run from the root using
 `.\backend\.venv\Scripts\python.exe -m pytest backend`. Frontend tests exercise
-the React page through server rendering and a jsdom mount, plus proxy target
-validation. Backend tests cover the HTTP contract, unknown routes and port parsing.
+the React page through server rendering and jsdom, including navigation, dialogs,
+settings, storage failures, health failures/timeouts/cancellation and configuration.
+The original rendering/contract tests remain, with page assertions updated for the
+dashboard's content. Backend tests cover HTTP contracts and port parsing.
 Tests require no running servers, secrets, external APIs or network access.
 
 The production build typechecks and writes `frontend/dist`. Run
 `npm.cmd --prefix frontend run preview` for a local preview at port 4173.
 Preview is not a production deployment or development API proxy.
+
+The Step 3 suite has 40 frontend tests and 12 backend tests. Unit tests mock network
+requests and provide jsdom's missing browser primitives; they do not establish real
+browser focus or layout correctness. Chromium/Playwright visual and keyboard checks
+were performed separately at 1920, 1440, 1366, 1024, 768 and 390px. Axe found no
+violations in the 12 final views checked. This is not a claim of complete accessibility
+compliance or cross-browser coverage. See PROGRESS.md for exact scope and results.
 
 ESLint checks TypeScript, React, Hooks and Refresh. Prettier owns formatting;
 `eslint-config-prettier` disables conflicting lint rules. Ruff checks errors,
@@ -196,12 +232,27 @@ No remote has been configured and nothing has been pushed.
 
 ## Structure and development status
 
-`frontend/src` contains the existing page, styles, entry point and component tests.
-`frontend/config` contains development proxy validation and its tests.
+`frontend/src/App.tsx` orchestrates the shell. `src/components` owns the small SVG icon,
+button, state-message and dialog primitives. `src/features` separates navigation,
+viewport, inspector, search, layers and settings. `src/hooks` owns preferences,
+responsive queries and health lifecycles; `src/lib` contains health contract and
+preference validation logic. `src/app` owns the status bar and dashboard behavior tests.
+Design tokens and responsive styling live in `src/styles.css`. `src/test` supplies
+jsdom setup. `frontend/config` retains development proxy validation and tests.
 `backend/app/api` owns routes; `main.py` assembles the app and `dev.py` runs local
 development. `backend/tests` contains API and configuration tests. `scripts` owns
 the Windows launchers; `.github/workflows` owns CI.
 
+The viewport is isolated from navigation and inspector state and can be replaced
+with CesiumJS in Step 4. No mapping, charting, global-state or UI-library dependency
+was added. The wireframe sphere is a static illustration, not an interactive globe.
+Inspector/search loading and error variants are reusable components covered by tests;
+they are not exposed as invented provider activity. Only the dark theme is supported.
+No real-browser performance benchmark, screen-reader audit or Firefox/WebKit test
+has been performed. Browser QA tools are isolated under ignored `.tools` and are not
+application dependencies or CI jobs. Existing CI runs all repository unit checks;
+it has still not run remotely.
+
 No empty future-feature modules or deployment infrastructure are introduced.
 See [PROGRESS.md](PROGRESS.md) for actual verification results and remaining notes.
-Next planned milestone: **Step 3, dashboard UI**, pending explicit approval.
+Next planned milestone: **Step 4, CesiumJS globe**, pending explicit approval.

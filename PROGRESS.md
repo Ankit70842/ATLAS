@@ -36,8 +36,8 @@ Frontend component tests use server rendering; no browser interaction or visual 
 
 ## Next milestone
 
-Step 2 is complete following the verification below. Step 3 (dashboard UI) awaits
-explicit approval and has not been started.
+Steps 1–3 are complete following the verification records below. Step 4 (CesiumJS
+globe) awaits explicit approval and has not been started.
 
 ## Step 2 inspection (2026-11-15)
 
@@ -149,3 +149,139 @@ and 8001 were left untouched. No third-party service calls occur during tests.
 
 No GitHub push. No new critical issues identified. Next planned milestone is
 **Step 3: dashboard UI**, pending explicit approval.
+
+## Step 3 — premium dashboard foundation (2026-11-15)
+
+### Inspection and scope
+
+Started from clean `96802d0`. Read README, milestone records, frontend components,
+CSS, strict TypeScript configuration, dependency manifests/installed versions,
+existing tests, proxy configuration, launchers and Git history before editing.
+Retained React/Vite/FastAPI, all quality configuration, CI, ports and launcher
+behavior. No application dependencies were added; package manifests and lockfile
+remain unchanged. Browser tools were installed separately under ignored `.tools`.
+
+### Completed interface
+
+- Restrained slate/blue design tokens, consistent controls, spacing and typography;
+  system fonts, monospaced telemetry placeholders and a small reusable SVG icon set.
+- Full-height dashboard with desktop navigation, compact laptop rail, mobile
+  navigation drawer, top toolbar and status bar. Active navigation changes between
+  Global View, Activity, Timeline and Bookmarks; future integrations stay unavailable.
+- Dedicated visualization module with a static wireframe illustration and explicit
+  “3D Globe Coming in Step 4” message. No real maps, geographic objects or telemetry.
+- Reusable inspector with close/reopen, collapsible metadata/source sections,
+  unavailable timestamps and empty/loading/error variants. It becomes a modal
+  drawer below 1024px and preserves an open selection panel across resize.
+- Five-category layer panel with explanations, disabled toggles/filters and no
+  invented counts. Navigation also clearly disables future intelligence layers.
+- Search input, clear action, results region, empty/loading/error variants, Ctrl+K
+  and Command+K shortcut, and explicit Step 5 unavailability. No search API calls.
+- Working sidebar/density/motion settings, validated local storage, safe session
+  fallback when storage fails and reset. System reduced motion is always respected.
+- Real `/api/health` client validates HTTP and JSON, aborts after five seconds,
+  distinguishes checking/connected/disconnected and supports manual retries.
+  Requests and timers clean up on unmount; no continuous polling. “Connected” is
+  the last successful health result; hover text includes the actual check time.
+- Semantic landmarks, visible focus, skip link, native background inertness,
+  explicit Tab/Shift+Tab wrapping, Escape dismissal, focus restoration and named,
+  keyboard-focusable scroll regions. Only one overlay is shown at a time.
+
+### Actual regression results
+
+Frontend commands ran in `frontend`; backend commands ran in `backend` using the
+existing Windows CPython 3.12 virtual environment.
+
+| Command/check | Result |
+| --- | --- |
+| `npm.cmd run lint` | PASS; zero warnings |
+| `npm.cmd run typecheck` | PASS |
+| `npm.cmd run format:check` | PASS |
+| `npm.cmd test` | PASS; 40 tests, 6 files |
+| `npm.cmd run build` | PASS; 45 transformed modules |
+| `python -m ruff check .` | PASS |
+| `python -m ruff format --check .` | PASS; 7 Python files |
+| `python -m pytest` | PASS; 12 tests, 2 existing upstream warnings |
+| Existing backend launcher with `--port 8002 --no-reload` | PASS; Uvicorn started |
+| Frontend development startup on 5173 | PASS |
+| Direct backend `/health` on 8002 | PASS; HTTP 200, `{"status":"ok"}` |
+| Existing Vite `/api/health` proxy | PASS; HTTP 200, same real response |
+| Infrastructure regression diff | Backend, launchers, package manifests, lockfile and proxy unchanged |
+| Git whitespace and generated-file review | PASS; browser artifacts/caches ignored; only intentional screenshots tracked |
+
+Original SSR/DOM identity and honest-scope tests remain; assertions were updated to
+the new dashboard heading and semantic main element. Added behavior tests cover
+navigation active states, collapse/expand, inspector, search shortcut/input/clear,
+dialog cancel/focus return, unavailable layers, stored defaults/invalid values,
+storage failures, settings/reset, responsive drawer selection, real health contract
+validation, checking/failure/timeout/recovery and cancellation/timer cleanup.
+Unit network calls are mocked and tests require no running backend.
+
+### Browser and visual verification
+
+Used Playwright 1.65.1 with Chromium 159.0.8154.6 on Windows. Opened the real local
+application and inspected actual screenshots, not generated mockups.
+
+| Viewport | Final layout result |
+| --- | --- |
+| 1920 × 1080 | Expanded sidebar, central viewport, docked inspector; no page overflow |
+| 1440 × 900 | Expanded sidebar, central viewport, docked inspector; no page overflow |
+| 1366 × 768 | Compact rail, inspector initially closed; no page overflow |
+| 1024 × 768 | Compact rail and usable viewport; no page overflow |
+| 768 × 1024 | Drawer navigation/inspector; no page overflow |
+| 390 × 844 | Compact toolbar, full-width viewport and modal panels; no page overflow |
+
+Also visually inspected search, settings, layers, mobile navigation, inspector and
+settings overlays. Checked typography, spacing, panel alignment, visible focus,
+disabled states, metadata empty states and scroll behavior. Desktop/mobile review
+screenshots are tracked under `docs/screenshots/`; additional local QA captures
+remain in ignored `.tools/step3-qa`.
+
+Browser interaction checks passed for navigation/collapse, inspector close/reopen,
+search focus/clear, Ctrl+K, Tab wrapping, Escape/focus return, settings persistence
+across reload/reset, repeated overlay switches, reduced-motion emulation and mobile
+drawer dismissal. A delayed health response exercised the five-second timeout;
+HTTP failure and retry/recovery were tested through browser routes, then routing
+was removed and the real backend connection was verified again. The workspace
+remained usable during failure. No fabricated data feeds were used.
+
+Final axe scans reported **zero violations across 12 views**: desktop Global View,
+Activity, Timeline, Bookmarks, search, layers, settings, the inspector adapting on
+resize, mobile Global View, navigation, inspector and settings. Fresh normal-use
+console/page-error collection reported **zero errors**. A deliberate HTTP 503 in the
+failure test produced the expected resource error, not an unhandled application
+exception. An initial missing favicon was fixed with a local SVG favicon.
+
+Verification found and resolved a Fast Refresh export warning (moved the shared
+layer catalog), dialog focus wrapping, label/name alignment, skipped empty-state
+heading level and a scroll region lacking keyboard focus. All affected checks were
+rerun. Laptop review also led to tighter compact navigation and readable labels.
+
+### Performance and remaining limits
+
+- Final build: JavaScript 246.72 kB / 76.45 kB gzip; CSS 21.68 kB / 5.08 kB gzip.
+  No mapping/charting/global-state library, external font or heavy animation added.
+  No formal LCP, memory, CPU or WebGL performance benchmark is claimed.
+- Chromium is verified; Firefox, WebKit, real touch devices and screen-reader
+  operation have not been tested. Axe results do not establish full compliance.
+- Native dialog and modern matchMedia support are expected. Very short windows may
+  scroll; the six listed viewport sizes were the measured targets.
+- Live feeds, actual globe, geographic search, selection data, bookmarks persistence,
+  AI, authentication and databases are intentionally unavailable. Reusable loading
+  and error variants are tested components, not pretend provider activity.
+- Existing ESLint compatibility deprecation and the two upstream backend TestClient
+  warnings remain as documented in Step 2. No warnings were suppressed.
+- Backend 8001 remains the default; this machine's occupied default ports were left
+  untouched and verification used the documented 8002 override.
+- Production must supply same-origin `/api` routing. The Vite development proxy is
+  not production hosting. The app remains usable if backend routing is unavailable.
+- CI configuration is unchanged; remote GitHub execution is still unverified.
+
+Step 3 is complete and ready for review. No unresolved critical UI defect was found
+in the verified scope. Step 4 (CesiumJS globe) is next and is **not started**.
+
+### Step 3 local history
+
+- `e67a75d`: verified responsive dashboard, accessibility, health integration and tests.
+- A separate documentation commit contains this record and the reviewed screenshots.
+  No history was rewritten and no remote push was performed.
