@@ -8,12 +8,12 @@ describe('foundation page', () => {
     expect(html).toContain('ATLAS')
     expect(html).toContain('Frontend running')
     expect(html).toContain('<main')
-    expect(html).toContain('3D Globe Coming in Step 4')
+    expect(html).toContain('Interactive 3D Earth')
   })
 
   it('clearly states that future functionality is unavailable', () => {
     expect(renderToStaticMarkup(<App />)).toContain(
-      'Foundation only. Live data, mapping and investigations are not enabled.',
+      'Reference globe only. Live data, tracking and investigations are not enabled.',
     )
   })
 })

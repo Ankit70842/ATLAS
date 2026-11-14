@@ -17,3 +17,4 @@ Thumbs.db
 .tools/
 .ruff_cache/
 .playwright-cli/
+frontend/public/cesium/

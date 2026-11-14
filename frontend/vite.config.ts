@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, envDir, 'ATLAS_')
   return {
     plugins: [react()],
+    define: { CESIUM_BASE_URL: JSON.stringify('/cesium/') },
     envDir,
     server: {
       proxy: {

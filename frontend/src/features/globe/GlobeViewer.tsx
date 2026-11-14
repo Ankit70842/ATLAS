@@ -1,0 +1,154 @@
+import { useEffect, useRef, useState } from 'react'
+import { IconButton, StateMessage } from '../../components/ui'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { telemetryStore } from './telemetry'
+import type { CameraCommand, GlobeHandle, GlobeStatus } from './types'
+import './globe.css'
+
+export function GlobeViewer({ reducedMotion }: { reducedMotion: boolean }) {
+  const container = useRef<HTMLDivElement>(null)
+  const handle = useRef<GlobeHandle | null>(null)
+  const [status, setStatus] = useState<GlobeStatus>({ kind: 'loading' })
+  const [attempt, setAttempt] = useState(0)
+  const systemMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  useEffect(() => {
+    const controller = new AbortController()
+    const deadline = setTimeout(() => {
+      controller.abort()
+      setStatus({
+        kind: 'error',
+        message:
+          'Globe initialization timed out. Check local Cesium assets and graphics support, then retry.',
+      })
+    }, 15000)
+    void import('./engine')
+      .then(({ createGlobe }) => {
+        if (controller.signal.aborted || !container.current) return null
+        return createGlobe(container.current, {
+          signal: controller.signal,
+          onStatus: (next) => {
+            if (!controller.signal.aborted) {
+              if (next.kind === 'error') telemetryStore.clear()
+              setStatus((previous) =>
+                previous.kind === 'error' ? previous : next,
+              )
+            }
+          },
+          onTelemetry: (data) => {
+            if (!controller.signal.aborted) telemetryStore.publish(data)
+          },
+          ionToken: import.meta.env.VITE_CESIUM_ION_TOKEN,
+        })
+      })
+      .then((globe) => {
+        clearTimeout(deadline)
+        if (controller.signal.aborted) globe?.destroy()
+        else handle.current = globe ?? null
+      })
+      .catch(() => {
+        clearTimeout(deadline)
+        if (!controller.signal.aborted)
+          setStatus({
+            kind: 'error',
+            message:
+              'Unable to start the 3D Earth. Enable WebGL and browser graphics acceleration, and verify Cesium assets are served.',
+          })
+      })
+    return () => {
+      clearTimeout(deadline)
+      controller.abort()
+      handle.current?.destroy()
+      handle.current = null
+      telemetryStore.clear()
+    }
+  }, [attempt])
+  function retry() {
+    setStatus({ kind: 'loading' })
+    setAttempt((value) => value + 1)
+  }
+  function command(value: CameraCommand) {
+    handle.current?.command(value, reducedMotion || systemMotion)
+  }
+  return (
+    <div className="globe-root" aria-label="Interactive 3D Earth">
+      <div ref={container} className="cesium-host" />
+      {status.kind === 'loading' && (
+        <div className="globe-message">
+          <StateMessage
+            headingLevel={2}
+            title="Loading 3D Earth"
+            variant="loading"
+          >
+            Initializing the renderer and local Natural Earth basemap. No
+            credentials are required.
+          </StateMessage>
+        </div>
+      )}
+      {status.kind === 'error' && (
+        <div className="globe-message">
+          <StateMessage
+            headingLevel={2}
+            title="Globe unavailable"
+            variant="error"
+          >
+            {status.message}
+          </StateMessage>
+          <button type="button" className="button secondary" onClick={retry}>
+            Retry globe
+          </button>
+        </div>
+      )}
+      {status.kind === 'warning' && (
+        <div className="globe-warning" role="status">
+          <span>{status.message}</span>
+          <button type="button" className="text-button" onClick={retry}>
+            Retry globe
+          </button>
+        </div>
+      )}
+      <div
+        className="globe-controls"
+        role="group"
+        aria-label="Globe camera controls"
+      >
+        <IconButton
+          label="Zoom in"
+          icon="plus"
+          onClick={() => command('zoom-in')}
+          disabled={status.kind === 'loading' || status.kind === 'error'}
+        />
+        <IconButton
+          label="Zoom out"
+          icon="minus"
+          onClick={() => command('zoom-out')}
+          disabled={status.kind === 'loading' || status.kind === 'error'}
+        />
+        <span className="camera-separator" />
+        <IconButton
+          label="Home view"
+          icon="home"
+          onClick={() => command('home')}
+          disabled={status.kind === 'loading' || status.kind === 'error'}
+        />
+        <IconButton
+          label="Reset view over current location"
+          icon="refresh"
+          onClick={() => command('reset')}
+          disabled={status.kind === 'loading' || status.kind === 'error'}
+        />
+        <IconButton
+          label="North-up orientation"
+          icon="north"
+          onClick={() => command('north')}
+          disabled={status.kind === 'loading' || status.kind === 'error'}
+        />
+      </div>
+      <p className="globe-help">
+        Drag to rotate · Scroll to zoom · Ctrl + drag to tilt
+      </p>
+      <span className="globe-mode">
+        3D EARTH <span className="small-dot" /> ELLIPSOID TERRAIN
+      </span>
+    </div>
+  )
+}

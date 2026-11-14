@@ -1,0 +1,171 @@
+.globe-stage {
+  background: var(--bg);
+  overflow: hidden;
+}
+.globe-stage::before {
+  display: none;
+}
+.globe-root,
+.cesium-host {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  min-height: 0;
+}
+.cesium-host .cesium-viewer,
+.cesium-host .cesium-widget,
+.cesium-host .cesium-widget canvas {
+  width: 100%;
+  height: 100%;
+}
+.cesium-host canvas {
+  display: block;
+  touch-action: none;
+}
+.cesium-host canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.globe-message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  z-index: 2;
+  padding: var(--s6);
+}
+.globe-message .state-message {
+  padding: var(--s6);
+}
+.globe-message .button {
+  margin-top: var(--s3);
+}
+.globe-controls {
+  position: absolute;
+  right: var(--s4);
+  top: var(--s4);
+  display: flex;
+  flex-direction: column;
+  padding: var(--s1);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius);
+  z-index: 3;
+}
+.camera-separator {
+  height: 1px;
+  background: var(--line);
+  margin: var(--s1);
+}
+.globe-help {
+  position: absolute;
+  bottom: 40px;
+  left: var(--s4);
+  font-size: 11px;
+  color: var(--secondary);
+  background: var(--bg);
+  padding: 4px 8px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.globe-mode {
+  position: absolute;
+  left: var(--s4);
+  top: var(--s4);
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font:
+    9px Consolas,
+    monospace;
+  letter-spacing: 0.08em;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--secondary);
+  pointer-events: none;
+}
+.globe-warning {
+  position: absolute;
+  left: var(--s4);
+  right: 80px;
+  top: 56px;
+  z-index: 2;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--warning);
+  border-radius: var(--radius);
+  padding: var(--s3);
+  color: var(--secondary);
+  font-size: 12px;
+  max-width: 480px;
+}
+.globe-warning .text-button {
+  color: var(--accent);
+}
+.cesium-host .cesium-viewer-bottom {
+  left: var(--s3);
+  right: 8px;
+  bottom: 4px;
+  font-size: 10px;
+  color: var(--secondary);
+}
+.cesium-host .cesium-credit-logoContainer img {
+  max-height: 18px;
+  width: auto;
+}
+.cesium-host .cesium-credit-textContainer {
+  font-size: 10px;
+  background: var(--bg);
+  padding: 2px 4px;
+}
+.camera-altitude {
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .globe-controls {
+    right: var(--s2);
+    top: var(--s2);
+  }
+  .globe-controls .icon-button {
+    width: 40px;
+    height: 40px;
+  }
+  .globe-mode {
+    left: var(--s2);
+    top: var(--s2);
+    font-size: 8px;
+    max-width: calc(100% - 76px);
+    flex-wrap: wrap;
+  }
+  .globe-help {
+    display: none;
+  }
+  .globe-warning {
+    left: 8px;
+    right: 68px;
+    top: 64px;
+    font-size: 11px;
+  }
+  .status-right {
+    max-width: 205px;
+    column-gap: 8px;
+    row-gap: 2px;
+  }
+  .status-right .coordinates {
+    font-size: 9px;
+  }
+  .camera-altitude {
+    font-size: 9px;
+  }
+  .cesium-host .cesium-credit-logoContainer img {
+    max-height: 14px;
+  }
+  .cesium-host .cesium-credit-textContainer {
+    font-size: 9px;
+  }
+}

@@ -1,6 +1,12 @@
 import { Icon } from '../components/Icon'
 import { IconButton } from '../components/ui'
 import type { BackendHealth } from '../hooks/useBackendHealth'
+import { useSyncExternalStore } from 'react'
+import {
+  formatAltitude,
+  formatCoordinate,
+  telemetryStore,
+} from '../features/globe/telemetry'
 
 export function StatusBar({
   health,
@@ -9,6 +15,11 @@ export function StatusBar({
   health: BackendHealth
   onRetry: () => void
 }) {
+  const telemetry = useSyncExternalStore(
+    telemetryStore.subscribe,
+    telemetryStore.getSnapshot,
+    telemetryStore.getServerSnapshot,
+  )
   const label =
     health.status === 'checking'
       ? 'Checking backend'
@@ -51,7 +62,13 @@ export function StatusBar({
         </span>
       </div>
       <div className="status-right">
-        <span className="coordinates">LAT — &nbsp; LON —</span>
+        <span className="coordinates" aria-label="Cursor coordinates">
+          CURSOR {formatCoordinate(telemetry.cursor?.latitude, 'latitude')} ·{' '}
+          {formatCoordinate(telemetry.cursor?.longitude, 'longitude')}
+        </span>
+        <span className="camera-altitude" aria-label="Camera altitude">
+          CAM ALT {formatAltitude(telemetry.camera?.altitude)}
+        </span>
         <span className="development-tag">DEV</span>
         <span>v0.1.0</span>
       </div>

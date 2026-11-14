@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, vi } from 'vitest'
 
+// Unit tests replace our renderer boundary, not WebGL or Cesium implementation details.
+vi.mock('../features/globe/engine', () => ({
+  createGlobe: vi.fn(async (_container, options) => {
+    options.onStatus({ kind: 'ready' })
+    return { command: vi.fn(), destroy: vi.fn() }
+  }),
+}))
+
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal(

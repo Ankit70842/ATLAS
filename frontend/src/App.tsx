@@ -170,12 +170,13 @@ export default function App() {
             </div>
           </div>
           <Viewport
+            reducedMotion={preferences.motion === 'reduce'}
             section={section}
             onLayers={() => openOverlay('layers')}
             onSearch={() => openOverlay('search')}
           />
           <p className="sr-only">
-            Foundation only. Live data, mapping and investigations are not
+            Reference globe only. Live data, tracking and investigations are not
             enabled.
           </p>
         </main>

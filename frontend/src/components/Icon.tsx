@@ -1,6 +1,10 @@
 import type { SVGProps } from 'react'
 
 const paths = {
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  home: 'm3 10 9-7 9 7M6 9v12h12V9M10 21v-7h4v7',
+  north: 'm12 3 7 17-7-4-7 4Z',
   globe:
     'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z',
   activity: 'M3 12h4l3-8 4 16 3-8h4',

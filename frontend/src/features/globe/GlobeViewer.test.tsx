@@ -1,0 +1,173 @@
+// @vitest-environment jsdom
+import { act, StrictMode } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import '../../test/setup'
+import { GlobeViewer } from './GlobeViewer'
+import { createGlobe } from './engine'
+import type { GlobeHandle, GlobeOptions } from './types'
+import { telemetryStore } from './telemetry'
+
+let root: Root
+let container: HTMLDivElement
+let handle: GlobeHandle
+let options: GlobeOptions | undefined
+beforeEach(() => {
+  container = document.createElement('div')
+  document.body.append(container)
+  root = createRoot(container)
+  handle = { command: vi.fn(), destroy: vi.fn() }
+  vi.mocked(createGlobe).mockImplementation(async (_element, next) => {
+    options = next
+    next.onStatus({ kind: 'ready' })
+    return handle
+  })
+})
+afterEach(async () => {
+  await act(async () => root.unmount())
+  container.remove()
+  vi.unstubAllEnvs()
+  vi.useRealTimers()
+})
+async function mount(reducedMotion = false) {
+  await act(async () =>
+    root.render(<GlobeViewer reducedMotion={reducedMotion} />),
+  )
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
+}
+async function click(label: string) {
+  await act(async () =>
+    container
+      .querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!
+      .click(),
+  )
+}
+
+it('initializes without a mandatory token and mounts through the engine boundary', async () => {
+  vi.stubEnv('VITE_CESIUM_ION_TOKEN', '')
+  await mount()
+  expect(options?.ionToken).toBe('')
+  expect(container.querySelector('.globe-message')).toBeNull()
+  expect(createGlobe).toHaveBeenCalledWith(
+    container.querySelector('.cesium-host'),
+    expect.objectContaining({ signal: expect.any(AbortSignal) }),
+  )
+})
+it('shows loading while initialization is pending and disables camera controls', async () => {
+  vi.mocked(createGlobe).mockImplementation(() => new Promise(() => {}))
+  await mount()
+  expect(container.textContent).toContain('Loading 3D Earth')
+  expect(
+    container.querySelector<HTMLButtonElement>('[aria-label="Zoom in"]')
+      ?.disabled,
+  ).toBe(true)
+})
+
+it('ends initialization with an error after the deadline and cancels pending work', async () => {
+  vi.mocked(createGlobe).mockImplementation(async (_element, next) => {
+    options = next
+    return new Promise(() => {})
+  })
+  await mount()
+  vi.useFakeTimers()
+  // The lifecycle timer was created before switching clocks; remount under fake time.
+  await act(async () => root.render(null))
+  await act(async () => root.render(<GlobeViewer reducedMotion={false} />))
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(15000)
+  })
+  expect(container.textContent).toContain('initialization timed out')
+  expect(options?.signal.aborted).toBe(true)
+})
+it('handles initialization failures without crashing and supports manual retry', async () => {
+  vi.mocked(createGlobe).mockRejectedValueOnce(new Error('WebGL unavailable'))
+  await mount()
+  expect(container.textContent).toContain('Globe unavailable')
+  await act(async () => {
+    Array.from(container.querySelectorAll('button'))
+      .find((button) => button.textContent === 'Retry globe')!
+      .click()
+  })
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
+  expect(container.querySelector('.globe-message')).toBeNull()
+})
+it('dispatches every camera control and applies reduced motion without rebuilding the viewer', async () => {
+  await mount(true)
+  for (const label of [
+    'Zoom in',
+    'Zoom out',
+    'Home view',
+    'Reset view over current location',
+    'North-up orientation',
+  ])
+    await click(label)
+  expect(vi.mocked(handle.command).mock.calls.map((call) => call[0])).toEqual([
+    'zoom-in',
+    'zoom-out',
+    'home',
+    'reset',
+    'north',
+  ])
+  expect(vi.mocked(handle.command).mock.calls.every((call) => call[1])).toBe(
+    true,
+  )
+  const count = vi.mocked(createGlobe).mock.calls.length
+  await act(async () => root.render(<GlobeViewer reducedMotion={false} />))
+  expect(createGlobe).toHaveBeenCalledTimes(count)
+})
+it('shows recoverable imagery warnings while keeping camera controls available', async () => {
+  await mount()
+  await act(async () =>
+    options!.onStatus({ kind: 'warning', message: 'Basemap unavailable.' }),
+  )
+  expect(container.textContent).toContain('Basemap unavailable')
+  expect(
+    container.querySelector<HTMLButtonElement>('[aria-label="Zoom in"]')
+      ?.disabled,
+  ).toBe(false)
+})
+it('aborts the lifecycle, destroys the renderer and clears telemetry on unmount', async () => {
+  await mount()
+  await act(async () =>
+    options!.onTelemetry({
+      cursor: { latitude: 1, longitude: 2 },
+      camera: null,
+    }),
+  )
+  await act(async () => root.render(null))
+  expect(options!.signal.aborted).toBe(true)
+  expect(handle.destroy).toHaveBeenCalledTimes(1)
+  expect(telemetryStore.getSnapshot().cursor).toBeNull()
+})
+it('destroys a renderer that resolves after unmount instead of attaching it', async () => {
+  let resolve: (handle: GlobeHandle) => void = () => {}
+  vi.mocked(createGlobe).mockImplementation(
+    () =>
+      new Promise((done) => {
+        resolve = done
+      }),
+  )
+  await mount()
+  await act(async () => root.render(null))
+  await act(async () => resolve(handle))
+  expect(handle.destroy).toHaveBeenCalledTimes(1)
+})
+it('survives Strict Mode effect replay without leaving an active viewer after unmount', async () => {
+  await act(async () =>
+    root.render(
+      <StrictMode>
+        <GlobeViewer reducedMotion={false} />
+      </StrictMode>,
+    ),
+  )
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
+  await act(async () => root.render(null))
+  expect(options!.signal.aborted).toBe(true)
+  expect(handle.destroy).toHaveBeenCalled()
+})
