@@ -1,4 +1,22 @@
-import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { apiTarget } from './config/dev'
 
-export default defineConfig({ plugins: [react()] })
+const envDir = fileURLToPath(new URL('..', import.meta.url))
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, envDir, 'ATLAS_')
+  return {
+    plugins: [react()],
+    envDir,
+    server: {
+      proxy: {
+        '^/api(?:/|$)': {
+          target: apiTarget(env.ATLAS_API_TARGET),
+          rewrite: (path) => path.replace(/^\/api(?=\/|$)/, ''),
+        },
+      },
+    },
+  }
+})

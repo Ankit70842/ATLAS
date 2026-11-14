@@ -1,21 +1,146 @@
-:root { font-family: Inter, 'Segoe UI', sans-serif; color: #e5ebf3; background: #0b1018; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
-* { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; }
-.shell { min-height: 100vh; display: flex; flex-direction: column; max-width: 1600px; margin: auto; padding: 0 6%; }
-.topbar { display: flex; justify-content: space-between; align-items: center; min-height: 100px; border-bottom: 1px solid #222d3b; gap: 20px; }
-.brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; font-size: 20px; font-weight: 650; letter-spacing: .22em; }
-.mark { display: grid; place-items: center; width: 33px; height: 33px; border: 1px solid #68d7c0; border-radius: 6px; color: #68d7c0; font-size: 20px; letter-spacing: 0; }
-.version, .eyebrow, .step, footer { font-family: Consolas, monospace; font-size: 11px; letter-spacing: .12em; color: #94a3b8; }
-main { flex: 1; width: 100%; max-width: 860px; padding: 100px 0 80px; }
-.eyebrow { color: #68d7c0; margin: 0 0 26px; }
-h1 { font-size: clamp(38px, 5.2vw, 70px); line-height: 1.12; font-weight: 500; letter-spacing: -.045em; margin: 0 0 26px; }
-h1 span { color: #92a2b7; }
-.intro { max-width: 520px; color: #a8b5c6; line-height: 1.8; font-size: 17px; }
-.status { display: flex; align-items: center; gap: 18px; max-width: 580px; border: 1px solid #293646; border-radius: 10px; background: #111a26; padding: 24px; margin-top: 44px; }
-.indicator { width: 8px; height: 8px; border-radius: 50%; background: #68d7c0; }
-h2 { margin: 0; font-size: 15px; font-weight: 500; }
-.status p { color: #94a3b8; margin: 7px 0 0; font-size: 13px; }
-.step { margin-left: auto; white-space: nowrap; }
-.scope { color: #94a3b8; font-size: 12px; line-height: 1.7; margin-top: 18px; }
-footer { border-top: 1px solid #222d3b; padding: 26px 0; display: flex; justify-content: space-between; gap: 20px; }
-@media (max-width: 600px) { .version { font-size: 9px; } main { padding-top: 70px; } footer { font-size: 9px; flex-wrap: wrap; } .status { padding: 20px; } }
+:root {
+  font-family: Inter, 'Segoe UI', sans-serif;
+  color: #e5ebf3;
+  background: #0b1018;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+}
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  max-width: 1600px;
+  margin: auto;
+  padding: 0 6%;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 100px;
+  border-bottom: 1px solid #222d3b;
+  gap: 20px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: 0.22em;
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border: 1px solid #68d7c0;
+  border-radius: 6px;
+  color: #68d7c0;
+  font-size: 20px;
+  letter-spacing: 0;
+}
+.version,
+.eyebrow,
+.step,
+footer {
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #94a3b8;
+}
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 860px;
+  padding: 100px 0 80px;
+}
+.eyebrow {
+  color: #68d7c0;
+  margin: 0 0 26px;
+}
+h1 {
+  font-size: clamp(38px, 5.2vw, 70px);
+  line-height: 1.12;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  margin: 0 0 26px;
+}
+h1 span {
+  color: #92a2b7;
+}
+.intro {
+  max-width: 520px;
+  color: #a8b5c6;
+  line-height: 1.8;
+  font-size: 17px;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 580px;
+  border: 1px solid #293646;
+  border-radius: 10px;
+  background: #111a26;
+  padding: 24px;
+  margin-top: 44px;
+}
+.indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #68d7c0;
+}
+h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.status p {
+  color: #94a3b8;
+  margin: 7px 0 0;
+  font-size: 13px;
+}
+.step {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.scope {
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 18px;
+}
+footer {
+  border-top: 1px solid #222d3b;
+  padding: 26px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+@media (max-width: 600px) {
+  .version {
+    font-size: 9px;
+  }
+  main {
+    padding-top: 70px;
+  }
+  footer {
+    font-size: 9px;
+    flex-wrap: wrap;
+  }
+  .status {
+    padding: 20px;
+  }
+}
