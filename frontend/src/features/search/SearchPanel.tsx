@@ -1,7 +1,9 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { IconButton, StateMessage } from '../../components/ui'
 import { parseCoordinates, validLocation, type Location } from './locations'
+import { searchResults, type Result } from './investigation'
+import { ResultList } from './ResultList'
 
 export type SearchState =
   | { kind: 'unavailable' }
@@ -13,12 +15,22 @@ export function SearchPanel({
   onSelect,
   recents = [],
   onClearRecents,
+  intelligence,
+  onResultSelect,
 }: {
   state?: SearchState
   onSelect?: (location: Location) => void
   recents?: Location[]
   onClearRecents?: () => void
+  intelligence?: Result[]
+  onResultSelect?: (result: Result) => void
 }) {
+  const [mode, setMode] = useState<'geographic' | 'intelligence'>('geographic')
+  const [submitted, setSubmitted] = useState('')
+  const matches = useMemo(
+    () => searchResults(intelligence ?? [], submitted),
+    [intelligence, submitted],
+  )
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<Location[]>([])
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>(
@@ -40,6 +52,11 @@ export function SearchPanel({
     if (!text) {
       setStatus('error')
       setMessage('Enter a location or latitude, longitude.')
+      return
+    }
+    if (mode === 'intelligence') {
+      setSubmitted(text)
+      setStatus('done')
       return
     }
     const coordinate = parseCoordinates(text)
@@ -119,6 +136,27 @@ export function SearchPanel({
         : status
   return (
     <div className="search-panel">
+      {intelligence && (
+        <label>
+          Search scope
+          <select
+            aria-label="Search scope"
+            value={mode}
+            onChange={(event) => {
+              cancel()
+              setMode(event.target.value as 'geographic' | 'intelligence')
+              setStatus('idle')
+              setResults([])
+              setSubmitted('')
+            }}
+          >
+            <option value="intelligence">
+              Available intelligence objects / events
+            </option>
+            <option value="geographic">Geographic coordinates / places</option>
+          </select>
+        </label>
+      )}
       <form onSubmit={submit}>
         <label className="sr-only" htmlFor={id}>
           Search locations or objects
@@ -128,7 +166,12 @@ export function SearchPanel({
           <input
             id={id}
             type="search"
-            placeholder="Location or latitude, longitude…"
+            maxLength={200}
+            placeholder={
+              mode === 'intelligence'
+                ? 'Callsign, NORAD ID, MMSI, event place / ID…'
+                : 'Location or latitude, longitude…'
+            }
             value={query}
             onChange={(event) => {
               cancel()
@@ -185,6 +228,33 @@ export function SearchPanel({
             >
               Retry search
             </button>
+          </>
+        ) : mode === 'intelligence' ? (
+          <>
+            <p>
+              Search available snapshots at the shared timeline time, including
+              hidden and filtered records. No global catalog or provider
+              request. Maximum 100 matches. Partial identifiers match; Tab and
+              arrow keys navigate results.
+            </p>
+            {effective === 'done' && submitted ? (
+              matches.length ? (
+                <ResultList
+                  rows={matches}
+                  onSelect={(row) => onResultSelect?.(row)}
+                />
+              ) : (
+                <StateMessage title="No available matches">
+                  No matching retained record at this time. Enable and load
+                  sources in Layers; missing coverage is not zero activity.
+                </StateMessage>
+              )
+            ) : (
+              <StateMessage title="Find available intelligence">
+                Enter a name or identifier and submit. Use geographic scope for
+                coordinate navigation.
+              </StateMessage>
+            )}
           </>
         ) : effective === 'done' ? (
           results.length ? (
