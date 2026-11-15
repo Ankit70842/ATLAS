@@ -241,3 +241,25 @@ it('switches basemaps without recreating the viewer or issuing camera commands',
   expect(handle.destroy).toHaveBeenCalled()
   expect(createGlobe).toHaveBeenCalledTimes(calls + 1)
 })
+
+it('changes terrain without replacing the viewer, flying the camera or losing the fallback status', async () => {
+  handle.terrain = vi.fn()
+  await mount()
+  const calls = vi.mocked(createGlobe).mock.calls.length
+  await act(async () =>
+    root.render(<GlobeViewer reducedMotion={false} terrainEnabled />),
+  )
+  expect(handle.terrain).toHaveBeenLastCalledWith(true)
+  await act(async () =>
+    options?.onTerrain?.('Terrain unavailable · ellipsoid surface'),
+  )
+  expect(container.textContent).toContain(
+    'Terrain unavailable · ellipsoid surface',
+  )
+  await act(async () =>
+    root.render(<GlobeViewer reducedMotion={false} terrainEnabled={false} />),
+  )
+  expect(handle.terrain).toHaveBeenLastCalledWith(false)
+  expect(createGlobe).toHaveBeenCalledTimes(calls)
+  expect(handle.command).not.toHaveBeenCalled()
+})

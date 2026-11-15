@@ -5,6 +5,7 @@
   ConstantProperty,
   ConstantPositionProperty,
   EntityCollection,
+  HeightReference,
 } from 'cesium'
 import { temperatureColor, type WeatherPoint } from '../intelligence/weather'
 export function createWeatherLayer(
@@ -30,6 +31,7 @@ export function createWeatherLayer(
             entities.add({
               id,
               point: {
+                heightReference: HeightReference.CLAMP_TO_GROUND,
                 pixelSize: 7,
                 outlineWidth: 2,
                 outlineColor: Color.WHITE,
@@ -37,7 +39,6 @@ export function createWeatherLayer(
               ellipse: {
                 semiMajorAxis: 12000,
                 semiMinorAxis: 12000,
-                height: 2000,
                 material: Color.WHITE,
               },
             })

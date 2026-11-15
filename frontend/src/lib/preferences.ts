@@ -1,5 +1,6 @@
 export type Preferences = {
-  imagery: 'offline' | 'blue-marble' | 'osm' | 'ion'
+  imagery: 'offline' | 'blue-marble' | 'sentinel' | 'osm' | 'ion'
+  terrain?: boolean
   sidebar: 'auto' | 'expanded' | 'compact'
   motion: 'system' | 'reduce'
   density: 'comfortable' | 'compact'
@@ -17,10 +18,12 @@ export function validatePreferences(value: unknown): Preferences {
   if (!value || typeof value !== 'object') return { ...defaults }
   const record = value as Record<string, unknown>
   return {
+    ...(record.terrain === true ? { terrain: true } : {}),
     imagery:
       record.imagery === 'offline' ||
       record.imagery === 'osm' ||
       record.imagery === 'ion' ||
+      record.imagery === 'sentinel' ||
       record.imagery === 'blue-marble'
         ? record.imagery
         : defaults.imagery,

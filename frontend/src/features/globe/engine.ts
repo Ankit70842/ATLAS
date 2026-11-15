@@ -1,4 +1,6 @@
 import { createImagery } from './imagery'
+import { createTerrain } from './terrain'
+import { createHover } from './hover'
 import { createSeismicLayer, preferredSeismicPick } from './seismicLayer'
 import { createWeatherLayer } from './weatherLayer'
 import { createRegionLayer } from './regionLayer'
@@ -98,6 +100,12 @@ export async function createGlobe(
       options.ionToken,
     )
     cleanups.push(() => imagery.destroy())
+    const terrain = createTerrain(
+      active,
+      (message) => options.onTerrain?.(message),
+      options.ionToken,
+    )
+    cleanups.push(() => terrain.destroy())
     imagery.select('offline')
     onStatus({ kind: 'ready' })
     // Disable speculative terrain siblings/ancestors for bounded visible-tile work.
@@ -230,13 +238,44 @@ export async function createGlobe(
     cleanups.push(() => {
       if (!handler.isDestroyed()) handler.destroy()
     })
-    let hoverAt = 0
+    let cameraMoving = false
+    const hover = createHover((x, y) => {
+      if (destroyed || failed || cameraMoving) return
+      const hit = scene.pick(new Cartesian2(x, y))
+      scene.canvas.style.cursor = hit?.id ? 'pointer' : 'grab'
+    })
+    const down = () => {
+      hover.down()
+      scene.canvas.style.cursor = 'grabbing'
+    }
+    const up = () => {
+      hover.up()
+      scene.canvas.style.cursor = 'grab'
+    }
+    scene.canvas.addEventListener('pointerdown', down)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    scene.canvas.addEventListener('wheel', hover.cancel, { passive: true })
+    cleanups.push(
+      camera.moveStart.addEventListener(() => {
+        cameraMoving = true
+        hover.cancel()
+      }),
+    )
+    cleanups.push(
+      camera.moveEnd.addEventListener(() => {
+        cameraMoving = false
+      }),
+    )
+    cleanups.push(() => {
+      hover.destroy()
+      scene.canvas.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      scene.canvas.removeEventListener('wheel', hover.cancel)
+    })
     handler.setInputAction((movement: { endPosition: Cartesian2 }) => {
-      if (performance.now() - hoverAt > 80) {
-        hoverAt = performance.now()
-        const hit = scene.pick(movement.endPosition)
-        scene.canvas.style.cursor = hit?.id ? 'pointer' : 'grab'
-      }
+      hover.move(movement.endPosition.x, movement.endPosition.y, cameraMoving)
       const picked = camera.pickEllipsoid(
         movement.endPosition,
         scene.globe.ellipsoid,
@@ -251,6 +290,7 @@ export async function createGlobe(
       schedule()
     }, ScreenSpaceEventType.MOUSE_MOVE)
     const leave = () => {
+      hover.cancel()
       cursor = null
       schedule()
     }
@@ -313,6 +353,7 @@ export async function createGlobe(
     return {
       destroy,
       imagery: imagery.select,
+      terrain: terrain.select,
       region: region.update,
       selectRegion: region.select,
       seismic: (events, selected) => {
@@ -390,7 +431,7 @@ export async function createGlobe(
           destination: Cartesian3.fromDegrees(
             location.longitude,
             location.latitude,
-            120000,
+            30000,
           ),
           orientation: { heading: 0, pitch: -Math.PI / 2, roll: 0 },
           duration: reducedMotion ? 0 : 1.2,

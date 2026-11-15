@@ -283,10 +283,15 @@ function Dashboard() {
             />
           </div>
           <Viewport
+            terrainEnabled={
+              dataMode?.mode !== 'offline' && preferences.terrain === true
+            }
             onBasemap={() => openOverlay('settings')}
             imageryMode={
               dataMode?.mode === 'offline' &&
-              (preferences.imagery === 'osm' || preferences.imagery === 'ion')
+              (preferences.imagery === 'osm' ||
+                preferences.imagery === 'ion' ||
+                preferences.imagery === 'sentinel')
                 ? 'offline'
                 : preferences.imagery
             }

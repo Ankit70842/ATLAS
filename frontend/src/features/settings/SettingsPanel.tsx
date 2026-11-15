@@ -22,7 +22,8 @@ export function SettingsPanel({
           <span id="imagery-description">
             NASA Blue Marble is a static composite, not current imagery. Natural
             Earth always remains available. Online maps contact their provider.
-            Terrain remains a flat ellipsoid.
+            Satellite mosaics show historical imagery, not live observations or
+            3D buildings.
           </span>
         </label>
         <select
@@ -38,6 +39,9 @@ export function SettingsPanel({
         >
           <option value="blue-marble">Offline aerial · NASA Blue Marble</option>
           <option value="offline">Offline Earth · Natural Earth</option>
+          <option value="sentinel">
+            Online satellite · Sentinel-2 2016 (EOX)
+          </option>
           <option
             value="osm"
             disabled={import.meta.env.VITE_ATLAS_OSM_ENABLED === 'false'}
@@ -51,6 +55,28 @@ export function SettingsPanel({
             Online aerial · Cesium ion (token required)
           </option>
         </select>
+      </div>
+      <p className="panel-intro">
+        EOX 2016: CC BY 4.0, best-effort fair-use service. About 10 m land
+        detail; close zoom remains limited. No tile downloads or offline packs.
+      </p>
+      <div className="setting-row">
+        <label htmlFor="terrain-preference">
+          <strong>Elevation terrain</strong>
+          <span>
+            Optional Cesium World Terrain. Requires a public ion token; falls
+            back to the ellipsoid. Offline disables terrain.
+          </span>
+        </label>
+        <input
+          id="terrain-preference"
+          type="checkbox"
+          checked={preferences.terrain === true}
+          disabled={!import.meta.env.VITE_CESIUM_ION_TOKEN?.trim()}
+          onChange={(event) =>
+            onChange({ ...preferences, terrain: event.target.checked })
+          }
+        />
       </div>
       <p className="panel-intro">
         OpenStreetMap is a detailed street map, not satellite imagery. Its

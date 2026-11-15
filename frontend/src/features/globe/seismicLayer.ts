@@ -7,6 +7,7 @@ import {
   ConstantProperty,
   CustomDataSource,
   HeadingPitchRange,
+  HeightReference,
   HorizontalOrigin,
   VerticalOrigin,
   LabelStyle,
@@ -129,7 +130,11 @@ export function createSeismicLayer(
             target.getById(id) ??
             target.add({
               id,
-              point: { outlineColor: Color.BLACK, outlineWidth: 2 },
+              point: {
+                outlineColor: Color.BLACK,
+                outlineWidth: 2,
+                heightReference: HeightReference.CLAMP_TO_GROUND,
+              },
             })
           if (id === selectedKey) selectedEntity = entity
           style(entity, event, id === selectedKey)

@@ -8,6 +8,7 @@ export type GlobeStatus =
   { kind: 'loading' | 'ready' } | { kind: 'warning' | 'error'; message: string }
 export type CameraCommand = 'zoom-in' | 'zoom-out' | 'home' | 'reset' | 'north'
 export type GlobeHandle = {
+  terrain?: (enabled: boolean) => void
   imagery?: (mode: import('./imageryConfig').ImageryMode) => void
   region?: (
     region: import('../search/investigation').Region | null,
@@ -57,6 +58,7 @@ export type GlobeHandle = {
   destroy: () => void
 }
 export type GlobeOptions = {
+  onTerrain?: (message: string) => void
   onImagery?: (state: import('./imageryConfig').ImageryState) => void
   onSeismicSelect?: (id: string) => void
   onSeismicClusterSelect?: (ids: string[]) => void

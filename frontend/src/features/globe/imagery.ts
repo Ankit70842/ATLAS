@@ -124,7 +124,14 @@ export function createImagery(
     stop()
     mode = selected
     const version = ++generation
-    for (const layer of layers.values()) layer.show = false
+    // Remove deselected providers: hidden online layers can retain in-flight work
+    // and textures. Only the local underlay and selected provider are owned.
+    for (const [key, layer] of layers) {
+      listeners.get(key)?.()
+      listeners.delete(key)
+      viewer.imageryLayers.remove(layer, true)
+    }
+    layers.clear()
     base.show = true // Always retain the local underlay, including Mercator polar caps.
     if (selected === 'offline') {
       if (localFailed) {
@@ -168,13 +175,6 @@ export function createImagery(
       `Loading ${imageryNames[selected]}; offline Earth remains underneath.`,
     )
     timer = setTimeout(() => fallback('Online imagery timed out.'), 12000)
-    const cached = layers.get(selected)
-    if (cached) {
-      cached.show = true
-      sawPending = true
-      viewer.scene.requestRender()
-      return
-    }
     try {
       if (selected === 'blue-marble') {
         attach(
@@ -190,6 +190,20 @@ export function createImagery(
             enablePickFeatures: false,
             credit: new Credit(
               '<a href="https://svs.gsfc.nasa.gov/2915/">NASA/Goddard Space Flight Center Scientific Visualization Studio · Blue Marble · Reto Stöckli / NASA Earth Observatory</a>',
+              true,
+            ),
+          }),
+          selected,
+          version,
+        )
+      } else if (selected === 'sentinel') {
+        attach(
+          new UrlTemplateImageryProvider({
+            url: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',
+            maximumLevel: 14,
+            enablePickFeatures: false,
+            credit: new Credit(
+              '<a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016) · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>',
               true,
             ),
           }),

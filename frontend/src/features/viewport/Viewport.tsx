@@ -11,6 +11,7 @@ import { useAircraft } from '../intelligence/useAircraft'
 import type { Region } from '../search/investigation'
 
 export function Viewport({
+  terrainEnabled,
   imageryMode,
   onBasemap,
   section,
@@ -28,6 +29,7 @@ export function Viewport({
   onRegion,
   onCancelRegion,
 }: {
+  terrainEnabled?: boolean
   onBasemap?: () => void
   imageryMode?: import('../globe/imageryConfig').ImageryMode
   section: Section
@@ -83,6 +85,7 @@ export function Viewport({
         }}
       >
         <GlobeViewer
+          terrainEnabled={terrainEnabled}
           onBasemap={onBasemap}
           imageryMode={imageryMode}
           region={region}

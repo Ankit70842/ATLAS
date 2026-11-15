@@ -56,7 +56,7 @@ function setup(token?: string) {
   )
   return { controller, report, layers, globe, postRender, add, remove }
 }
-it('starts offline with local public-domain credit, requests online only on selection and retains layers across switches', () => {
+it('starts offline with local public-domain credit and releases online layers across switches', () => {
   const s = setup()
   s.controller.select('offline')
   expect(s.add).toHaveBeenCalledTimes(1)
@@ -85,10 +85,10 @@ it('starts offline with local public-domain credit, requests online only on sele
     expect.objectContaining({ active: 'osm', phase: 'ready' }),
   )
   s.controller.select('offline')
-  expect(s.layers[1].show).toBe(false)
+  expect(s.layers).toHaveLength(1)
   s.controller.select('osm')
   s.controller.select('osm')
-  expect(s.add).toHaveBeenCalledTimes(2)
+  expect(s.add).toHaveBeenCalledTimes(3)
   s.controller.destroy()
   expect(s.layers).toHaveLength(0)
   expect(s.globe.tileLoadProgressEvent.numberOfListeners).toBe(0)
@@ -208,6 +208,26 @@ it('discards a failed hidden layer so it cannot be reused with missing tiles', (
   expect(s.layers).toHaveLength(1)
   s.controller.select('osm')
   expect(s.add).toHaveBeenCalledTimes(3)
+  s.controller.destroy()
+})
+
+it('adds explicitly selected EOX 2016 imagery with license credit and bounded detail', () => {
+  const s = setup()
+  s.controller.select('sentinel')
+  expect(mocks.options[1]).toMatchObject({
+    url: expect.stringContaining('s2cloudless_3857/default/g/'),
+    maximumLevel: 14,
+    enablePickFeatures: false,
+  })
+  expect((mocks.options[1].credit as { html: string }).html).toContain(
+    'Copernicus Sentinel data 2016',
+  )
+  expect((mocks.options[1].credit as { html: string }).html).toContain(
+    'creativecommons.org/licenses/by/4.0/',
+  )
+  s.controller.select('offline')
+  expect(s.layers).toHaveLength(1)
+  expect(mocks.providers[1].errorEvent.numberOfListeners).toBe(0)
   s.controller.destroy()
 })
 

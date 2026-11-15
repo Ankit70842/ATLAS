@@ -63,6 +63,18 @@
   background: var(--line);
   margin: var(--s1);
 }
+.globe-imagery-notice {
+  position: absolute;
+  right: 76px;
+  top: 150px;
+  max-width: 220px;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--secondary);
+  font-size: 11px;
+  pointer-events: none;
+}
 .globe-help {
   position: absolute;
   bottom: 40px;

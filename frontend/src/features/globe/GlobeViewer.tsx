@@ -22,6 +22,7 @@ import { useAircraft } from '../intelligence/useAircraft'
 import type { Region } from '../search/investigation'
 
 export function GlobeViewer({
+  terrainEnabled = false,
   imageryMode = 'offline',
   onBasemap,
   reducedMotion,
@@ -33,6 +34,7 @@ export function GlobeViewer({
   onRegion,
   onCancelRegion,
 }: {
+  terrainEnabled?: boolean
   imageryMode?: ImageryMode
   onBasemap?: () => void
   reducedMotion: boolean
@@ -52,6 +54,12 @@ export function GlobeViewer({
     smoothRef.current = smooth
   }, [smooth])
   const imageryRef = useRef(imageryMode)
+  const terrainRef = useRef(terrainEnabled)
+  const [terrainStatus, setTerrainStatus] = useState('Ellipsoid surface')
+  useEffect(() => {
+    terrainRef.current = terrainEnabled
+    handle.current?.terrain?.(terrainEnabled)
+  }, [terrainEnabled])
   const [imageryStatus, setImageryStatus] = useState<ImageryState>({
     active: 'offline',
     phase: 'ready',
@@ -250,6 +258,7 @@ export function GlobeViewer({
             if (!controller.signal.aborted) setImageryStatus(state)
           },
           ionToken: import.meta.env.VITE_CESIUM_ION_TOKEN,
+          onTerrain: setTerrainStatus,
         })
       })
       .then((globe) => {
@@ -258,6 +267,7 @@ export function GlobeViewer({
         else {
           handle.current = globe ?? null
           globe?.imagery?.(imageryRef.current)
+          globe?.terrain?.(terrainRef.current)
           globe?.region?.(
             regionState.current.region ?? null,
             false,
@@ -377,6 +387,13 @@ export function GlobeViewer({
           </button>
         </div>
       )}
+      {status.kind === 'ready' && imageryStatus.phase !== 'ready' && (
+        <div className="globe-imagery-notice" role="status">
+          {imageryStatus.phase === 'loading'
+            ? 'Loading imagery…'
+            : 'Offline imagery fallback · see map sources'}
+        </div>
+      )}
       <div
         className="globe-controls"
         role="group"
@@ -429,6 +446,7 @@ export function GlobeViewer({
           aria-label="Basemap status"
         >
           <strong>{imageryNames[imageryStatus.active]}</strong>
+          {terrainEnabled && <span>{terrainStatus}</span>}
           {imageryStatus.phase !== 'ready' && (
             <span>{imageryStatus.message}</span>
           )}

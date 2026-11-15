@@ -1,0 +1,27 @@
+import { afterEach, expect, it, vi } from 'vitest'
+import { createHover } from './hover'
+
+afterEach(() => vi.useRealTimers())
+it('coalesces hover and suppresses GPU picks throughout drags and camera motion', () => {
+  vi.useFakeTimers()
+  const pick = vi.fn()
+  const hover = createHover(pick)
+  hover.move(1, 2, false)
+  hover.move(3, 4, false)
+  vi.advanceTimersByTime(100)
+  expect(pick).toHaveBeenCalledExactlyOnceWith(3, 4)
+  hover.move(5, 6, false)
+  hover.down()
+  hover.move(7, 8, false)
+  vi.advanceTimersByTime(200)
+  expect(pick).toHaveBeenCalledTimes(1)
+  hover.up()
+  hover.move(9, 10, true)
+  vi.advanceTimersByTime(200)
+  expect(pick).toHaveBeenCalledTimes(1)
+  hover.move(11, 12, false)
+  hover.destroy()
+  vi.advanceTimersByTime(200)
+  expect(pick).toHaveBeenCalledTimes(1)
+  expect(vi.getTimerCount()).toBe(0)
+})
