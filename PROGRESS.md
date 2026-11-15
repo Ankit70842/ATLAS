@@ -751,3 +751,130 @@ cases), `f72717a` (Cesium, controls, Inspector, regression tests and freshness h
 documentation commit records configuration and this verification. Step 8 is
 complete in the documented visualization scope. Step 9 is ready for separate scope
 approval only; maritime tracking has not started and nothing was pushed.
+
+## Step 9 - Maritime observations and AIS intelligence (2026-11-15)
+
+Started on clean `main` at `bc3a1a1`. Preserved Steps 1–8, existing dashboard and
+Cesium boundaries, API contracts, development defaults and Git history. No Step 10
+work, database, dependency additions or GitHub push.
+
+Implemented:
+
+- Optional AISHub HTTP adapter through the existing Provider protocol and ingestion
+  service. Reviewed AISHub API, contributor eligibility and current terms, and briefly
+  evaluated AISStream's server-side WebSocket model. HTTP snapshots fit manual refresh
+  without another streaming architecture. AISHub is a contributor service, not assumed
+  free global coverage. It allows credited displays but restricts redistribution of
+  raw vessel positions/tracks. Live configuration requires server credentials, explicit
+  authorized-use confirmation and bounded coverage; no live credentials were present.
+- Validated maritime details: nonzero nine-digit MMSI with matching object identity,
+  optional vessel name, checksum-validated IMO, callsign, AIS type, COG, true heading,
+  navigation status, destination and partial UTC ETA. SOG converts knots to m/s;
+  coordinates and numeric values reject non-finite/invalid values. Optional AIS
+  sentinels become unavailable, ETA has no invented year and names fall back to MMSI.
+- Fixed HTTPS upstream with human JSON, eight-second HTTP timeout, no redirects or
+  automatic retries, 2 MB/500-record bounds, partial rejection and deduplication.
+  Shared ingestion supplies total deadlines, coalescing/cooldowns and safe errors.
+  The provider also guards one request/minute and a configurable local daily allowance
+  (default 100); 429 honors bounded Retry-After. Credentials remain backend-only and
+  hidden from settings error strings. Upstream exception URLs/messages are not exposed.
+- Reused the existing validated geographic bounds (25 square degrees, 10-degree spans).
+  Antimeridian queries alternate one half per manual cycle instead of violating the
+  account request limit. Recent retained observations combine coverage across cycles;
+  configured bounds and this limitation are visible. No camera-driven requests.
+- Bounded history attaches to valid provider batches before common latest-record
+  deduplication: 500 MMSIs, 60 observations each, two-hour age, deterministic conflicts,
+  chronological out-of-order insertion, copy isolation and oldest-vessel eviction.
+  The service holds actual latest observed positions up to 30 minutes without
+  extrapolation. History is process memory, lazily pruned, not durable or full voyages.
+- Dedicated `/api/v1/intelligence/maritime/objects`, `/refresh` and `/{mmsi}/trail`
+  reuse the common intelligence schema/status contracts. All maritime routes restrict
+  clients/origins to local access, including historical reads. GETs never fetch AIS.
+  No arbitrary URLs, credentials, upstream query controls or public export endpoints.
+- Six deterministic synthetic demo vessels exercise multiple types, headings, speeds,
+  missing fields and five-point historical trails, including an antimeridian crossing.
+  Observations have a fixed January 2026 clock and explicit demo labels; no fallback
+  after live failures. Final visual review adjusted synthetic sample spacing to
+  approximate its reported SOG/course, making the trail useful at normal focus range.
+- Reused Cesium billboard entities with a distinct ship shape, heading then COG
+  orientation, unknown-orientation circle, selected yellow/stale orange states,
+  picking beneath overlapping location markers, batched changes and owned cleanup.
+  Selected green historical trails split at longitude wrapping, >10-minute gaps and
+  >100 m/s implied jumps; raw observations are preserved and no routes are predicted.
+- Existing Inspector displays fields, units, partial UTC ETA, source and observation
+  freshness. Selection survives updates and handles hidden/expired/disappeared vessels.
+  Existing Layers/sidebar offer manual status/refresh, source/empty/error/demo states,
+  name/MMSI/type/speed/status filters, accurate counts and historical-trail toggle.
+  Missing values are excluded by active filters. Live attribution is linked near data.
+- No maritime network polling. Enabled/visible local age clock runs every 30 seconds,
+  stale observations start at five minutes and real markers expire after 30 minutes.
+  Disabled layers and unmount abort requests and remove resources; hidden tabs pause
+  work, and leaving the globe removes trails. Aircraft/satellite selections clear
+  maritime selection and vice versa while preserving the existing renderer/camera.
+
+Verification actually executed (Node 22.19.0, Windows CPython 3.12.16):
+
+- Frontend lint, strict typecheck and Prettier passed. Complete Vitest suite passed:
+  **116 tests in 20 files**. Production build passed (1,705 modules). Tests cover
+  maritime filters/unknown values, MMSI/API validation, chronological trail validation,
+  Inspector updates, disappeared selection, live/demo labels, pending aborts, no
+  automatic polling, marker placement/orientation/reuse, gap/wrapping splits, cleanup
+  and real Cesium aircraft/satellite/vessel coexistence with a 500-vessel batch.
+  Final review corrected global feed badges/counts for maritime-only enablement.
+  All 22 affected App/dashboard/maritime tests passed afterward (117 now defined),
+  with lint/typecheck, affected formatting checks and production build passing again;
+  the complete frontend suite was not repeated after that small status correction.
+- Complete backend Ruff lint and format checks passed (26 files); **129 pytest tests
+  passed**, including 32 new maritime cases. After the final demo-spacing adjustment,
+  **33 affected maritime tests passed** (130 now defined); affected Ruff lint/format
+  checks passed. The full backend suite was not repeated after the fixture adjustment.
+  Coverage includes MMSI/IMO/ETA, units/sentinels, invalid/missing records, duplicates,
+  conflicts/out-of-order times, count/age/identity bounds, provider errors/authentication,
+  quotas/Retry-After, payload/format limits, cancellation, history retention, geographic
+  splitting, local API security, demo/off modes and configuration validation. HTTP is
+  mocked; automated tests need no credentials or external services.
+- Existing two Starlette/AnyIO deprecations remain visible. The later elevated targeted
+  pytest run additionally emitted a Windows cache-write permission warning; all tests
+  passed. No warning was suppressed. No dependencies were reinstalled or upgraded.
+- Real installed Chromium/Playwright 1.65.1, Vite 5173 and demo backend 8002: actual
+  projected marker click (including colocated location marker), correct Inspector
+  speed/heading/source/times, all local filters, status check and successful refresh,
+  normal and two-segment antimeridian trails, toggle/selection cleanup, keyboard focus
+  and Escape, and usable **1440x900, 1366x768, 390x844** layouts without page overflow.
+  Four aircraft and one satellite coexisted and survived vessel cleanup. No maritime
+  requests occurred during an 11-second disabled-layer check. Normal-use console/page
+  errors were zero. UI tests additionally mock changing observations and provider errors.
+- Desktop/mobile screenshots were inspected. The final adjusted synthetic trail was
+  inspected after Cesium's asynchronous geometry finished and was visibly rendered.
+  The owned backend was restarted to load the changed fixture when Windows hot reload
+  retained the old process. QA artifacts remain ignored under `.tools`.
+- Bounded real-browser entity mutation smoke: 500 synthetic vessels created in about
+  **5.0 ms**, updated in about **5.1 ms**, all entities reused and no owned entities
+  left after cleanup. This excludes sustained GPU rendering and is not an FPS, memory
+  leak, hardware comparison or RTX 4050 benchmark.
+- Final build shell JS 290.19 kB / 88.71 kB gzip; lazy Cesium engine 4,244.56 kB /
+  1,140.41 kB gzip. Existing >500 kB chunk warning remains. No production-preview,
+  remote-CI, cross-browser, physical-mobile or screen-reader verification is claimed.
+- Live AIS access remains **unverified**: no eligible credential/permission was
+  available and no AISHub data request was attempted. This milestone supplies an
+  optional mocked adapter and a credential-independent demonstration layer.
+- esbuild/browser/build and Git operations used approved execution where required;
+  Git ownership exceptions were command-scoped, without global settings changes.
+  Owned QA Chromium sessions and servers were closed; unrelated processes untouched.
+  Diff/whitespace review passed; generated assets, local caches and QA files stay ignored.
+
+Limits: manual sampled observations and volunteer coverage can be delayed, incomplete,
+incorrect or spoofed. MMSI is not permanent physical identity; static/voyage fields
+can be missing or crew-entered. ETA has no year. History is bounded in memory and
+cannot recover unseen observations or complete routes. Gaps also reflect age/count
+limits; line connections are not verified traveled paths. Quotas reset on process
+restart and are not shared across workers/other account clients; coordinate account
+usage and do not restart to bypass provider limits. Public deployment still needs
+provider-use approval, authenticated routing and shared limits. Not for navigation.
+
+Local implementation commits: `8af5530` (models, optional provider, history/API and
+backend tests), `560290d` (vessel visualization, Inspector/controls, trails, regressions
+and useful synthetic history). `9fcec83` corrects global maritime feed status.
+A final documentation commit records setup and actual
+verification. Step 9 is complete in the credential-independent scope. Ready for
+Step 10 scoping only; Step 10 has not started and nothing was pushed.
