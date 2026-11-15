@@ -173,7 +173,11 @@ export function TimelinePanel({
                 : ''}
             </p>
           </details>
-          {timeline.predictionError && <p>{timeline.predictionError}</p>}
+          {timeline.predictionPending ? (
+            <p>Calculating satellite predictions at selected UTC...</p>
+          ) : (
+            timeline.predictionError && <p>{timeline.predictionError}</p>
+          )}
         </>
       )}
     </section>

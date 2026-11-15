@@ -230,9 +230,15 @@ export function InspectorContent({
       {historical && hasSelection && !selected ? (
         <div className="inspector-content">
           <p>
-            Selected entity has no data at the selected time or is outside the
-            occurrence window. Selection is retained; move the timeline to an
-            available sample.
+            {satellites?.selected && timeline.predictionPending ? (
+              'Calculating satellite prediction at selected UTC.'
+            ) : (
+              <>
+                Selected entity has no data at the selected time or is outside
+                the occurrence window. Selection is retained; move the timeline
+                to an available sample.
+              </>
+            )}
           </p>
         </div>
       ) : (

@@ -186,6 +186,9 @@ it('supports play, speed, pause, scrubbing, ranges and boundary stop', async () 
 it('coalesces scrubs, propagates selected time and avoids live provider polling', async () => {
   await enter()
   await act(async () => satellites.toggle(true))
+  expect(host.textContent).toContain(
+    'Calculating satellite predictions at selected UTC',
+  )
   await act(async () => {
     timeline.seek(at + 1000)
     timeline.seek(at + 2000)
