@@ -21,6 +21,7 @@ REQUIRED_RELEASE_FILES = (
     "backend/app/dev.py",
     "backend/app/intelligence/satellite-demo.json",
     "frontend/dist/index.html",
+    "frontend/dist/imagery/blue-marble.png",
     "frontend/dist/cesium/LICENSE.md",
     "frontend/dist/cesium/ThirdParty.json",
 )
@@ -66,9 +67,15 @@ def collect_files(root: Path) -> dict[str, bytes]:
         "docs/screenshots/step16-live-layers.png",
         "docs/NOTICES.md",
         "docs/STEP15-REVIEW.md",
+        "docs/STEP17-REVIEW.md",
+        "docs/screenshots/step17-desktop.png",
+        "docs/screenshots/step17-layers.png",
+        "docs/screenshots/step17-390.png",
         ".env.example",
     ):
         files[name] = (root / name).read_bytes()
+    for path in sorted((root / "docs/screenshots").glob("step17-*.png")):
+        files[path.relative_to(root).as_posix()] = path.read_bytes()
     # Include actual dependency license texts, with package metadata identifying them.
     files["README.md"] = files["docs/LOCAL-PREVIEW.md"]
     files["docs/PROJECT-README.md"] = (root / "README.md").read_bytes()

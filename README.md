@@ -1,6 +1,6 @@
 # ATLAS
 
-## v0.2.0 Windows Local Preview (Step 16)
+## v0.2.0 Windows Local Preview (Step 17)
 
 The production local preview is built with
 `backend\.venv\Scripts\python.exe scripts/package-preview.py` and written to
@@ -69,34 +69,38 @@ context and legacy environment/API contracts. The mode-aware UI overrides legacy
 without the mode header retain their behavior. Step 16 automatic loading supersedes
 those sections' manual-only UI descriptions. No backend `.env` loader was added.
 
-## Current interface
+## Current interface (Step 17)
 
-- Dark dashboard with an interactive 3D Earth, top toolbar and status bar.
-- Mouse/touch navigation, zoom, home, reset and north-up camera controls, with actual
-  cursor coordinates and camera altitude in the status bar.
-- Collapsible navigation with active sections and clearly disabled future layers.
-  Activity shows an honest informational empty state; Timeline opens the existing globe with shared playback controls.
-- Docked inspector on desktop; modal inspector drawer on tablet/mobile, with
-  aircraft metadata, source attribution, observation timestamps and freshness.
-- One five-layer manager with automatic loading, switches, counts, source status and optional refresh;
-  all five intelligence layer controls are implemented with optional sources. Satellite predictions and maritime observations have independent filters and optional tracks/trails. Demo data are always labelled synthetic.
-- Geographic and available-intelligence search with offline coordinates, optional backend place search,
-  `Ctrl+K` / `⌘K`, recents and saved locations.
-- Functional sidebar mode, density and reduced-motion settings, with local
-  persistence, stored-value validation, session fallback and a reset action.
-- Backend checking/connected/disconnected states with a five-second timeout and
-  manual retry. Status reflects the last health check, not continuous availability.
-  The frontend remains usable without the backend. Aircraft source status reflects
-  real provider results and distinguishes Live, Demo, Offline, loading, stale and unavailable states.
+The globe fills the workspace behind a compact floating navigation rail, search
+bar and camera controls. Automatic navigation now uses the rail at every desktop
+width; explicit Expanded/Compact preferences still work. Earth fits the shorter
+viewport dimension at Home (8 E, 47 N, 12,500 km). Panels never resize the canvas.
 
-Desktop uses expanded navigation from 1440px; laptops use a compact rail by default.
-Below 1024px navigation and the inspector use keyboard-accessible dialogs. Mobile
-uses a simplified toolbar. Explicit sidebar preferences override automatic sizing
-on desktop/laptop. Native dialogs provide background inertness and Escape handling;
-focus wrapping/restoration and scrollable keyboard regions are implemented explicitly.
+- Layers opens a floating five-layer manager on desktop and a modal sheet on small
+  screens. Switches, counts, truthful source status and UTC updates stay visible;
+  advanced filters and object lists are under a disclosure.
+- Inspector starts collapsed. Selecting a marker opens floating details on desktop
+  or a modal sheet on mobile. Aircraft key metrics precede identity/provenance.
+- Timeline is a slim bottom strip with UTC, time/data context and expandable history
+  controls. Retained-history mode exposes play/pause, scrub and speed directly.
+- Search supports Ctrl+K / Command+K, coordinates, available intelligence, recents,
+  fly-to and bookmarks. Analytics opens the existing regional investigation/export
+  tools. Activity remains an honest empty informational view.
+- Settings preserves basemap, navigation, density and reduced-motion preferences.
+  Native small-screen dialogs retain focus trapping, Escape and focus restoration;
+  the desktop layer panel allows interaction with the globe while open.
+- Fresh consecutive aircraft observations can visually settle over 650 ms, with
+  a 60-second gap limit and distance guard. No extrapolation or historical tweening.
+  Directional aircraft/vessel markers, satellite predictions/tracks, quake clustering
+  and adjustable weather overlays retain their existing data semantics.
+- Live/Demo/Offline, source attribution, export restrictions, optional providers and
+  Windows launchers remain. No live data is replaced by demo data on failure.
 
-[Desktop globe screenshot](docs/screenshots/step-4-desktop.png) ·
-[Mobile globe screenshot](docs/screenshots/step-4-mobile.png)
+[Before](docs/screenshots/step17-before.png) ·
+[Desktop](docs/screenshots/step17-desktop.png) ·
+[Layers](docs/screenshots/step17-layers.png) ·
+[Mobile](docs/screenshots/step17-390.png) ·
+[Step 17 architecture, imagery review and verification](docs/STEP17-REVIEW.md).
 
 ## Interactive Earth (Step 4)
 
@@ -107,7 +111,12 @@ version-matched `Assets`, `Workers`, `ThirdParty` and `Widgets` under ignored
 The package's license/third-party notices are copied alongside them. Keep all of
 `dist/cesium` when deploying; root-path hosting is the supported configuration.
 
-The default basemap is the package's **Natural Earth II** tiled imagery (levels
+The default basemap is bundled **NASA Blue Marble**, a static 2048x1024 composite,
+with NASA/Goddard SVS and NASA Earth Observatory credit. It is public domain
+under [NASA SVS usage terms](https://svs.gsfc.nasa.gov/help/); see
+[the source and image credits](https://svs.gsfc.nasa.gov/2915/). It is coarse at
+street scales, never current imagery or photorealistic buildings. No remote requests
+are needed. Settings can select the preserved **Natural Earth II** fallback (levels
 0–2), using an ellipsoid surface. It provides a recognizable reference Earth,
 not street-level imagery, elevation terrain, photorealistic buildings or live data.
 [Natural Earth's published terms](https://www.naturalearthdata.com/about/terms-of-use/)
@@ -138,7 +147,7 @@ not available for verification; the no-token path is fully browser-verified.
 | Mouse wheel / pinch where supported | Zoom |
 | Ctrl + drag / middle drag | Tilt and change orientation |
 | Zoom in / out buttons | Brief 0.28-second flights; bounded zoom, 1.5 km to 60,000 km camera limits |
-| Home view | Deterministic 8° E, 47° N, 15,000 km altitude, north-up |
+| Home view | Deterministic 8° E, 47° N, 12,500 km altitude, north-up |
 | Reset view over current location | Global altitude and down-facing orientation over the picked center |
 | North-up orientation | Preserve camera position/altitude/pitch and orient north |
 
@@ -169,6 +178,7 @@ separately from renderer health. Switching preserves camera, filters and timelin
 
 | Mode | Access, detail and terms |
 | --- | --- |
+| NASA Blue Marble | Bundled public-domain static 2048x1024 composite. Default; coarse when zoomed in. NASA/Goddard SVS and Earth Observatory credit. |
 | Offline Earth / Natural Earth | Bundled public-domain reference imagery, levels 0–2. No remote tile requests; coarse at close zoom. Existing attribution retained. |
 | Online map / OpenStreetMap | Detailed street map, **not satellite imagery**. Official HTTPS XYZ endpoint through Cesium's supported OSM provider, up to level 19. Visible credit links to [OSM licensing](https://www.openstreetmap.org/copyright): ODbL data; tile-service usage policy also applies. |
 | Online aerial / Cesium ion | Existing documented ion AERIAL asset. Requires a browser-public restricted read-only token, applicable account/content terms and quotas. Provider credit chain retained. Authenticated imagery has not been verified. |

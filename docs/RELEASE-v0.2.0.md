@@ -1,9 +1,17 @@
 # ATLAS v0.2.0 — Live data local preview
 
+Step 17 refreshes this local preview with a globe-first workspace, floating rail,
+compact search, five-layer manager, collapsed Inspector, expandable UTC timeline,
+responsive sheets and bundled NASA Blue Marble. Home now fits the shorter canvas
+dimension at 12,500 km. Existing providers, modes and investigation features remain.
+See [Step 17 review](STEP17-REVIEW.md) for current screenshots, architecture,
+measurements, verification and imagery decisions. The Step 16 evidence below is
+retained as prior provider/launcher evidence, not a new Step 17 test claim.
+
 Step 16 adds persisted Live/Demo/Offline modes, independent automatic layer startup,
 a compact five-layer manager, regional aircraft fallback, camera-focused weather
 and optional server-side AISStream. The home globe now faces central Europe at
-15,000 km. Existing search, timeline, Inspector, analytics, exports, clustering,
+15,000 km at that milestone. Existing search, timeline, Inspector, analytics, exports, clustering,
 filters, bookmarks and offline Natural Earth remain.
 
 No tag, public release, push, new project license, Google map dependency or bundled

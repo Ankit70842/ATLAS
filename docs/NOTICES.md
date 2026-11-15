@@ -43,3 +43,33 @@ Step 16 access/architecture review and current live verification limits:
 [Live data](LIVE-DATA.md), [v0.2.0 verification](RELEASE-v0.2.0.md).
 `websockets==16.0` adds a BSD-licensed Python runtime wheel; wheel metadata retains
 its license. Esri was investigated but not enabled without suitable authorization.
+
+
+## Step 17 imagery review (2026-11-15)
+
+`frontend/public/imagery/blue-marble.png` is the unmodified 2048x1024 global
+composite from [NASA SVS item 2915](https://svs.gsfc.nasa.gov/2915/), downloaded
+from https://svs.gsfc.nasa.gov/vis/a000000/a002900/a002915/bluemarble-2048.png.
+SHA256: `ae6214b078ed0864c96f74bcb10ae3021f6eb116f8059797efe0fa9ea8b89d35`.
+[NASA SVS terms](https://svs.gsfc.nasa.gov/help/) permit download, use and
+redistribution of public-domain content unless otherwise noted. This still image
+has no separate copyright restriction or audio. Required/requested credit is shown
+in Cesium: NASA/Goddard Space Flight Center Scientific Visualization Studio;
+Blue Marble data courtesy Reto Stoeckli (NASA/GSFC) and NASA Earth Observatory.
+This is a static historical composite, not live imagery, terrain or 3D buildings.
+Natural Earth remains installed and available as fallback and a selectable basemap.
+
+Esri World Imagery remains deferred. The current [imagery service contract](https://developers.arcgis.com/rest/basemap-styles/arcgis-imagery-webmap-get/)
+and [basemap access/attribution documentation](https://developers.arcgis.com/documentation/mapping-and-location-services/mapping/basemaps/introduction-basemap-styles-service/)
+describe authenticated access and Esri/provider attribution. An anonymously reachable
+legacy URL does not establish unrestricted standalone rights for this preview.
+No Esri tiles were requested, cached or bundled and no access token was invented.
+
+[Cesium OSM Buildings](https://cesium.com/platform/cesium-ion/content/cesium-osm-buildings/)
+can be accessed with an ion account subject to its plan/quotas, but consists of
+OpenStreetMap building geometry, not photorealistic textured buildings. Terrain
+and buildings add service, account and GPU dependencies, so remain deferred.
+[Google Photorealistic 3D Tiles](https://developers.google.com/maps/documentation/tile/3d-tiles)
+requires billing/API setup and is outside this milestone's no-mandatory-paid-access
+scope. OSM street maps and optional ion aerial imagery remain opt-in with credits;
+no restricted online imagery is bundled, scraped, bulk-downloaded or redistributed.

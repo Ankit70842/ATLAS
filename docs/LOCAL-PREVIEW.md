@@ -39,13 +39,18 @@ Provider failures show errors/stale data and never silently substitute fixtures.
 
 Choose **Demo** to load explicitly synthetic fixtures with no external provider
 requests, including without Internet. Choose **Offline** for retained local actual
-data, local satellite calculations and Natural Earth imagery. Local HTTP still
+data, local satellite calculations and bundled Blue Marble / Natural Earth imagery. Local HTTP still
 serves the application. Actual observations/weather are process-local, so Offline
 after restart may be empty. Use **Synthetic timeline demo** for the bounded shared
 historical scenario. Coordinate, bookmark and available-intelligence search work
 locally. Timeline **Live/current** chooses time, independently of the data mode.
 
-Mode/layer preferences persist per browser origin/port. Offline Earth is coarse
+The compact rail opens Layers, Search, Timeline, Analytics, Bookmarks and Settings.
+On mobile use the navigation menu. Timeline controls expands history/demo loading.
+Inspector opens on selection. Change basemap uses Settings without moving the camera.
+
+Mode/layer preferences persist per browser origin/port. NASA Blue Marble is a bundled
+static composite, not current aerial coverage. Natural Earth fallback is coarse
 (levels 0-2). Optional OpenStreetMap is a street map and discloses viewed areas to
 its operator. Online imagery is not bundled or downloadable. Offline mode forces
 local imagery even if an online basemap was saved. No Esri/Google imagery was added.

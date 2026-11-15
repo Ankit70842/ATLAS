@@ -1714,3 +1714,65 @@ also passed 14 package regressions and diff/whitespace review. Full suites were 
 repeated for documentation-only changes. Step 16 is complete in the documented
 provider-access scope; the next milestone remains unstarted. Final Git cleanliness
 and packaging commit hash are reported in the completion response.
+
+
+## Step 17 - Minimalist UI and cinematic globe (2026-11-15)
+
+Completed only the requested Step 17, preserving v0.2.0, providers, modes, retained
+history, search/Inspector, analytics/bookmarks/exports and Windows launchers.
+
+- Full-workspace globe behind a compact floating rail/search/actions, nonmodal
+  desktop layers and collapsed floating Inspector; mobile uses accessible sheets.
+  Slim UTC timeline exposes advanced controls on demand. Primary aircraft metrics
+  precede secondary identity/provenance. No new dependencies or broad service rewrite.
+- Bundled public-domain NASA Blue Marble with source credits, selectable Natural
+  Earth fallback, retained OSM/ion, camera-preserving switching and portrait/landscape
+  home fitting. Esri authorization remains deferred; no paid photorealistic service.
+- Directional aircraft and bounded 650 ms observation-arrival transitions; no stale
+  gap bridging, prediction, historical tweening or reduced-motion animation. Cleanup,
+  source provenance, clustered quakes, satellite tracks and vessel trails retained.
+- Frontend lint/typecheck/format/build and **187 tests in 32 files** passed. Backend
+  Ruff and **252 passed, 2 skipped**; separate actual ZIP **16 native tests passed**,
+  executing Setup/Start from fresh outside-checkout extraction with 19 offline wheels.
+  Production NASA serving is now a required release file/native asset regression.
+- Final packaged Chrome pass at 1920x1080, 1366x768, 1280x800, 390x844: populated
+  markers/Inspectors, panels, switches, focus, timeline, coordinates/bookmarks,
+  basemap camera preservation, Offline persistence, reduced motion and no overflow.
+  Actual aircraft canvas picking and forward/reverse search focus trap/restoration
+  passed. Synthetic CSV/GeoJSON downloads passed. Zero normal-flow console/page errors.
+  Expected blocked-OSM errors verified actual fallback. No new online OSM/ion success.
+- Separate live results: 133 aircraft, 17 calculated Stations positions, 187 quakes;
+  weather reported configuration required, ships stayed key-gated. CelesTrak guard
+  was carried forward outside the ZIP; no repeated element download/guard bypass.
+- Canvas at 1366x768 increased from 1244x390 to 1366x740; home Earth fully fits.
+  Packaged controls ready 1166 ms, NASA response complete 2123 ms. Populated camera
+  scheduling median/p95/max 7.0/7.1/257.3 ms; second sample max305.3 ms. Investigation
+  with layers off: NASA 6.9/13.9/97.3 ms (six51-89ms long tasks), Natural Earth
+  6.9/7.1/34.9 ms (none). First-pan stalls remain; these are scheduling samples,
+  not draw FPS, GPU costs, stress/leak proof or a matched before/after speedup.
+- Existing Cesium large-bundle and two upstream backend deprecation warnings remain.
+  An earlier native invocation warned about checkout cache permissions;
+  the final native repeat passed all 16 with a writable temporary cache. No physical-device/cross-browser/screen-reader/remote-CI claim.
+
+[Step 17 review](docs/STEP17-REVIEW.md) contains architecture, source/imagery terms,
+actual screenshots, verification, measurements and limitations. Implementation
+commits: `91bc99f` (UI) and `f944745` (accurate AIS provider label, two regressions). Final archive: `dist/ATLAS-v0.2.0-Windows-Local-Preview.zip`, **17,642,943 bytes**,
+**497 members**, **19 wheels**. All **406 runtime files** equal the native-tested
+extraction; CRC, every manifest SHA256, deterministic repeat serialization and
+credential/cache exclusions passed. Archive SHA256:
+`8f098290661bd3c288f4fae495528f84f918e174cfe0233253835984be0625ee`.
+The checksum sidecar is updated. Final documentation packaging regressions: **15
+passed, 1 native test skipped** (native was already separately executed). No push,
+tag, public release or next milestone. Project public-redistribution license
+remains an owner decision; no new approval flow was imposed on this UI milestone.
+
+
+Owned Chrome QA instances closed in their finally blocks. Both checkout preview
+processes shut down; the final extracted launcher received targeted Ctrl+Break.
+Shutdown completion and loopback port release were checked. The final packaging
+commit hash and clean-tree status are recorded in the completion response. Step 17
+stops here; no next milestone is started.
+
+Final provider-label rebuild repeat: all 187 frontend tests, native 16/16 and the
+reusable full packaged browser regression passed. Controls ready 1346 ms; NASA
+response complete 2161 ms; camera scheduling median/p95/max 7.0/7.1/263.8 ms.

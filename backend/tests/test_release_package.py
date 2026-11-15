@@ -165,7 +165,11 @@ def test_windows_extracted_release_setup_start_and_shutdown(tmp_path):
                 html = response.read().decode()
             assert '<div id="root">' in html
             asset = re.search(r'src="(/assets/[^\"]+\.js)"', html).group(1)
-            for path in (asset, "/cesium/Assets/Textures/NaturalEarthII/0/0/0.jpg"):
+            for path in (
+                asset,
+                "/cesium/Assets/Textures/NaturalEarthII/0/0/0.jpg",
+                "/imagery/blue-marble.png",
+            ):
                 with opener.open(f"http://127.0.0.1:{port}{path}") as response:
                     assert response.status == 200 and len(response.read()) > 1000
         finally:
