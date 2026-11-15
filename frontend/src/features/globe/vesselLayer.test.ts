@@ -34,6 +34,8 @@ it('places, orients, selects and reuses vessel markers; trails and cleanup prese
     Cartesian3.fromDegrees(4.2, 51.93, 30),
   )
   expect(entity.billboard?.color?.getValue(time)).toEqual(Color.YELLOW)
+  expect(entity.label?.show?.getValue(time)).toBe(true)
+  expect(entity.label?.text?.getValue(time)).toBe(vesselFixture.name)
   expect(entity.billboard?.rotation?.getValue(time)).toBeCloseTo(
     (-85 * Math.PI) / 180,
   )
@@ -52,6 +54,7 @@ it('places, orients, selects and reuses vessel markers; trails and cleanup prese
     (-80 * Math.PI) / 180,
   )
   expect(entity.billboard?.color?.getValue(time)).toEqual(Color.ORANGE)
+  expect(entity.label?.show?.getValue(time)).toBe(false)
   expect(
     entities.values.some((e) => e.id.startsWith('atlas-vessel-trail:')),
   ).toBe(false)

@@ -36,6 +36,9 @@ it('updates actual Cesium positions in place, selects, and removes tracks and ow
     Cartesian3.fromDegrees(170, 20, 500000),
   )
   expect(marker.point?.color?.getValue()).toEqual(Color.YELLOW)
+  expect(marker.label?.show?.getValue()).toBe(true)
+  expect(marker.label?.text?.getValue()).toBe(satelliteFixture.name)
+  expect(marker.point?.outlineColor?.getValue()).toEqual(Color.WHITE)
   expect(layer.pick(marker.id)).toBe('norad-5')
   expect(entities.values.some((e) => e.polyline)).toBe(true)
   layer.update([{ ...satelliteFixture, longitude: 171 }], null, null)

@@ -1,4 +1,5 @@
-﻿import {
+import { markerScale, selectionLabel } from './markerStyle'
+import {
   Cartesian3,
   Color,
   ConstantPositionProperty,
@@ -46,10 +47,21 @@ export function createSatelliteLayer(
         if (!entity) {
           entity = entities.add({
             id,
-            point: { pixelSize: 9, outlineWidth: 2, outlineColor: Color.BLACK },
+            label: selectionLabel(),
+            point: {
+              pixelSize: 9,
+              outlineWidth: 2,
+              outlineColor: Color.BLACK,
+              scaleByDistance: markerScale(),
+            },
           })
           owned.add(id)
         }
+        entity.label!.text = new ConstantProperty(obj.name)
+        entity.label!.show = new ConstantProperty(obj.id === selected)
+        entity.point!.outlineColor = new ConstantProperty(
+          obj.id === selected ? Color.WHITE : Color.BLACK,
+        )
         entity.show = true
         const position = Cartesian3.fromDegrees(
           obj.longitude,

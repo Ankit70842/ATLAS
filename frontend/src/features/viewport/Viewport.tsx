@@ -11,6 +11,7 @@ import { useAircraft } from '../intelligence/useAircraft'
 import type { Region } from '../search/investigation'
 
 export function Viewport({
+  imageryMode,
   section,
   onLayers,
   onSearch,
@@ -26,6 +27,7 @@ export function Viewport({
   onRegion,
   onCancelRegion,
 }: {
+  imageryMode?: import('../globe/imageryConfig').ImageryMode
   section: Section
   onLayers: () => void
   onSearch: () => void
@@ -78,6 +80,7 @@ export function Viewport({
         }}
       >
         <GlobeViewer
+          imageryMode={imageryMode}
           region={region}
           regionFocus={regionFocus}
           selectingRegion={selectingRegion}

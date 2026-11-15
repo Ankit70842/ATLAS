@@ -1,21 +1,17 @@
+import { createImagery } from './imagery'
 import { createSeismicLayer, preferredSeismicPick } from './seismicLayer'
 import { createWeatherLayer } from './weatherLayer'
 import { createRegionLayer } from './regionLayer'
 import {
   Viewer,
-  UrlTemplateImageryProvider,
-  GeographicTilingScheme,
   EllipsoidTerrainProvider,
   Color,
-  Credit,
   Cartesian2,
   Cartesian3,
   Cartographic,
   Math as CesiumMath,
   ScreenSpaceEventHandler,
   ScreenSpaceEventType,
-  IonImageryProvider,
-  IonWorldImageryStyle,
   VerticalOrigin,
 } from 'cesium'
 import 'cesium/Build/Cesium/Widgets/widgets.css'
@@ -50,13 +46,6 @@ export async function createGlobe(
   const cleanups: (() => void)[] = []
   let destroyed = false
   let failed = false
-  const later = (callback: () => void, ms: number) => {
-    const timer = setTimeout(() => {
-      if (!destroyed) callback()
-    }, ms)
-    cleanups.push(() => clearTimeout(timer))
-    return timer
-  }
   const destroy = () => {
     if (destroyed) return
     destroyed = true
@@ -103,48 +92,18 @@ export async function createGlobe(
     camera.percentageChanged = 0.001
     active.useBrowserRecommendedResolution = true
     active.resolutionScale = 1
-    const local = new UrlTemplateImageryProvider({
-      url: '/cesium/Assets/Textures/NaturalEarthII/{z}/{x}/{reverseY}.jpg',
-      tilingScheme: new GeographicTilingScheme(),
-      minimumLevel: 0,
-      maximumLevel: 2,
-      credit: new Credit(
-        '<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Made with Natural Earth</a>',
-        true,
-      ),
-      enablePickFeatures: false,
-    })
-    const localLayer = active.imageryLayers.addImageryProvider(local)
-    let imageryWarning = false
-    cleanups.push(
-      local.errorEvent.addEventListener(() => {
-        imageryWarning = true
-        onStatus({
-          kind: 'warning',
-          message:
-            'Local basemap imagery could not load. The Earth and camera controls remain available. Retry to reload the assets.',
-        })
-      }),
+    const imagery = createImagery(
+      active,
+      (state) => options.onImagery?.(state),
+      options.ionToken,
     )
-    let initialTiles = false
-    const loadingDeadline = later(() => {
-      if (!initialTiles) {
-        onStatus({
-          kind: 'warning',
-          message:
-            'Basemap tiles are taking longer than expected. You can continue navigating or retry.',
-        })
-      }
-    }, 12000)
-    cleanups.push(
-      scene.postRender.addEventListener(() => {
-        if (!initialTiles && scene.globe.tilesLoaded) {
-          initialTiles = true
-          clearTimeout(loadingDeadline)
-          if (!imageryWarning) onStatus({ kind: 'ready' })
-        }
-      }),
-    )
+    cleanups.push(() => imagery.destroy())
+    imagery.select('offline')
+    onStatus({ kind: 'ready' })
+    // Disable speculative terrain siblings/ancestors for bounded visible-tile work.
+    scene.globe.preloadAncestors = false
+    scene.globe.preloadSiblings = false
+    scene.globe.showGroundAtmosphere = true
     cleanups.push(
       scene.renderError.addEventListener(() => {
         failed = true
@@ -315,57 +274,11 @@ export async function createGlobe(
     camera.setView(setPose(HOME))
     publish()
     scene.requestRender()
-    const token = options.ionToken?.trim()
-    if (token) {
-      let settled = false
-      const deadline = later(() => {
-        settled = true
-        imageryWarning = true
-        onStatus({
-          kind: 'warning',
-          message:
-            'Optional ion imagery timed out. Using the local Natural Earth basemap.',
-        })
-      }, 8000)
-      void IonImageryProvider.fromAssetId(IonWorldImageryStyle.AERIAL, {
-        accessToken: token,
-      })
-        .then((provider) => {
-          if (destroyed || settled) return
-          settled = true
-          clearTimeout(deadline)
-          const layer = active.imageryLayers.addImageryProvider(provider)
-          cleanups.push(
-            provider.errorEvent.addEventListener(() => {
-              imageryWarning = true
-              active.imageryLayers.remove(layer, true)
-              localLayer.show = true
-              onStatus({
-                kind: 'warning',
-                message:
-                  'Optional ion imagery failed. Using the local Natural Earth basemap.',
-              })
-              scene.requestRender()
-            }),
-          )
-          scene.requestRender()
-        })
-        .catch(() => {
-          if (destroyed || settled) return
-          settled = true
-          imageryWarning = true
-          clearTimeout(deadline)
-          onStatus({
-            kind: 'warning',
-            message:
-              'Optional ion imagery is unavailable. Using the local Natural Earth basemap.',
-          })
-        })
-    }
     signal.addEventListener('abort', destroy, { once: true })
     cleanups.push(() => signal.removeEventListener('abort', destroy))
     return {
       destroy,
+      imagery: imagery.select,
       region: region.update,
       selectRegion: region.select,
       seismic: (events, selected) => {
@@ -413,30 +326,31 @@ export async function createGlobe(
         if (destroyed || failed || !validPoint(location)) return
         camera.cancelFlight()
         active.entities.removeById('atlas-selected-location')
-        active.entities.add({
-          id: 'atlas-selected-location',
-          position: Cartesian3.fromDegrees(
-            location.longitude,
-            location.latitude,
-          ),
-          point: {
-            pixelSize: 10,
-            color: Color.CYAN,
-            outlineColor: Color.BLACK,
-            outlineWidth: 2,
-            disableDepthTestDistance: Number.POSITIVE_INFINITY,
-          },
-          label: {
-            text: location.name,
-            font: '14px sans-serif',
-            fillColor: Color.WHITE,
-            outlineColor: Color.BLACK,
-            outlineWidth: 3,
-            verticalOrigin: VerticalOrigin.BOTTOM,
-            pixelOffset: new Cartesian2(0, -14),
-            disableDepthTestDistance: Number.POSITIVE_INFINITY,
-          },
-        })
+        if (!location.focusOnly)
+          active.entities.add({
+            id: 'atlas-selected-location',
+            position: Cartesian3.fromDegrees(
+              location.longitude,
+              location.latitude,
+            ),
+            point: {
+              pixelSize: 10,
+              color: Color.CYAN,
+              outlineColor: Color.BLACK,
+              outlineWidth: 2,
+              disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            },
+            label: {
+              text: location.name,
+              font: '14px sans-serif',
+              fillColor: Color.WHITE,
+              outlineColor: Color.BLACK,
+              outlineWidth: 3,
+              verticalOrigin: VerticalOrigin.BOTTOM,
+              pixelOffset: new Cartesian2(0, -14),
+              disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            },
+          })
         camera.flyTo({
           destination: Cartesian3.fromDegrees(
             location.longitude,
@@ -478,7 +392,24 @@ export async function createGlobe(
             : null,
           reducedMotion,
         )
-        if (plan.kind === 'zoom') camera.zoomIn(plan.distance)
+        if (plan.kind === 'zoom')
+          camera.flyTo({
+            destination: Cartesian3.add(
+              camera.positionWC,
+              Cartesian3.multiplyByScalar(
+                camera.directionWC,
+                plan.distance,
+                new Cartesian3(),
+              ),
+              new Cartesian3(),
+            ),
+            orientation: {
+              heading: camera.heading,
+              pitch: camera.pitch,
+              roll: camera.roll,
+            },
+            duration: reducedMotion ? 0 : 0.28,
+          })
         else camera.flyTo({ ...setPose(plan.pose), duration: plan.duration })
         scene.requestRender()
         schedule()

@@ -20,6 +20,17 @@ describe('preference validation', () => {
         density: 'compact',
         theme: 'fake',
       }),
-    ).toEqual({ sidebar: 'compact', motion: 'reduce', density: 'compact' })
+    ).toEqual({
+      sidebar: 'compact',
+      motion: 'reduce',
+      density: 'compact',
+      imagery: 'offline',
+    })
   })
+})
+
+it('preserves opt-in imagery and defaults older stored preferences to offline', () => {
+  expect(validatePreferences({ imagery: 'osm' }).imagery).toBe('osm')
+  expect(validatePreferences({ imagery: 'ion' }).imagery).toBe('ion')
+  expect(validatePreferences({ imagery: 'unknown' }).imagery).toBe('offline')
 })

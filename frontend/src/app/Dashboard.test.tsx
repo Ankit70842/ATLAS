@@ -243,6 +243,8 @@ it('loads supported preferences and applies settings and reset', async () => {
     container.querySelector('.app-shell')?.getAttribute('data-motion'),
   ).toBe('reduce')
   await click('Open settings')
+  await select('imagery-preference', 'osm')
+  expect(JSON.parse(localStorage.getItem(preferenceKey)!).imagery).toBe('osm')
   await select('density-preference', 'comfortable')
   expect(JSON.parse(localStorage.getItem(preferenceKey)!).density).toBe(
     'comfortable',
@@ -255,6 +257,7 @@ it('loads supported preferences and applies settings and reset', async () => {
   ).toBe(false)
   await click('Reset preferences')
   expect(JSON.parse(localStorage.getItem(preferenceKey)!)).toEqual({
+    imagery: 'offline',
     sidebar: 'auto',
     motion: 'system',
     density: 'comfortable',
@@ -324,7 +327,9 @@ it('reports checking then timeout and cancels requests on unmount', async () => 
     })
     expect(container.textContent).toContain('Backend disconnected')
     expect(
-      container.querySelector('[role="status"]')?.getAttribute('title'),
+      container
+        .querySelector('.backend-status [role="status"]')
+        ?.getAttribute('title'),
     ).toContain('timed out')
     await click('Check backend connection')
     await act(async () => root.render(null))

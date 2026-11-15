@@ -99,6 +99,9 @@ export function createSeismicLayer(
     if (entity.position instanceof ConstantPositionProperty)
       entity.position.setValue(position)
     else entity.position = new ConstantPositionProperty(position)
+    entity.point!.outlineColor = new ConstantProperty(
+      selected ? Color.WHITE : Color.BLACK,
+    )
     entity.point!.pixelSize = new ConstantProperty(selected ? size + 4 : size)
     entity.point!.color = new ConstantProperty(selected ? Color.YELLOW : color)
   }

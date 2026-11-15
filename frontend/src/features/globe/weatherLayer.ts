@@ -2,6 +2,7 @@
   Cartesian3,
   Color,
   ColorMaterialProperty,
+  ConstantProperty,
   ConstantPositionProperty,
   EntityCollection,
 } from 'cesium'
@@ -28,6 +29,11 @@ export function createWeatherLayer(
             entities.getById(id) ??
             entities.add({
               id,
+              point: {
+                pixelSize: 7,
+                outlineWidth: 2,
+                outlineColor: Color.WHITE,
+              },
               ellipse: {
                 semiMajorAxis: 12000,
                 semiMinorAxis: 12000,
@@ -39,6 +45,12 @@ export function createWeatherLayer(
           entity.position = new ConstantPositionProperty(
             Cartesian3.fromDegrees(point.longitude, point.latitude, 2000),
           )
+          entity.point!.color = new ConstantProperty(
+            Color.fromCssColorString(
+              temperatureColor(point.temperature_c),
+            ).withAlpha(Math.max(0, Math.min(1, opacity))),
+          )
+          entity.point!.show = new ConstantProperty(opacity > 0)
           entity.ellipse!.material = new ColorMaterialProperty(
             Color.fromCssColorString(
               temperatureColor(point.temperature_c),

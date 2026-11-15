@@ -17,6 +17,60 @@ export function SettingsPanel({
         Make this workspace yours. Preferences stay in this browser.
       </p>
       <div className="setting-row">
+        <label htmlFor="imagery-preference">
+          <strong>Globe basemap</strong>
+          <span id="imagery-description">
+            Offline Earth always remains available. Online maps contact their
+            provider. Terrain remains a flat ellipsoid.
+          </span>
+        </label>
+        <select
+          id="imagery-preference"
+          aria-describedby="imagery-description"
+          value={preferences.imagery}
+          onChange={(event) =>
+            onChange({
+              ...preferences,
+              imagery: event.target.value as Preferences['imagery'],
+            })
+          }
+        >
+          <option value="offline">Offline Earth · Natural Earth</option>
+          <option
+            value="osm"
+            disabled={import.meta.env.VITE_ATLAS_OSM_ENABLED === 'false'}
+          >
+            Online map · OpenStreetMap
+          </option>
+          <option
+            value="ion"
+            disabled={!import.meta.env.VITE_CESIUM_ION_TOKEN?.trim()}
+          >
+            Online aerial · Cesium ion (token required)
+          </option>
+        </select>
+      </div>
+      <p className="panel-intro">
+        OpenStreetMap is a detailed street map, not satellite imagery. Its
+        community tile service is best-effort and capacity-limited.{' '}
+        <a
+          href="https://operations.osmfoundation.org/policies/tiles/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Tile usage policy
+        </a>{' '}
+        ·{' '}
+        <a
+          href="https://www.openstreetmap.org/fixthemap"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Report a map issue
+        </a>
+        . No offline tile downloads.
+      </p>
+      <div className="setting-row appearance-setting">
         <div>
           <h3>Appearance</h3>
           <p>Dark theme, designed for focused monitoring.</p>

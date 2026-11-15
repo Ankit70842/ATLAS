@@ -212,3 +212,32 @@ it('survives Strict Mode effect replay without leaving an active viewer after un
   expect(options!.signal.aborted).toBe(true)
   expect(handle.destroy).toHaveBeenCalled()
 })
+
+it('switches basemaps without recreating the viewer or issuing camera commands', async () => {
+  handle.imagery = vi.fn()
+  await mount()
+  const calls = vi.mocked(createGlobe).mock.calls.length
+  await act(async () =>
+    root.render(<GlobeViewer reducedMotion={false} imageryMode="osm" />),
+  )
+  expect(handle.imagery).toHaveBeenLastCalledWith('osm')
+  expect(createGlobe).toHaveBeenCalledTimes(calls)
+  expect(handle.command).not.toHaveBeenCalled()
+  await act(async () =>
+    options?.onImagery?.({
+      active: 'offline',
+      phase: 'fallback',
+      message: 'Online tiles unavailable. Using offline Natural Earth.',
+    }),
+  )
+  expect(
+    container.querySelector('[aria-label="Basemap status"]')?.textContent,
+  ).toContain('Online tiles unavailable')
+  const retryButton = container.querySelector<HTMLButtonElement>(
+    '.imagery-status button',
+  )!
+  expect(retryButton.textContent).toBe('Retry globe')
+  await act(async () => retryButton.click())
+  expect(handle.destroy).toHaveBeenCalled()
+  expect(createGlobe).toHaveBeenCalledTimes(calls + 1)
+})

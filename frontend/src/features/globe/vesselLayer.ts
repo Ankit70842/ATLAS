@@ -1,4 +1,5 @@
-﻿import {
+import { markerScale, selectionLabel } from './markerStyle'
+import {
   Cartesian3,
   Color,
   ConstantPositionProperty,
@@ -78,7 +79,9 @@ export function createVesselLayer(
         if (!entity) {
           entity = entities.add({
             id,
+            label: selectionLabel(),
             billboard: {
+              scaleByDistance: markerScale(),
               width: 22,
               height: 22,
               alignedAxis: Cartesian3.UNIT_Z,
@@ -90,6 +93,8 @@ export function createVesselLayer(
         if (entity.position instanceof ConstantPositionProperty)
           entity.position.setValue(position)
         else entity.position = new ConstantPositionProperty(position)
+        entity.label!.text = new ConstantProperty(obj.name)
+        entity.label!.show = new ConstantProperty(obj.id === selected)
         const bearing = vesselBearing(obj),
           billboard = entity.billboard!
         billboard.image = new ConstantProperty(

@@ -175,47 +175,52 @@
   }
 }
 
-.weather-legend {
+.globe-legends {
   position: absolute;
-  left: 12px;
-  bottom: 62px;
-  width: min(290px, calc(100% - 90px));
+  left: var(--s4);
+  bottom: 74px;
   display: grid;
-  gap: 3px;
-  padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: #0d1724ed;
-  color: #c3d5e5;
+  gap: 6px;
+  width: min(310px, calc(100% - 90px));
+  max-height: calc(100% - 130px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.imagery-status,
+.weather-legend,
+.seismic-legend {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--secondary);
   font-size: 10px;
   overflow-wrap: anywhere;
+}
+.imagery-status {
+  display: grid;
+  gap: 4px;
+}
+.globe-legends summary {
+  cursor: pointer;
+  color: var(--text);
+  font-weight: 600;
+}
+.globe-legends summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.globe-legends details > span {
+  display: block;
+  margin-top: 5px;
+}
+.globe-legends a {
+  color: var(--accent);
 }
 .weather-color-scale {
   height: 8px;
+  margin-top: 8px;
   background: linear-gradient(to right, rgb(0, 80, 255), rgb(255, 80, 0));
-}
-@media (max-width: 767px) {
-  .weather-legend {
-    bottom: 30px;
-    left: 8px;
-    font-size: 9px;
-  }
-}
-
-.seismic-legend {
-  position: absolute;
-  right: 64px;
-  top: 10px;
-  display: grid;
-  gap: 3px;
-  width: min(280px, calc(100% - 90px));
-  padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: #0d1724ed;
-  color: #c3d5e5;
-  font-size: 10px;
-  overflow-wrap: anywhere;
 }
 .seismic-legend i {
   display: inline-block;
@@ -224,10 +229,16 @@
   border-radius: 50%;
 }
 @media (max-width: 767px) {
-  .seismic-legend {
-    top: 44px;
+  .globe-legends {
     left: 8px;
-    right: auto;
+    bottom: 30px;
+    max-height: calc(100% - 78px);
+    gap: 4px;
+  }
+  .imagery-status,
+  .weather-legend,
+  .seismic-legend {
     font-size: 9px;
+    padding: 6px 8px;
   }
 }

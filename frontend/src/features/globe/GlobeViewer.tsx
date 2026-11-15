@@ -1,3 +1,8 @@
+import {
+  imageryNames,
+  type ImageryMode,
+  type ImageryState,
+} from './imageryConfig'
 import { useSeismic } from '../intelligence/useSeismic'
 import { SeismicLegend } from '../intelligence/SeismicLegend'
 import { WeatherLegend } from '../intelligence/WeatherLegend'
@@ -15,6 +20,7 @@ import { useAircraft } from '../intelligence/useAircraft'
 import type { Region } from '../search/investigation'
 
 export function GlobeViewer({
+  imageryMode = 'offline',
   reducedMotion,
   location,
   onAircraftSelect,
@@ -24,6 +30,7 @@ export function GlobeViewer({
   onRegion,
   onCancelRegion,
 }: {
+  imageryMode?: ImageryMode
   reducedMotion: boolean
   location?: Location | null
   onAircraftSelect?: () => void
@@ -33,6 +40,16 @@ export function GlobeViewer({
   onRegion?: (region: Region) => void
   onCancelRegion?: () => void
 }) {
+  const imageryRef = useRef(imageryMode)
+  const [imageryStatus, setImageryStatus] = useState<ImageryState>({
+    active: 'offline',
+    phase: 'ready',
+    message: imageryNames.offline,
+  })
+  useEffect(() => {
+    imageryRef.current = imageryMode
+    handle.current?.imagery?.(imageryMode)
+  }, [imageryMode])
   const regionState = useRef({
     region,
     selectingRegion,
@@ -191,6 +208,9 @@ export function GlobeViewer({
           onTelemetry: (data) => {
             if (!controller.signal.aborted) telemetryStore.publish(data)
           },
+          onImagery: (state) => {
+            if (!controller.signal.aborted) setImageryStatus(state)
+          },
           ionToken: import.meta.env.VITE_CESIUM_ION_TOKEN,
         })
       })
@@ -199,6 +219,7 @@ export function GlobeViewer({
         if (controller.signal.aborted) globe?.destroy()
         else {
           handle.current = globe ?? null
+          globe?.imagery?.(imageryRef.current)
           globe?.region?.(
             regionState.current.region ?? null,
             false,
@@ -353,8 +374,25 @@ export function GlobeViewer({
           disabled={status.kind === 'loading' || status.kind === 'error'}
         />
       </div>
-      <SeismicLegend />
-      <WeatherLegend />
+      <div className="globe-legends" aria-label="Map sources and legends">
+        <div
+          className="imagery-status"
+          role="status"
+          aria-label="Basemap status"
+        >
+          <strong>{imageryNames[imageryStatus.active]}</strong>
+          {imageryStatus.phase !== 'ready' && (
+            <span>{imageryStatus.message}</span>
+          )}
+          {imageryStatus.phase === 'fallback' && (
+            <button type="button" className="text-button" onClick={retry}>
+              Retry globe
+            </button>
+          )}
+        </div>
+        <SeismicLegend />
+        <WeatherLegend />
+      </div>
       <p className="globe-help">
         Drag to rotate · Scroll to zoom · Ctrl + drag to tilt
       </p>

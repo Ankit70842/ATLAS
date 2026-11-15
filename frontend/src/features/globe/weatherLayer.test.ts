@@ -37,6 +37,8 @@ it('renders actual sampled positions across the antimeridian, applies opacity, b
     Cartesian3.fromDegrees(179.5, 0, 2000),
   )
   expect(entity.ellipse?.material?.getValue(time).color.alpha).toBe(0.3)
+  expect(entity.point?.pixelSize?.getValue(time)).toBe(7)
+  expect(entity.point?.color?.getValue(time).alpha).toBe(0.3)
   layer.update([point], 0.8)
   expect(entities.getById(entity.id)).toBe(entity)
   expect(entities.getById('atlas-weather:1')).toBeUndefined()

@@ -5,8 +5,8 @@ export function SeismicLegend() {
   const data = useSeismic()
   if (!data?.enabled) return null
   return (
-    <div className="seismic-legend" aria-label="Earthquake legend">
-      <strong>
+    <details className="seismic-legend" aria-label="Earthquake legend">
+      <summary>
         {data.snapshot?.source.demo
           ? 'DEMO synthetic earthquakes'
           : 'USGS earthquake catalog'}{' '}
@@ -14,7 +14,7 @@ export function SeismicLegend() {
         {timeline?.clock.mode === 'historical'
           ? `${timeline.eventWindow / 60000} min trailing occurrence window`
           : `${data.days}-day window`}
-      </strong>
+      </summary>
       <span>
         <i style={{ background: '#1e90ff' }} /> &lt;3{' '}
         <i style={{ background: 'orange' }} /> 3–4.9{' '}
@@ -26,6 +26,6 @@ export function SeismicLegend() {
         {data.visible.length} visible events ·{' '}
         {data.stale ? 'STALE catalog' : 'Catalog may be revised'}
       </span>
-    </div>
+    </details>
   )
 }

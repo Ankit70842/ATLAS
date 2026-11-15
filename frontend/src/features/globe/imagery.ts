@@ -1,0 +1,228 @@
+import {
+  Credit,
+  GeographicTilingScheme,
+  IonImageryProvider,
+  IonWorldImageryStyle,
+  OpenStreetMapImageryProvider,
+  UrlTemplateImageryProvider,
+  type ImageryLayer,
+  type ImageryProvider,
+  type Viewer,
+} from 'cesium'
+
+import {
+  imageryNames,
+  type ImageryMode,
+  type ImageryState,
+} from './imageryConfig'
+
+export function createImagery(
+  viewer: Pick<Viewer, 'imageryLayers' | 'scene'>,
+  report: (state: ImageryState) => void,
+  token?: string,
+) {
+  const local = new UrlTemplateImageryProvider({
+    url: '/cesium/Assets/Textures/NaturalEarthII/{z}/{x}/{reverseY}.jpg',
+    tilingScheme: new GeographicTilingScheme(),
+    maximumLevel: 2,
+    credit: new Credit(
+      '<a href="https://www.naturalearthdata.com/">Made with Natural Earth</a>',
+      true,
+    ),
+    enablePickFeatures: false,
+  })
+  const base = viewer.imageryLayers.addImageryProvider(local)
+  const layers = new Map<ImageryMode, ImageryLayer>()
+  const listeners = new Map<ImageryMode, () => void>()
+  let mode: ImageryMode | undefined
+  let generation = 0
+  let destroyed = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let loading = false
+  let sawPending = false
+  let localFailed = false
+  const publish = (phase: ImageryState['phase'], message: string) => {
+    report({
+      active: phase === 'fallback' ? 'offline' : (mode ?? 'offline'),
+      phase,
+      message,
+    })
+    viewer.scene.requestRender()
+  }
+  const stop = () => {
+    clearTimeout(timer)
+    loading = false
+  }
+  const fallback = (message: string) => {
+    stop()
+    generation++
+    if (mode && mode !== 'offline') {
+      listeners.get(mode)?.()
+      listeners.delete(mode)
+      const layer = layers.get(mode)
+      if (layer) viewer.imageryLayers.remove(layer, true)
+      layers.delete(mode)
+    }
+    base.show = true
+    publish(
+      'fallback',
+      `${message} ${localFailed ? 'Local imagery is also unavailable; showing the plain ellipsoid.' : 'Using offline Natural Earth.'} Select Offline Earth, then an online mode to retry.`,
+    )
+  }
+  const removeLocalError = local.errorEvent.addEventListener((error) => {
+    error.retry = false
+    localFailed = true
+    if (!mode || mode === 'offline' || !layers.has(mode)) {
+      stop()
+      publish(
+        'fallback',
+        'Local imagery unavailable. The labelled ellipsoid and camera remain usable; check local assets and retry the globe.',
+      )
+    }
+  })
+  const removeProgress =
+    viewer.scene.globe.tileLoadProgressEvent.addEventListener((pending) => {
+      if (loading && pending > 0) sawPending = true
+    })
+  const removeRender = viewer.scene.postRender.addEventListener(() => {
+    if (
+      loading &&
+      mode &&
+      (mode === 'offline' || layers.has(mode)) &&
+      sawPending &&
+      viewer.scene.globe.tilesLoaded
+    ) {
+      stop()
+      publish('ready', imageryNames[mode ?? 'offline'])
+    }
+  })
+  const attach = (
+    provider: ImageryProvider,
+    selected: ImageryMode,
+    version: number,
+  ) => {
+    if (destroyed || generation !== version) return
+    const layer = viewer.imageryLayers.addImageryProvider(provider)
+    layers.set(selected, layer)
+    listeners.set(
+      selected,
+      provider.errorEvent.addEventListener((error) => {
+        error.retry = false
+        if (mode === selected) fallback('Online tiles unavailable.')
+        else {
+          listeners.get(selected)?.()
+          listeners.delete(selected)
+          viewer.imageryLayers.remove(layer, true)
+          layers.delete(selected)
+        }
+      }),
+    )
+    viewer.scene.requestRender()
+  }
+  function select(selected: ImageryMode) {
+    if (destroyed || selected === mode) return
+    stop()
+    mode = selected
+    const version = ++generation
+    for (const layer of layers.values()) layer.show = false
+    base.show = true // Always retain the local underlay, including Mercator polar caps.
+    if (selected === 'offline') {
+      if (localFailed) {
+        publish(
+          'fallback',
+          'Local imagery unavailable; showing the plain ellipsoid. Check local assets and retry the globe.',
+        )
+      } else {
+        loading = true
+        sawPending = true
+        publish('loading', 'Loading offline Natural Earth.')
+        timer = setTimeout(() => {
+          stop()
+          publish(
+            'fallback',
+            'Local tiles are taking longer than expected. The ellipsoid and controls remain usable; check local assets or retry the globe.',
+          )
+        }, 12000)
+      }
+      return
+    }
+    if (selected === 'ion' && !token?.trim()) {
+      fallback('Cesium ion needs a configured browser-public token.')
+      return
+    }
+    if (
+      selected === 'osm' &&
+      import.meta.env.VITE_ATLAS_OSM_ENABLED === 'false'
+    ) {
+      fallback('OpenStreetMap is disabled for this deployment.')
+      return
+    }
+    if (!navigator.onLine) {
+      fallback('This browser is offline.')
+      return
+    }
+    loading = true
+    sawPending = false
+    publish(
+      'loading',
+      `Loading ${imageryNames[selected]}; offline Earth remains underneath.`,
+    )
+    timer = setTimeout(() => fallback('Online imagery timed out.'), 12000)
+    const cached = layers.get(selected)
+    if (cached) {
+      cached.show = true
+      sawPending = true
+      viewer.scene.requestRender()
+      return
+    }
+    try {
+      if (selected === 'osm') {
+        const provider = new OpenStreetMapImageryProvider({
+          url: 'https://tile.openstreetmap.org/',
+          maximumLevel: 19,
+          credit: new Credit(
+            '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
+            true,
+          ),
+        })
+        provider.enablePickFeatures = false
+        attach(provider, selected, version)
+      } else {
+        void IonImageryProvider.fromAssetId(IonWorldImageryStyle.AERIAL, {
+          accessToken: token!.trim(),
+        })
+          .then((provider) => attach(provider, selected, version))
+          .catch(() => {
+            if (!destroyed && generation === version)
+              fallback('Cesium ion unavailable.')
+          })
+      }
+    } catch {
+      fallback('Online imagery unavailable.')
+    }
+  }
+  const offline = () => {
+    if (mode && mode !== 'offline' && (loading || layers.has(mode)))
+      fallback('This browser went offline.')
+  }
+  window.addEventListener('offline', offline)
+  return {
+    select,
+    destroy() {
+      if (destroyed) return
+      destroyed = true
+      generation++
+      stop()
+      window.removeEventListener('offline', offline)
+      removeLocalError()
+      removeProgress()
+      removeRender()
+      for (const remove of listeners.values()) remove()
+      for (const layer of layers.values())
+        viewer.imageryLayers.remove(layer, true)
+      viewer.imageryLayers.remove(base, true)
+      layers.clear()
+      listeners.clear()
+    },
+  }
+}

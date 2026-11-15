@@ -5,11 +5,11 @@ export function WeatherLegend() {
   const point = weather?.data?.points[0]
   if (!weather?.enabled || !weather.overlay || !point) return null
   return (
-    <div className="weather-legend" aria-label="Globe temperature legend">
-      <strong>
+    <details className="weather-legend" aria-label="Globe temperature legend">
+      <summary>
         {weather.data?.demo ? 'DEMO · synthetic' : 'Open-Meteo · model current'}{' '}
         · °C
-      </strong>
+      </summary>
       <div className="weather-color-scale" />
       <span>−20 → 40 °C · colors clamp · samples only</span>
       <span>
@@ -19,6 +19,6 @@ export function WeatherLegend() {
       <span>First sample UTC: {point.valid_at}</span>
       <span>{weatherFreshness(point, weather.now)}</span>
       <a href="https://open-meteo.com/">Open-Meteo · CC BY 4.0</a>
-    </div>
+    </details>
   )
 }

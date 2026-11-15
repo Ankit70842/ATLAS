@@ -112,7 +112,7 @@ function Dashboard() {
     const next = insertLocation(recents, item)
     setRecents(next)
     setStorageError(!saveLocations('atlas.recents.v1', next))
-    setLocation({ ...item })
+    setLocation({ ...item, focusOnly: false })
     setSection('Global View')
     setOverlay(null)
   }
@@ -145,6 +145,7 @@ function Dashboard() {
       })
     if (current.category !== 'satellite')
       setLocation({
+        focusOnly: true,
         name: current.label,
         latitude: current.latitude,
         longitude: current.longitude,
@@ -343,6 +344,7 @@ function Dashboard() {
             </div>
           </div>
           <Viewport
+            imageryMode={preferences.imagery}
             region={region}
             regionFocus={regionFocus}
             selectingRegion={selectingRegion}
@@ -456,6 +458,7 @@ function Dashboard() {
               maritime?.select(null)
               seismic?.select(event.id)
               setLocation({
+                focusOnly: true,
                 name: event.place ?? event.id,
                 latitude: event.latitude,
                 longitude: event.longitude,
@@ -476,6 +479,7 @@ function Dashboard() {
               else {
                 satellites?.select(null)
                 setLocation({
+                  focusOnly: true,
                   name: obj.name,
                   latitude: obj.latitude,
                   longitude: obj.longitude,

@@ -1,4 +1,9 @@
-export type Location = { name: string; latitude: number; longitude: number }
+export type Location = {
+  name: string
+  latitude: number
+  longitude: number
+  focusOnly?: boolean
+}
 
 export function validLocation(value: unknown): value is Location {
   if (!value || typeof value !== 'object') return false

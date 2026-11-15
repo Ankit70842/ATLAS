@@ -1437,7 +1437,7 @@ summary {
   .setting-row label span {
     max-width: none;
   }
-  .setting-row:first-of-type {
+  .setting-row.appearance-setting {
     flex-direction: row;
     align-items: center;
   }

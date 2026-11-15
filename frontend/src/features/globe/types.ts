@@ -7,6 +7,7 @@ export type GlobeStatus =
   { kind: 'loading' | 'ready' } | { kind: 'warning' | 'error'; message: string }
 export type CameraCommand = 'zoom-in' | 'zoom-out' | 'home' | 'reset' | 'north'
 export type GlobeHandle = {
+  imagery?: (mode: import('./imageryConfig').ImageryMode) => void
   region?: (
     region: import('../search/investigation').Region | null,
     focus: boolean,
@@ -54,6 +55,7 @@ export type GlobeHandle = {
   destroy: () => void
 }
 export type GlobeOptions = {
+  onImagery?: (state: import('./imageryConfig').ImageryState) => void
   onSeismicSelect?: (id: string) => void
   onSeismicClusterSelect?: (ids: string[]) => void
   onVesselSelect?: (key: string) => void

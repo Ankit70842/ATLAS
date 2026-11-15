@@ -1,3 +1,4 @@
+import { markerScale, selectionLabel } from './markerStyle'
 import {
   Cartesian3,
   Color,
@@ -36,7 +37,9 @@ export function createAircraftLayer(
         if (!entity) {
           entity = entities.add({
             id,
+            label: selectionLabel(),
             billboard: {
+              scaleByDistance: markerScale(),
               width: 24,
               height: 24,
               alignedAxis: Cartesian3.UNIT_Z,
@@ -51,6 +54,8 @@ export function createAircraftLayer(
             Math.max(0, obj.altitude ?? 0),
           ),
         )
+        entity.label!.text = new ConstantProperty(obj.name)
+        entity.label!.show = new ConstantProperty(key === selected)
         const billboard = entity.billboard!
         billboard.image = new ConstantProperty(
           obj.heading === null ? unknown : arrow,
