@@ -9,6 +9,7 @@ Step 9 adds optional AISHub vessel observations and bounded historical trails wi
 Step 10 adds optional Open-Meteo model-current weather and bounded regional temperature samples.
 Step 11 adds optional USGS earthquake catalog events, filters and Cesium clustering.
 Step 12 adds a shared UTC timeline for retained observations, occurrence windows and selected-time SGP4 predictions.
+Step 13 adds local cross-layer search, region investigation and bounded CSV/GeoJSON exports.
 AI, databases and authentication remain future work. The default globe uses locally served imagery;
 the existing FastAPI endpoint reports backend health separately.
 
@@ -23,7 +24,7 @@ the existing FastAPI endpoint reports backend health separately.
   aircraft metadata, source attribution, observation timestamps and freshness.
 - Layer management with aircraft visibility, local filters and manual source status/refresh;
   all five intelligence layer controls are implemented with optional sources. Satellite predictions and maritime observations have independent filters and optional tracks/trails. Demo data are always labelled synthetic.
-- Geographic search with offline coordinates, optional backend place search,
+- Geographic and available-intelligence search with offline coordinates, optional backend place search,
   `Ctrl+K` / `⌘K`, recents and saved locations.
 - Functional sidebar mode, density and reduced-motion settings, with local
   persistence, stored-value validation, session fallback and a reset action.
@@ -932,6 +933,70 @@ occur on playback ticks. Camera/viewer resources remain independent of the clock
 Limitations: history can only contain collected samples; retention, source quotas,
 provider coverage and catalog caps can leave large gaps. No precise orbital
 reconstruction, historical catalog versions, historical weather provider, forecast
-series, analytics or durable archive is supplied. Existing source licensing and
+series or durable archive is supplied. Existing source licensing and
 attribution requirements still apply. This is not operational navigation or a
 warning system.
+
+## Cross-layer search and regional analytics (Step 13)
+
+Global search retains geographic coordinates and optional place geocoding as its
+default scope. Choose **Available intelligence objects / events** to search names,
+aircraft callsigns/ICAO24, satellite NORAD IDs, vessel MMSIs and earthquake places/IDs.
+Matching is case-insensitive and accepts partial identifiers, over currently loaded
+or retained data only. Submit explicitly; intelligence search never contacts a
+provider. Results include hidden/filtered records, source, stable source/category
+identity, timestamp meaning, freshness and synthetic classification. Search shows
+at most 100 matches; Tab and arrow keys navigate result buttons. Geographic request
+cancellation, coordinates, recents, bookmarks and optional OpenCage search remain.
+
+Open **Region analytics** beside Layers. Enter south/north/west/east bounds, or
+select two opposite corners on the globe. A cyan marker identifies the first corner;
+camera inputs pause until completion or cancellation. Escape or the cancel button
+restores controls. Two-corner selection uses the shorter longitude span; manual bounds
+support larger spans, antimeridian wrapping (west greater than east), poles and the
+whole world. Focus respects reduced motion; Clear removes the overlay. All queries
+scan only bounded local layer data, so large geographic extents add no upstream load.
+
+Each category reports **total available**, **matching filters** and **visible** counts
+inside the region, deduplicated by category/source/identity. Matching results and
+exports respect existing filters. Visible-only analysis is the default; uncheck it
+to include retained records from hidden layers. These panel options reset when the
+dialog reopens; the selected region persists for the session. No retained regional
+samples/events means **unavailable coverage**, never evidence of zero activity.
+Weather counts are samples, not events or continuous area coverage. Provider caps,
+sparse sampling, source freshness and retention gaps constrain all summaries.
+
+The existing timeline supplies all positions and times: live uses available current
+snapshots; history uses recorded aircraft/vessel observations with the existing
+60/120-second holds, supported cached-element SGP4 predictions and earthquake
+occurrence windows. Weather requires timestamped validity; real historical weather
+remains unavailable. No interpolation, extra timeline, history archive, provider
+refresh per tick or new analytics endpoint exists. Selecting a result focuses its
+position and opens the existing category Inspector without changing timeline mode.
+Retained weather inspection uses existing samples without a new weather query.
+Disappeared or missing-time records remain unavailable.
+
+**Export CSV / Export GEOJSON** exports the entire currently analyzed set, capped at
+1000 unique records and 2 MiB UTF-8, with no silent truncation. Matching lists paginate
+50 at a time. Exports contain identity/category, WGS84 longitude/latitude in degrees,
+source attribution, observation/prediction/occurrence/model-validity classification,
+timestamps, orbital epoch/event revision/weather validity interval where applicable,
+selected-time mode, earthquake window and region context. They do not copy all
+provider-specific measurement fields. CSV quotes fields and neutralizes formula
+prefixes; GeoJSON uses valid Point geometries with longitude first. Empty, invalid,
+oversized or mixed restricted sets cannot export; narrow filters/visibility first.
+
+Only the explicit synthetic source allowlist and
+[USGS public-domain earthquake catalog](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)
+can export, with attribution embedded. Real OpenSky observations remain disabled
+under their disclosure/licensing restrictions; [AISHub terms](https://www.aishub.net/terms)
+prohibit passing on raw vessel positions and tracks. Real orbital exports remain
+disabled pending redistribution review. Real weather export is also conservatively
+disabled: [Open-Meteo's CC BY 4.0 data licence](https://open-meteo.com/en/terms) does
+not prohibit redistribution, but this export path does not yet package its full
+provider-specific redistribution metadata. A demo flag alone never enables a real
+provider export. Synthetic timeline fixtures exercise search, deterministic region
+counts, gaps and both formats with external providers off.
+
+No global catalog, activity/risk inference, anomaly detection or prediction beyond
+existing SGP4 is provided. Search and analytics add no dependencies or backend API.

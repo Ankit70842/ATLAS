@@ -1203,3 +1203,100 @@ calculation state). A final documentation commit
 records usage, actual verification and limits. Step 12 is complete in this bounded,
 credential-independent historical-playback scope. Ready for separate Step 13
 scoping; Step 13 has not started and nothing was pushed.
+
+## Step 13 - Cross-layer search and regional analytics (2026-11-15)
+
+Started on clean `main` at `948d6c3`. Preserved Steps 1-12, dashboard architecture,
+the existing shared timeline, development defaults and Git history. No dependencies,
+new backend endpoints/data store, provider, Step 14 work or GitHub push.
+
+Implemented:
+
+- Typed shared search results preserve category/source/stable identity, selection
+  target, coordinates, timestamp meaning, provenance, freshness and synthetic flag.
+  Local explicit-submit matching covers aircraft callsign/ICAO24, satellite name/
+  NORAD ID, vessel name/MMSI and earthquake place/ID. Partial/case-insensitive search,
+  newest-record deduplication, 100-result bound, keyboard buttons, cancellation,
+  honest empty/unavailable states and the existing geographic scope coexist.
+- Region analytics reuses existing layer contexts and filters; no duplicate source
+  store, history model, timeline or ingestion path. Manual validated bounds include
+  poles, whole-world local queries and antimeridian wrapping. Two-corner Cesium
+  selection uses the shorter longitude span, locks/restores camera inputs, marks
+  the first corner, supports Escape/button cancellation, displays a bounded overlay
+  and supports reduced-motion focus/clear. Handlers/markers/overlay clean up.
+- Compact responsive panel distinguishes total available, matching-filter and
+  visible regional counts; visible-only results default with an explicit hidden-
+  layer option. No regional records means unavailable coverage. Weather samples
+  remain samples, never events or coverage between points. Source status, freshness,
+  coverage limits, UTC/window and synthetic labels stay explicit. Fifty results per
+  page bound the result DOM. Dialog analysis options reset on reopening; region is
+  session-local and retained across dialog transitions.
+- Selected-time layer outputs provide observations, occurrence windows, genuine
+  weather validity and supported SGP4 predictions. Gaps remain missing; prediction
+  pending/error is explicit. Search/analytics selections reuse category Inspector
+  and globe focus without switching to live. Retained weather inspection stores
+  only selected coordinates and reuses source samples without an upstream query.
+- CSV/GeoJSON serializers export the analyzed set with a 1000-record/2 MiB hard
+  limit, no silent truncation, safe fixed filenames, coordinate/time validation,
+  CSV escaping/formula protection, attribution, source identity, temporal semantics,
+  selected-time/window/region and relevant epoch/revision/validity fields. Explicit
+  synthetic source allowlist and USGS catalog only. Restricted mixed sets fail
+  closed. Reviewed official USGS credit policy, AISHub raw-position restrictions
+  and Open-Meteo CC BY terms; README links them and distinguishes the conservative
+  real-weather/orbital export hold from an actual redistribution prohibition.
+
+Verification actually executed (Node 22.19.0, Windows CPython 3.12.16):
+
+- Frontend lint, strict typecheck, formatting and production build passed. Full
+  test run initially found one obsolete foundation-page assertion saying regional
+  investigations were unavailable. Updated that scope assertion; affected static/
+  dashboard tests passed, then the complete suite passed: **164 tests / 30 files**.
+  Nineteen additional cases cover matching, source/category identity, deduplication,
+  scope-switch cancellation/late responses, keyboard navigation, bounds/poles/wrap,
+  counts/coverage/filter visibility, timeline gaps/predictions/weather validity,
+  Inspector/camera integration, CSV/GeoJSON, limits/licensing and cleanup.
+- Full backend Ruff lint/format passed (36 files) and **200 pytest tests passed**.
+  Backend behavior/code is unchanged. All automated provider interactions are
+  mocked; no live provider calls or credentials used. Existing two upstream
+  Starlette/AnyIO deprecation warnings remain unsuppressed.
+- Real installed Chromium with owned Vite 5173/demo API 8002 verified local search
+  across aircraft, satellite, maritime and seismic categories, existing coordinate
+  navigation, category Inspector/time preservation, world-region counts (4 aircraft,
+  1 satellite, 6 vessels, 1 weather sample initially; no quake before occurrence),
+  gaps and later occurrences, successful CSV and GeoJSON downloads with 12 synthetic
+  records, actual two-corner clicks/first marker, camera lock/restore, Escape and
+  mobile cancellation, wrapped overlay, polar manual bounds, focus and clear.
+- Final focused Chromium checks at **1440x900, 1366x768, 390x844** passed with no
+  document overflow or critical console/page errors. Desktop/mobile screenshots
+  inspected, including final styled bounds and keyboard-reachable exports. Browser
+  testing found and fixed instruction-text interception of globe clicks and Escape
+  forwarding its default action to the reopened dialog; regression tests cover
+  Escape/camera cleanup. Retained weather selection did not query its provider.
+  A mocked real-source OpenSky response verified real classification, aged-record
+  freshness, bounded coverage wording and disabled restricted exports. This was
+  synthetic browser mocking, not real OpenSky access. No provider/geocoding refresh
+  calls occurred during historical search, region and timeline interaction.
+- Bounded Chromium local-processing smoke: **4009 synthetic records** (1000 each
+  aircraft/satellite/maritime/seismic, 9 weather samples), five correct summaries
+  and a 100-result search cap in about **3.8 ms** in one run. This measures filtering
+  and summaries only, not React layout, Cesium rendering, GPU, FPS or heap behavior.
+- Production shell JS 345.66 kB / 104.94 kB gzip; lazy Cesium 4250.28 kB / 1142.06 kB
+  gzip. Existing >500 kB chunk warning remains. No production-preview, remote CI,
+  cross-browser, physical-mobile or screen-reader testing is claimed.
+- Diff/whitespace review passed. QA scripts closed owned Chromium sessions in
+  `finally`; verified Vite/backend QA listeners were stopped and 5173/8002 were
+  clear. Unrelated processes were untouched. Command-scoped sandbox/Git ownership
+  exceptions were used; generated assets, environments and QA artifacts stay ignored.
+
+Limits: only available cached/retained records can be searched or analyzed; coverage
+is incomplete. No global search, fabricated records, interpolation, risk/activity
+inference, anomaly analytics or durable region/history store. Real aircraft/vessel/
+orbital/weather export paths are disabled; synthetic fixtures and USGS events are
+eligible. Generic exports preserve investigation metadata, not every measurement.
+No real provider accuracy or redistribution approval is claimed.
+
+Implementation commits: `689472f` (result model, local search, safe serializers and
+tests), `4706d9f` (region/globe/timeline/Inspector/export UI and regressions). A final
+documentation commit records usage and actual verification. Step 13 is complete
+within this bounded available-data scope. Step 14 is ready for separate scoping;
+it has not started and nothing was pushed.
