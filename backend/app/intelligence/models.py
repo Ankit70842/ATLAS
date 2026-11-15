@@ -11,6 +11,7 @@ from pydantic import (
     Field,
     JsonValue,
     field_validator,
+    model_validator,
 )
 
 Number = Annotated[float, Field(strict=True, allow_inf_nan=False)]
@@ -37,6 +38,13 @@ class IntelligenceObject(BaseModel):
     heading: Annotated[Number, Field(ge=0, lt=360)] | None = None
     speed: Annotated[Number, Field(ge=0)] | None = None
     metadata: dict[str, JsonValue] = Field(default_factory=dict, max_length=32)
+    aircraft: "AircraftDetails | None" = None
+
+    @model_validator(mode="after")
+    def aircraft_category(self):
+        if self.aircraft is not None and self.category != Category.aircraft:
+            raise ValueError("Aircraft details require aircraft category")
+        return self
 
     @field_validator("longitude")
     @classmethod
@@ -56,12 +64,26 @@ class IntelligenceObject(BaseModel):
         return value.strip()
 
 
+class AircraftDetails(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    icao24: str = Field(pattern=r"^[0-9a-f]{6}$")
+    callsign: str | None = Field(default=None, max_length=16)
+    registration: str | None = Field(default=None, max_length=32)
+    aircraft_type: str | None = Field(default=None, max_length=64)
+    origin_country: str | None = Field(default=None, max_length=100)
+    on_ground: bool | None = Field(default=None, strict=True)
+    barometric_altitude_m: Number | None = None
+    geometric_altitude_m: Number | None = None
+    vertical_rate_mps: Number | None = None
+
+
 class SourceStatus(BaseModel):
     id: str
     demo: bool
     status: str
     error: str | None = None
     rejected_records: int = 0
+    coverage: str | None = None
 
 
 class Snapshot(BaseModel):

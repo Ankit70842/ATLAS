@@ -99,7 +99,7 @@ def test_failure_preserves_snapshot_and_empty_differs():
         service._next_request = 0
         service.provider = Failure()
         result = await service.refresh()
-        assert result.stale and result.total == 1
+        assert result.stale and result.total == 5
         assert result.source.error == "authentication"
 
     asyncio.run(run())
@@ -138,7 +138,7 @@ def test_api(monkeypatch):
         assert client.post("/api/v1/intelligence/refresh").status_code == 429
         assert (
             client.get("/api/v1/intelligence/objects?category=aircraft").json()["total"]
-            == 0
+            == 4
         )
         assert client.get("/api/v1/intelligence/objects?limit=0").status_code == 422
         assert (

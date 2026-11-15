@@ -13,6 +13,12 @@ from app.intelligence.providers import FixtureProvider, Provider, ProviderError
 
 class Settings(BaseModel):
     fixture: bool = False
+    opensky_enabled: bool = False
+    opensky_license_confirmed: bool = False
+    opensky_client_id: str = Field(default="", repr=False)
+    opensky_client_secret: str = Field(default="", repr=False)
+    opensky_bbox: str = ""
+    opensky_daily_credits: int = Field(default=100, ge=1, le=4000)
     ttl: float = Field(default=60, ge=1, le=3600, allow_inf_nan=False)
     timeout: float = Field(default=5, ge=0.01, le=30, allow_inf_nan=False)
     interval: float = Field(default=10, ge=1, le=3600, allow_inf_nan=False)
@@ -26,6 +32,18 @@ class Settings(BaseModel):
             raise ValueError("ATLAS_INTELLIGENCE_FIXTURE must be true or false")
         return cls(
             fixture=fixture == "true",
+            **{
+                key: os.environ[f"ATLAS_{key.upper()}"]
+                for key in (
+                    "opensky_enabled",
+                    "opensky_license_confirmed",
+                    "opensky_client_id",
+                    "opensky_client_secret",
+                    "opensky_bbox",
+                    "opensky_daily_credits",
+                )
+                if f"ATLAS_{key.upper()}" in os.environ
+            },
             **{
                 key: os.environ[f"ATLAS_INTELLIGENCE_{key.upper()}"]
                 for key in ("ttl", "timeout", "interval", "max_objects", "retries")
@@ -50,6 +68,7 @@ class IngestionService:
                 id=provider.id if provider else "none",
                 demo=provider.demo if provider else False,
                 status="not_refreshed" if provider else "unconfigured",
+                coverage=getattr(provider, "coverage", None),
             )
         )
 
@@ -111,6 +130,7 @@ class IngestionService:
                         demo=self.provider.demo,
                         status="ready",
                         rejected_records=rejected,
+                        coverage=getattr(self.provider, "coverage", None),
                     ),
                     last_success_at=now,
                     expires_at=now + timedelta(seconds=self.settings.ttl),
@@ -142,7 +162,7 @@ class IngestionService:
             delay = max(0.25 * 2**attempt, error.retry_after)
             # Long Retry-After becomes a cooldown, never an unbounded wait.
             self._next_request = max(
-                self._next_request, time.monotonic() + min(3600, delay)
+                self._next_request, time.monotonic() + min(86400, delay)
             )
             if (
                 not error.transient
@@ -157,4 +177,33 @@ class IngestionService:
 
 def create_service() -> IngestionService:
     settings = Settings.environment()
+    if settings.opensky_enabled:
+        from app.intelligence.aviation import BoundingBox, OpenSkyProvider
+
+        if settings.fixture:
+            raise ValueError("Choose demo or OpenSky, never both")
+        if not (
+            settings.opensky_license_confirmed
+            and settings.opensky_client_id.strip()
+            and settings.opensky_client_secret.strip()
+            and settings.opensky_bbox
+        ):
+            raise ValueError(
+                "OpenSky requires license confirmation, credentials and bbox"
+            )
+        bbox = BoundingBox.model_validate_json(settings.opensky_bbox)
+        settings.interval = max(60, settings.interval)
+        settings.timeout = max(20, settings.timeout)
+        settings.retries = (
+            0  # Next manual cycle retries; never burst upstream requests.
+        )
+        return IngestionService(
+            settings,
+            OpenSkyProvider(
+                settings.opensky_client_id,
+                settings.opensky_client_secret,
+                bbox,
+                settings.opensky_daily_credits,
+            ),
+        )
     return IngestionService(settings, FixtureProvider() if settings.fixture else None)

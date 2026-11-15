@@ -1,4 +1,6 @@
-from fastapi import APIRouter, HTTPException, Query
+from urllib.parse import urlparse
+
+from fastapi import APIRouter, HTTPException, Query, Request
 
 from app.intelligence.models import Category, ErrorResponse, Snapshot, SourcesResponse
 from app.intelligence.service import RefreshLimited, create_service
@@ -28,7 +30,19 @@ async def sources():
 @router.post(
     "/refresh", response_model=Snapshot, responses={429: {"model": ErrorResponse}}
 )
-async def refresh():
+async def refresh(request: Request):
+    if service.provider and not service.provider.demo:
+        origin = request.headers.get("origin")
+        if (
+            not request.client
+            or request.client.host not in ("127.0.0.1", "::1", "testclient")
+            or request.headers.get("sec-fetch-site") == "cross-site"
+            or (
+                origin
+                and urlparse(origin).hostname not in ("127.0.0.1", "localhost", "::1")
+            )
+        ):
+            raise HTTPException(403, "Live refresh is restricted to local access.")
     # Only the server-configured, bounded provider can be invoked. No URL/body input.
     try:
         return await service.refresh()
