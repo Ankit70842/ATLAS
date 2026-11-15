@@ -549,3 +549,99 @@ OpenCage request was made.
 Step 6 is complete in this scope and ready for Step 7 planning only. No GitHub push
 or aircraft tracking was performed. Local history starts with 2f3eba0 (validated
 backend foundation), followed by verified UI/regression and documentation commits.
+
+## Step 7 - Aircraft observations and aviation layer (2026-11-15)
+
+Started on clean `main` at `f6d0676`; inspected AGENTS, relevant README/progress,
+Step 6 schema/provider/cache/API, globe lifecycle, Layers, Inspector and tests.
+Preserved the existing architecture, health/geocoding APIs, search, bookmarks,
+dashboard design, launch ports and history. No satellite work or GitHub push.
+
+Implemented:
+
+- Opt-in asynchronous OpenSky OAuth2 adapter through the existing Provider protocol
+  and single ingestion cache. Published OpenSky API/terms and ADS-B Exchange's
+  commercial alternative were checked. OpenSky requires suitable written permission
+  for operational use; credentials alone do not authorize redistribution. Live mode
+  requires explicit license confirmation, credentials and server-configured bounds.
+- Validated optional aircraft details: stable ICAO24, callsign, country allocation,
+  ground status, geometric/barometric metres and vertical rate in m/s. Common speed
+  remains ground m/s and heading is true track clockwise from north. Registration and
+  type remain unavailable where not supplied. Position timestamps normalize to UTC;
+  missing positions, non-finite values, future positions and malformed records reject.
+- Bounding-box validation, maximum 25 square degrees/10-degree spans, antimeridian
+  splitting, response-size/batch bounds, partial rejection, deterministic deduplication,
+  retained snapshots on failure, safe errors, cancellation and provider cooldowns.
+  Live cycles are at least 60 seconds apart, with no in-cycle retries; local daily
+  credits default to 100 and account for each split request. Refresh is local-only
+  and rejects cross-site requests. Existing fixture provider retains its weather
+  record and adds four deterministic, explicitly synthetic aircraft.
+- Reusable Cesium billboards updated in place with batched entity notifications,
+  track orientation, unknown-heading diamond, selected/stale colors and owned-resource
+  cleanup. Existing camera/viewer remains intact. Picking searches beneath overlapping
+  location markers, a real-browser defect found and corrected during verification.
+- Existing Inspector handles selection, updated observations, missing optional fields,
+  UTC observation time, source/demo attribution, stale state and disappeared/expired
+  selections. Accessible aircraft list provides keyboard selection and camera navigation.
+  Existing Layers supports visibility, manual cache checks and provider refresh,
+  callsign/altitude/ground filters, validated ranges and actual visible/retained counts.
+- No network polling. Disabled layer aborts browser requests and removes entities.
+  While enabled, a 15-second local clock distinguishes observation age from ingestion
+  freshness: 60 seconds stale, five minutes live expiry. Successful snapshots remove
+  disappeared aircraft immediately; fixed demo observations stay visible and stale.
+- Promoted the already locked/test-installed `httpx==0.28.1` to runtime requirements
+  for cancellable async HTTP. No frontend dependency or unrelated package upgrades.
+  README and .env.example document access, quota/coverage restrictions and configuration.
+
+Verification actually executed:
+
+- Targeted backend adapter/ingestion tests passed (48). Final full backend suite:
+  **69 pytest tests passed**, Ruff lint/format passed (17 files), `pip check` passed.
+  Tests mock OpenSky HTTP and cover normalization, missing fields, invalid values,
+  duplicates/partial batches, stale retained snapshots, auth/provider/rate-limit failures,
+  daily quota, geographic bounds/antimeridian and opt-in/restricted-refresh configuration.
+- Targeted frontend tests passed (19). Final full frontend: lint, strict typecheck,
+  format check, **94 Vitest tests in 15 files**, and production build passed. Tests cover
+  real Cesium entity properties/reuse/heading/removal with a 500-entity synthetic batch,
+  local filters, observation expiry, demo/live labels, selected Inspector updates and
+  disappearance, duplicate activation, refresh cancellation on disable and unmount.
+  Final review found that re-enabling a long-disabled layer could briefly reuse its
+  old clock. Toggle now updates age immediately; seven affected tests passed after
+  the fix, including an additional regression (95 tests now defined). Lint, typecheck
+  and production build were rerun for that change; the full suite was not repeated.
+- Browser verification used existing Playwright 1.65.1 and real installed Chromium,
+  local demo backend on 8002 and Vite on 5173 with matching API target. Real Cesium
+  showed four demo aircraft. Actual projected marker click opened Inspector, including
+  with a colocated location marker. Fixture altitude/speed/stale labels, callsign,
+  altitude and ground filters, visibility cleanup and keyboard dialog focus passed at
+  **1440x900, 1366x768 and 390x844**. No page overflow, duplicate canvases or normal-use
+  console errors. Home and zoom changed actual camera altitude. Reviewed desktop and
+  mobile screenshots show usable Layers and Inspector; captures remain ignored in .tools.
+- Real manual refresh updated last-success time and snapshot freshness; immediate
+  repeat showed cooldown while retaining observations. The deliberately induced HTTP
+  429 emitted the expected browser resource diagnostic (not a normal-use error).
+- Real-browser synthetic-batch render/update/cleanup smoke verification supplements
+  the 500-entity unit check: 500 objects rendered, updated in place and removed, with
+  zero console errors. This is not an FPS, sustained memory or RTX 4050 benchmark.
+- esbuild could not traverse sandbox parent directories; affected tests/build ran with
+  approved elevated execution. Git required an ownership exception scoped to individual
+  commands; no global Git configuration changed. No dependencies were reinstalled.
+- Owned QA browser sessions and both development servers were stopped; unrelated
+  listeners were left untouched. Git diff/whitespace review passed.
+
+Limits: no credentialed OpenSky call, provider agreement, real traffic response,
+production-preview, remote CI, cross-browser, physical mobile or screen-reader testing
+is claimed. Coverage is a fixed server area, not global or camera-driven. Data may be
+delayed/incomplete; no route inference or motion extrapolation. Unknown height plots
+on the ellipsoid; barometric fallback is approximate. Local cache/quota state resets
+on restart and is not shared across workers. Public deployment requires an authenticated
+gateway, shared limits and provider-approved disclosure; do not expose the development
+API/proxy publicly. Browser cancellation cannot guarantee cancellation of server work
+already accepted. Existing large Cesium build warning and two upstream backend test
+deprecations remain unsuppressed.
+
+Local implementation commits: `b9963bb` (backend adapter/schema/API/tests), `df781f0`
+(globe, Inspector, filters, state/cancellation and frontend tests), `6e87a51`
+(immediate expiry on layer re-enable and regression). A separate final
+documentation commit records configuration and actual verification. Step 7 is complete
+in the credential-independent scope; Step 8 is ready for planning only and has not begun.

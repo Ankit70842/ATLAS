@@ -3,7 +3,8 @@
 ATLAS is a global intelligence and geospatial monitoring platform in development.
 Steps 1–4 establish the engineering foundation, responsive dashboard and real
 interactive CesiumJS Earth. Geographic search and a backend intelligence feed foundation are implemented;
-live tracking, AI, databases and authentication remain future work. The default globe uses locally served imagery;
+Step 7 adds an opt-in OpenSky aircraft adapter and explicitly synthetic aircraft demonstration layer.
+AI, databases and authentication remain future work. The default globe uses locally served imagery;
 the existing FastAPI endpoint reports backend health separately.
 
 ## Current interface
@@ -13,17 +14,18 @@ the existing FastAPI endpoint reports backend health separately.
   cursor coordinates and camera altitude in the status bar.
 - Collapsible navigation with active sections and clearly disabled future layers.
   Activity and Timeline show honest informational empty states.
-- Docked inspector on desktop; modal inspector drawer on tablet/mobile. Metadata,
-  source attribution and timestamps remain unavailable until real objects exist.
-- Layer management with five planned categories, disabled visibility/filter controls
-  and source explanations. No counts, fake positions or generated events.
-- Search foundation with input, clear action, `Ctrl+K` / `⌘K`, focus handling and an
-  explicit Step 5 notice. It does not submit requests or fabricate results.
+- Docked inspector on desktop; modal inspector drawer on tablet/mobile, with
+  aircraft metadata, source attribution, observation timestamps and freshness.
+- Layer management with aircraft visibility, local filters and manual source status/refresh;
+  four future categories remain disabled. Demo aircraft are always labelled synthetic.
+- Geographic search with offline coordinates, optional backend place search,
+  `Ctrl+K` / `⌘K`, recents and saved locations.
 - Functional sidebar mode, density and reduced-motion settings, with local
   persistence, stored-value validation, session fallback and a reset action.
 - Backend checking/connected/disconnected states with a five-second timeout and
   manual retry. Status reflects the last health check, not continuous availability.
-  The frontend remains usable without the backend. Data feeds always show disconnected.
+  The frontend remains usable without the backend. Aircraft source status reflects
+  manual checks and distinguishes demo, configured, stale and unavailable states.
 
 Desktop uses expanded navigation from 1440px; laptops use a compact rail by default.
 Below 1024px navigation and the inspector use keyboard-accessible dialogs. Mobile
@@ -377,17 +379,17 @@ Step 5 adds coordinate navigation and an optional testing-only geocoding adapter
 
 ## Intelligence foundation (Step 6)
 
-No live tracking provider is configured or required. Open **Layers** for a manual
-source-status check. Globe tracking markers remain unavailable. Only opt-in,
-explicitly synthetic fixture objects are supplied; no tracking network calls occur
-at startup or during fixture refresh.
+No live tracking provider is configured or required by default. Open **Layers** for
+aircraft controls and manual source checks. Step 7 adds the optional provider described
+below. No tracking network calls occur at startup or during fixture refresh.
 
 To enable the deterministic demo, set `$env:ATLAS_INTELLIGENCE_FIXTURE = 'true'`
 in the backend terminal before starting the existing launcher. The backend reads
 shell environment variables, not `.env`. `false` is the default; other values fail
 configuration validation. Restart to change settings. The fixture's observation
 time is fixed at 2026-01-01 UTC; a fresh ingestion never implies a recent real event.
-The Layers panel labels fixture data and supports manual demonstration refresh.
+The Layers panel labels fixture data and supports manual aircraft refresh. The fixture
+contains four synthetic aircraft and the original synthetic weather record.
 
 The Pydantic object contract contains `id`, `category` (aircraft, satellite,
 maritime, seismic, weather), `name`, latitude/longitude, optional `altitude` in
@@ -421,7 +423,7 @@ share a completed refresh; subsequent calls during cooldown return 429 with
 Provider failures return a typed snapshot with source error; internal exception
 messages are never returned. Authentication failures are never retried. Transient
 failures use bounded exponential backoff; Retry-After above two seconds defers to
-a cooldown (capped at one hour) instead of holding the request. Cancellation
+a cooldown (capped at 24 hours) instead of holding the request. Cancellation
 propagates and releases the refresh lock. No periodic jobs or automatic retries
 outside a requested cycle exist.
 
@@ -442,3 +444,94 @@ fixture refresh cannot reach external providers. Production hosting must route
 `/health` and `/geocode`; Vite development implements both conventions. The frontend
 uses cancellable requests with a 25-second deadline and no polling. Large custom
 backend timeout settings can outlast that UI deadline.
+
+## Aircraft observations (Step 7)
+
+**Demo:** set `$env:ATLAS_INTELLIGENCE_FIXTURE = 'true'` before starting the backend.
+Open Layers, enable **Show aircraft layer**, then **Refresh aircraft**. No credentials
+are needed. Fixtures have fixed January 2026 observations, always labelled DEMO and
+stale, including airborne, ground and unknown-field examples. Demo and OpenSky cannot
+be enabled together. Default configuration remains an honest unconfigured empty state.
+
+**Provider decision:** [OpenSky REST documentation](https://openskynetwork.github.io/opensky-api/rest.html)
+offers documented bounded ADS-B state-vector queries and OAuth2. Its
+[current terms](https://opensky-network.org/about/terms-of-use) require written licensing
+for operational API use and impose disclosure/redistribution restrictions. Obtain an
+agreement covering your actual display and users before enabling live access; an API
+account alone is insufficient. [ADS-B Exchange](https://www.adsbexchange.com/data-products/)
+is another documented option, but commercial licensing is also required and was not
+selected. ATLAS makes no claim of unrestricted public redistribution rights.
+
+Live configuration is **backend shell only**, not frontend `VITE_*` or an automatic
+`.env` loader. After obtaining suitable permission and an OpenSky OAuth client:
+
+```powershell
+$env:ATLAS_INTELLIGENCE_FIXTURE = 'false'
+$env:ATLAS_OPENSKY_ENABLED = 'true'
+$env:ATLAS_OPENSKY_LICENSE_CONFIRMED = 'true'
+$env:ATLAS_OPENSKY_CLIENT_ID = '<your client ID>'
+$env:ATLAS_OPENSKY_CLIENT_SECRET = '<your client secret>'
+$env:ATLAS_OPENSKY_BBOX = '{"south":45.0,"west":6.0,"north":48.0,"east":10.0}'
+$env:ATLAS_OPENSKY_DAILY_CREDITS = '100'
+```
+
+Restart the backend. Missing required configuration fails startup without issuing
+requests. OpenSky's current standard allowance is 4,000 daily state credits; feeder
+and licensed tiers differ. A query up to 25 square degrees costs one credit. ATLAS
+deliberately limits the configured area to 25 square degrees and each span to 10°;
+it never requests global data. A west bound greater than east crosses the antimeridian
+and is split into two bounded requests, costing two credits. The local daily ceiling
+defaults to 100 (configurable 1–4000), counts failed data attempts, resets at UTC midnight
+and is **per process**. It does not account for other clients or survive restart;
+provider quota enforcement remains authoritative. Keep one worker and no public proxy.
+
+Live refresh is local-only, rejects cross-site browser requests, enforces at least
+60 seconds between cycles and does not retry within a cycle. Manual retry after
+cooldown is explicit. Provider 429/Retry-After becomes a bounded cooldown, including
+OpenSky's `X-Rate-Limit-Retry-After-Seconds`. Timeouts, capped response sizes, invalid
+batches and safe structured error codes preserve the previous snapshot. OAuth tokens
+are retained only server-side until near expiry; authentication failure invalidates
+the token for the next manual cycle. `httpx`, already pinned in the lockfile for tests,
+is now an explicit runtime dependency for cancellable asynchronous HTTP.
+
+The configured coverage box is shown in Layers. Camera movement never triggers an
+upstream request. **Check aircraft status** reads only the existing cache; **Refresh
+aircraft** requests the configured provider. Automatic refresh is off (no network
+polling). Disabling the layer cancels the browser request and removes all its entities.
+A server refresh already accepted may finish within its bounded timeout. Production
+authentication and shared quotas remain outside this local milestone: do not expose
+the API or Vite proxy publicly. A public deployment requires an authenticated gateway,
+provider-approved access/disclosure policy and shared quota enforcement.
+
+Aircraft use source-scoped stable ICAO24 identities, never callsigns as identifiers.
+Optional typed `aircraft` details preserve callsign, registration/type (unavailable
+from this endpoint), ICAO-origin country, ground status, barometric/geometric altitude
+in metres and vertical rate in m/s. Common `speed` is ground speed in m/s; `heading`
+is true track in degrees clockwise from north. Coordinates are validated and UTC
+`observed_at` uses **position time**, never radio contact or ingestion time.
+Invalid rows are rejected individually, duplicates keep the newest report and a
+successful snapshot replaces disappeared aircraft immediately. Coverage depends on
+receiver reception and can be delayed or incomplete; this is not navigation-grade
+or guaranteed real-time information. No route, airline, registration or aircraft type
+is inferred from a callsign.
+
+Reusable lightweight Cesium billboards use track orientation, a diamond for unknown
+heading, yellow selection and orange stale observations. Rendering uses geometric
+altitude, falling back to barometric altitude, then the ellipsoid for unknown height;
+these fallbacks are display approximations, not measured terrain-relative heights.
+Markers receive no animation or per-object labels. Click a marker (including beneath
+an overlapping location marker) or use the keyboard-accessible first-30 aircraft list
+to open the existing Inspector. List selection also navigates the camera. Inspector
+details update by identity and distinguish filtered, missing and expired observations.
+
+Callsign substring, minimum/maximum altitude in metres, and airborne/on-ground filters
+run locally. Unknown values are excluded only when the corresponding filter needs
+them. Invalid altitude ranges show an error and no results. Counts describe visible
+and retained aircraft, excluding other categories. Snapshot freshness is ingestion age;
+observation freshness uses position age independently: over 60 seconds is stale and
+live observations over five minutes are removed, checked every 15 seconds while enabled.
+Fixed demo observations stay visible and stale for inspection. No extrapolated motion
+or invented observations are supplied.
+
+Live access has not been verified with credentials or a written provider agreement.
+Adapter tests mock HTTP; real-browser checks use only the explicitly synthetic fixture.
