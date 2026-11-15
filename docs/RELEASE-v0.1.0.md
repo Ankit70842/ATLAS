@@ -66,3 +66,38 @@ Fixed during release verification: fractional playback timestamps could reject
 otherwise valid satellite responses after ISO serialization. Whole-millisecond
 clock precision plus a regression now keeps supported predictions available after
 playback; five actual prediction responses returned HTTP 200 in the focused pass.
+
+## Windows setup path repair
+
+The reported `backend\requirements-preview\.txt` treats `requirements-preview`
+as a directory; the correct bundled file is `backend\requirements-preview.txt`.
+Inspection found the original repository ZIP already contained the correct file
+and command, and its native outside-repository setup succeeded. The origin of the
+extra separator in the failing copy could not be reproduced or established.
+
+Both launchers now derive explicit quoted absolute paths from `%~dp0`. Setup
+preflights the exact requirements file and wheelhouse, and runs isolated pip with
+`--no-index` and version checks disabled. Packaging validates startup dependencies
+and writes batch files with CRLF line endings. Dependency pins are unchanged.
+
+Native Windows CPython 3.12.16 regression: rebuilt ZIP extracted outside the repo
+into a fresh temp path containing spaces; actual Setup and Start scripts invoked
+from an unrelated directory with decoy requirements/wheelhouse. All 18 packages
+installed solely from bundled wheels; `pip check`, health, frontend JavaScript and
+offline-image requests passed. Ctrl+Break produced completed shutdown logs and
+released the port. A subsequent actual Chrome smoke against that extraction
+rendered one globe canvas/offline imagery with zero page/console errors, then its
+launcher shut down cleanly. No default-browser/UI automation was needed for this
+repair; browser runs used `--no-browser` plus controlled Chrome.
+
+To rerun the native regression from the source checkout after packaging:
+
+```powershell
+$env:ATLAS_TEST_RELEASE_ZIP = (Resolve-Path dist/ATLAS-v0.1.0-Windows-Local-Preview.zip).Path
+backend\.venv\Scripts\python.exe -m pytest backend/tests/test_release_package.py -v -s
+```
+
+This opt-in test creates a fresh venv outside the checkout, never downloads
+dependencies, and verifies archive contents/manifests and arbitrary-working-
+directory startup/shutdown. Without the environment variable (or on non-Windows)
+the native integration test explicitly skips; pure packaging regressions still run.

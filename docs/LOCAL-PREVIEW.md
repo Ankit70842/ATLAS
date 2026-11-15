@@ -72,6 +72,13 @@ validation do not replace independent review of exported data.
 ## Troubleshooting and security
 
 - Missing Python/dependencies: run setup with Windows x64 CPython 3.12 installed.
+- Missing requirements/wheelhouse: re-extract the complete corrected ZIP into a
+  fresh writable folder, then run its Setup ATLAS.cmd. The bundled filename is
+  `backend\requirements-preview.txt`; `backend\requirements-preview\.txt` is a
+  different, invalid path. Setup checks the requirements/wheels before creating
+  the venv and uses quoted absolute paths derived from the script location.
+  Both launchers can be called from an unrelated working directory. The venv
+  interpreter is generated during setup, rather than shipped inside the ZIP.
 - Port occupied: close your earlier ATLAS window or choose another port. No other
   processes are stopped. A live server already running is reused regardless of the
   second launch's requested demo/live mode; stop it first to change configuration.

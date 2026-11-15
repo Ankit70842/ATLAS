@@ -13,6 +13,11 @@ explicit synthetic fixtures and offline imagery. Stop with Ctrl+C (or Ctrl+Break
 in the launcher window. `--port 8002`, `--no-browser` and explicit `--live` shell
 configuration are supported. No private configuration is bundled.
 
+Setup and startup resolve quoted paths from their own extracted location, even
+when invoked from another working directory. Use the complete ZIP extraction;
+the requirements filename is `backend\requirements-preview.txt` (no separator
+before `.txt`). Missing setup files now produce an explicit extraction error.
+
 ATLAS v0.1.0 is a local preview, not an official monitoring, emergency warning or
 production intelligence service. It does not provide real-time global coverage.
 It is dependency-aware, not a self-contained desktop app. **Public redistribution

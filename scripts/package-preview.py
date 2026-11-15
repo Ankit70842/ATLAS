@@ -10,6 +10,34 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "ATLAS-v0.1.0-Windows-Local-Preview"
+REQUIRED_RELEASE_FILES = (
+    "Setup ATLAS.cmd",
+    "Start ATLAS.cmd",
+    "backend/requirements-preview.txt",
+    "backend/app/__init__.py",
+    "backend/app/launch.py",
+    "backend/app/main.py",
+    "backend/app/preview.py",
+    "backend/app/dev.py",
+    "backend/app/intelligence/satellite-demo.json",
+    "frontend/dist/index.html",
+    "frontend/dist/cesium/LICENSE.md",
+    "frontend/dist/cesium/ThirdParty.json",
+)
+
+
+def validate_release(files: dict[str, bytes]) -> None:
+    missing = [name for name in REQUIRED_RELEASE_FILES if name not in files]
+    if missing:
+        raise ValueError(f"Release is missing required files: {', '.join(missing)}")
+    for prefix in (
+        "frontend/dist/assets/",
+        "frontend/dist/cesium/Workers/",
+        "frontend/dist/cesium/Assets/Textures/NaturalEarthII/",
+        "wheelhouse/",
+    ):
+        if not any(name.startswith(prefix) for name in files):
+            raise ValueError(f"Release is missing {prefix}")
 
 
 def collect_files(root: Path) -> dict[str, bytes]:
@@ -59,22 +87,12 @@ def collect_files(root: Path) -> dict[str, bytes]:
                 ("license", "copying", "notice")
             ):
                 files[f"notices/npm/{name}/{path.name}"] = path.read_bytes()
-    required = [
-        "frontend/dist/index.html",
-        "frontend/dist/cesium/LICENSE.md",
-        "frontend/dist/cesium/ThirdParty.json",
-        "backend/app/intelligence/satellite-demo.json",
-    ]
-    if any(name not in files for name in required):
-        raise ValueError("Release is missing required frontend/demo/license assets")
-    for prefix in (
-        "frontend/dist/assets/",
-        "frontend/dist/cesium/Workers/",
-        "frontend/dist/cesium/Assets/Textures/NaturalEarthII/",
-        "wheelhouse/",
-    ):
-        if not any(name.startswith(prefix) for name in files):
-            raise ValueError(f"Release is missing {prefix}")
+    # Package executable batch files with native Windows line endings regardless
+    # of the checkout/editor settings used by the builder.
+    for name, data in files.items():
+        if name.endswith(".cmd"):
+            files[name] = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    validate_release(files)
     files["MANIFEST.sha256"] = "".join(
         f"{hashlib.sha256(data).hexdigest()}  {name}\n"
         for name, data in sorted(files.items())
