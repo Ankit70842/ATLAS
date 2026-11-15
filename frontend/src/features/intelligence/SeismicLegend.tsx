@@ -1,5 +1,7 @@
 import { useSeismic } from './useSeismic'
+import { useTimeline } from '../timeline/useTimeline'
 export function SeismicLegend() {
+  const timeline = useTimeline()
   const data = useSeismic()
   if (!data?.enabled) return null
   return (
@@ -8,7 +10,10 @@ export function SeismicLegend() {
         {data.snapshot?.source.demo
           ? 'DEMO synthetic earthquakes'
           : 'USGS earthquake catalog'}{' '}
-        · {data.days}-day window
+        ·{' '}
+        {timeline?.clock.mode === 'historical'
+          ? `${timeline.eventWindow / 60000} min trailing occurrence window`
+          : `${data.days}-day window`}
       </strong>
       <span>
         <i style={{ background: '#1e90ff' }} /> &lt;3{' '}

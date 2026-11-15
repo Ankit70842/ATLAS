@@ -133,6 +133,8 @@
   .globe-controls {
     right: var(--s2);
     top: var(--s2);
+    max-height: calc(100% - 32px);
+    overflow-y: auto;
   }
   .globe-controls .icon-button {
     width: 40px;

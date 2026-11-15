@@ -1,3 +1,6 @@
+import { historyFreshness, historySource } from '../timeline/model'
+import { observationsAt } from '../timeline/model'
+import { useTimeline } from '../timeline/useTimeline'
 import {
   createContext,
   useContext,
@@ -15,6 +18,9 @@ import {
 } from './aircraft'
 
 export function useAircraftState() {
+  const timeline = useTimeline()
+  const historical = timeline?.clock.mode === 'historical'
+  const selectedTime = historical ? timeline.clock.at : null
   const [enabled, setEnabled] = useState(false)
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [loading, setLoading] = useState(false)
@@ -24,7 +30,7 @@ export function useAircraftState() {
   const [now, setNow] = useState(Date.now)
   const request = useRef<AbortController | null>(null)
   async function load(refresh = false) {
-    if (!enabled || request.current) return
+    if (historical || !enabled || request.current) return
     const controller = new AbortController()
     request.current = controller
     setLoading(true)
@@ -41,15 +47,22 @@ export function useAircraftState() {
           cause instanceof Error ? cause.message : 'Aircraft API unavailable.',
         )
     } finally {
-      if (!controller.signal.aborted) setLoading(false)
-      if (request.current === controller) request.current = null
+      if (request.current === controller) {
+        setLoading(false)
+        request.current = null
+      }
     }
   }
   useEffect(() => {
-    if (!enabled) return
+    if (historical || !enabled) return
     const timer = setInterval(() => setNow(Date.now()), 15000)
     return () => clearInterval(timer)
-  }, [enabled])
+  }, [enabled, historical])
+  useEffect(() => {
+    if (historical) {
+      request.current?.abort()
+    }
+  }, [historical])
   useEffect(() => () => request.current?.abort(), [])
   function toggle(value: boolean) {
     setNow(Date.now())
@@ -61,12 +74,14 @@ export function useAircraftState() {
   }
   const total = useMemo(
     () =>
-      retainedAircraft(
-        snapshot?.objects ?? [],
-        snapshot?.source.demo ?? false,
-        now,
-      ),
-    [snapshot, now],
+      selectedTime !== null
+        ? observationsAt(timeline?.history ?? null, 'aircraft', selectedTime)
+        : retainedAircraft(
+            snapshot?.objects ?? [],
+            snapshot?.source.demo ?? false,
+            now,
+          ),
+    [snapshot, now, selectedTime, timeline?.history],
   )
   const visible = useMemo(
     () => (enabled ? total.filter((obj) => matchesAircraft(obj, filters)) : []),
@@ -76,9 +91,23 @@ export function useAircraftState() {
   return {
     enabled,
     toggle,
-    snapshot,
-    loading,
-    error,
+    snapshot: historical
+      ? {
+          ...snapshot,
+          source: historySource(timeline?.history ?? null, 'aircraft'),
+          objects: total,
+          total: total.length,
+          last_success_at:
+            historyFreshness(timeline?.history ?? null, 'aircraft')
+              ?.last_success_at ?? null,
+          expires_at: null,
+          stale:
+            historyFreshness(timeline?.history ?? null, 'aircraft')?.stale ??
+            false,
+        }
+      : snapshot,
+    loading: !historical && loading,
+    error: historical ? '' : error,
     load,
     filters,
     setFilters,
@@ -87,7 +116,7 @@ export function useAircraftState() {
     selected,
     select,
     selection,
-    now,
+    now: selectedTime ?? now,
   }
 }
 type AircraftState = ReturnType<typeof useAircraftState>

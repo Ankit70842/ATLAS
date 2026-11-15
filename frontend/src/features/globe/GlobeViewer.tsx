@@ -54,6 +54,7 @@ export function GlobeViewer({
       satellites?.visible ?? [],
       satellites?.selected ?? null,
       satellites?.track ?? null,
+      satellites?.predictionPending ?? false,
     )
   }, [satellites])
   const aircraftRef = useRef(aircraft)
@@ -167,6 +168,7 @@ export function GlobeViewer({
             satelliteRef.current?.visible ?? [],
             satelliteRef.current?.selected ?? null,
             satelliteRef.current?.track ?? null,
+            satelliteRef.current?.predictionPending ?? false,
           )
           if (satelliteRef.current?.focusTarget)
             globe?.focusSatellite?.(

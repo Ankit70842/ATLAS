@@ -1,7 +1,11 @@
+import { useTimeline } from '../timeline/useTimeline'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { Location } from '../search/locations'
 import { requestWeather, type WeatherResponse } from './weather'
 export function useWeatherState() {
+  const timeline = useTimeline()
+  const historical = timeline?.clock.mode === 'historical'
+  const selectedTime = historical ? timeline.clock.at : null
   const [enabled, setEnabled] = useState(false)
   const [overlay, setOverlay] = useState(false)
   const [regional, setRegional] = useState(false)
@@ -26,7 +30,8 @@ export function useWeatherState() {
     return () => document.removeEventListener('visibilitychange', change)
   }, [])
   useEffect(() => {
-    if (!enabled || !workspaceVisible || !tabVisible || !location) return
+    if (historical || !enabled || !workspaceVisible || !tabVisible || !location)
+      return
     const controller = new AbortController()
     const deadline = setTimeout(() => controller.abort(), 15000)
     let disposed = false
@@ -64,23 +69,46 @@ export function useWeatherState() {
       controller.abort()
       setLoading(false)
     }
-  }, [enabled, regional, location, revision, workspaceVisible, tabVisible])
+  }, [
+    enabled,
+    regional,
+    location,
+    revision,
+    workspaceVisible,
+    tabVisible,
+    historical,
+  ])
   useEffect(() => {
-    if (!enabled || !workspaceVisible || !tabVisible) return
+    if (historical || !enabled || !workspaceVisible || !tabVisible) return
     const timer = setInterval(() => setNow(Date.now()), 30000)
     return () => clearInterval(timer)
-  }, [enabled, workspaceVisible, tabVisible])
+  }, [enabled, workspaceVisible, tabVisible, historical])
+  const temporalData =
+    historical && timeline.history?.demo && timeline.history.weather
+      ? {
+          ...timeline.history.weather,
+          points: timeline.history.weather.points.filter(
+            (point) =>
+              Date.parse(point.valid_at) <= selectedTime! &&
+              selectedTime! <
+                Date.parse(point.valid_at) +
+                  (point.interval_seconds ?? 0) * 1000,
+          ),
+        }
+      : null
   return {
     feedLabel: enabled
-      ? loading
-        ? 'Weather loading'
-        : error || data?.status === 'error'
-          ? 'Weather unavailable'
-          : data?.demo
-            ? 'DEMO weather'
-            : data?.status === 'ready'
-              ? 'Open-Meteo model current'
-              : 'Weather source unavailable/unchecked'
+      ? historical
+        ? 'Historical weather: timestamped demo only'
+        : loading
+          ? 'Weather loading'
+          : error || data?.status === 'error'
+            ? 'Weather unavailable'
+            : data?.demo
+              ? 'DEMO weather'
+              : data?.status === 'ready'
+                ? 'Open-Meteo model current'
+                : 'Weather source unavailable/unchecked'
       : null,
     enabled,
     setEnabled: (next: boolean) => {
@@ -103,10 +131,14 @@ export function useWeatherState() {
       setError('')
       setLocation(next)
     },
-    data,
-    loading,
-    error,
-    now,
+    data: historical ? temporalData : data,
+    loading: historical ? false : loading,
+    error: historical
+      ? temporalData?.points.length
+        ? ''
+        : 'Weather unavailable at selected time; no retained historical model series.'
+      : error,
+    now: selectedTime ?? now,
     workspaceVisible,
     setWorkspaceVisible: (next: boolean) => {
       setNow(Date.now())
@@ -117,8 +149,11 @@ export function useWeatherState() {
       lastRefresh.current = Date.now()
       refreshRevision((v) => v + 1)
     },
-    points:
-      enabled && overlay && workspaceVisible && tabVisible
+    points: historical
+      ? enabled && overlay && workspaceVisible && tabVisible
+        ? (temporalData?.points ?? [])
+        : []
+      : enabled && overlay && workspaceVisible && tabVisible
         ? (data?.points ?? [])
         : [],
   }

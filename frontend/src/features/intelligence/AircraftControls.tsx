@@ -1,3 +1,4 @@
+import { useTimeline } from '../timeline/useTimeline'
 import { useAircraft } from './useAircraft'
 import { aircraftKey, filterError } from './aircraft'
 import type { IntelligenceObject } from './api'
@@ -7,6 +8,7 @@ export function AircraftControls({
 }: {
   onLocate?: (obj: IntelligenceObject) => void
 }) {
+  const historical = useTimeline()?.clock.mode === 'historical'
   const data = useAircraft()
   if (!data) return null
   const {
@@ -24,6 +26,13 @@ export function AircraftControls({
   return (
     <section className="notice aircraft-controls" aria-label="Aircraft layer">
       <h3>Aircraft</h3>
+      {historical && (
+        <p>
+          Historical timeline active. Source refresh is available in
+          Live/current mode. Empty results indicate unavailable samples or
+          active local filters.
+        </p>
+      )}
       <label>
         <input
           type="checkbox"
@@ -76,7 +85,7 @@ export function AircraftControls({
       </div>
       <button
         className="button secondary"
-        aria-disabled={!enabled || loading}
+        disabled={historical || !enabled || loading}
         onClick={() => {
           if (enabled && !loading) void load()
         }}
@@ -85,7 +94,7 @@ export function AircraftControls({
       </button>
       <button
         className="button secondary"
-        aria-disabled={!enabled || loading}
+        disabled={historical || !enabled || loading}
         onClick={() => {
           if (enabled && !loading) void load(true)
         }}

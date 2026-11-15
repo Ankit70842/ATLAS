@@ -1,4 +1,7 @@
-﻿import {
+import { historyFreshness, historySource } from '../timeline/model'
+import { observationsAt } from '../timeline/model'
+import { useTimeline } from '../timeline/useTimeline'
+import {
   createContext,
   useContext,
   useEffect,
@@ -17,6 +20,9 @@ import {
 } from './maritime'
 
 export function useMaritimeState() {
+  const timeline = useTimeline()
+  const historical = timeline?.clock.mode === 'historical'
+  const selectedTime = historical ? timeline.clock.at : null
   const [enabled, setEnabled] = useState(false)
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [loading, setLoading] = useState(false)
@@ -33,7 +39,7 @@ export function useMaritimeState() {
   const [workspaceVisible, setWorkspaceVisible] = useState(true)
   const request = useRef<AbortController | null>(null)
   async function load(refresh = false) {
-    if (!enabled || !tabVisible || request.current) return
+    if (historical || !enabled || !tabVisible || request.current) return
     const controller = new AbortController()
     request.current = controller
     setLoading(true)
@@ -50,10 +56,17 @@ export function useMaritimeState() {
           cause instanceof Error ? cause.message : 'Maritime API unavailable.',
         )
     } finally {
-      if (!controller.signal.aborted) setLoading(false)
-      if (request.current === controller) request.current = null
+      if (request.current === controller) {
+        setLoading(false)
+        request.current = null
+      }
     }
   }
+  useEffect(() => {
+    if (historical) {
+      request.current?.abort()
+    }
+  }, [historical])
   useEffect(() => {
     const change = () => {
       setTabVisible(!document.hidden)
@@ -71,16 +84,18 @@ export function useMaritimeState() {
     }
   }, [])
   useEffect(() => {
-    if (!enabled || !tabVisible || !workspaceVisible) return
+    if (historical || !enabled || !tabVisible || !workspaceVisible) return
     const timer = setInterval(() => setNow(Date.now()), 30000)
     return () => clearInterval(timer)
-  }, [enabled, tabVisible, workspaceVisible])
+  }, [enabled, tabVisible, workspaceVisible, historical])
   const total = useMemo(
     () =>
-      (snapshot?.objects ?? []).filter((obj) =>
-        vesselRetained(obj, snapshot?.source.demo ?? false, now),
-      ),
-    [snapshot, now],
+      selectedTime !== null
+        ? observationsAt(timeline?.history ?? null, 'maritime', selectedTime)
+        : (snapshot?.objects ?? []).filter((obj) =>
+            vesselRetained(obj, snapshot?.source.demo ?? false, now),
+          ),
+    [snapshot, now, selectedTime, timeline?.history],
   )
   const visible = useMemo(
     () => (enabled ? total.filter((obj) => matchesVessel(obj, filters)) : []),
@@ -90,6 +105,7 @@ export function useMaritimeState() {
   const selectedVisible = visible.some((obj) => obj.id === selected)
   useEffect(() => {
     if (
+      historical ||
       !enabled ||
       !showTrail ||
       !selected ||
@@ -114,6 +130,7 @@ export function useMaritimeState() {
       })
     return () => controller.abort()
   }, [
+    historical,
     enabled,
     selected,
     selectedVisible,
@@ -135,22 +152,36 @@ export function useMaritimeState() {
         setTrail(null)
       }
     },
-    snapshot,
-    loading,
-    error,
+    snapshot: historical
+      ? {
+          objects: total,
+          total: total.length,
+          source: historySource(timeline?.history ?? null, 'maritime'),
+          last_success_at:
+            historyFreshness(timeline?.history ?? null, 'maritime')
+              ?.last_success_at ?? null,
+          expires_at: null,
+          stale:
+            historyFreshness(timeline?.history ?? null, 'maritime')?.stale ??
+            false,
+        }
+      : snapshot,
+    loading: !historical && loading,
+    error: historical ? '' : error,
     load,
     filters,
     setFilters,
     selected,
     select,
     selection,
-    now,
+    now: selectedTime ?? now,
     total,
     visible,
     showTrail,
     setShowTrail,
     trailError,
     trailLoading:
+      !historical &&
       enabled &&
       showTrail &&
       selectedVisible &&
@@ -158,15 +189,40 @@ export function useMaritimeState() {
       workspaceVisible &&
       (!trail || trail.mmsi !== selected) &&
       !trailError,
-    trail:
-      enabled &&
-      showTrail &&
-      selectedVisible &&
-      tabVisible &&
-      workspaceVisible &&
-      trail?.mmsi === selected &&
-      trail.source === snapshot?.source.id &&
-      trail.demo === snapshot.source.demo
+    trail: historical
+      ? enabled && showTrail && selectedVisible
+        ? {
+            mmsi: selected!,
+            source: selection?.source ?? 'none',
+            demo: timeline?.history?.demo ?? false,
+            generated_at: timeline!.history!.retrieved_at,
+            points: (timeline?.history?.observations ?? [])
+              .map((v) => v.object)
+              .filter(
+                (v) =>
+                  v.category === 'maritime' &&
+                  v.id === selected &&
+                  Date.parse(v.observed_at) <= selectedTime! &&
+                  Date.parse(v.observed_at) >= timeline!.clock.start,
+              )
+              .sort(
+                (a, b) => Date.parse(a.observed_at) - Date.parse(b.observed_at),
+              )
+              .map(({ latitude, longitude, observed_at }) => ({
+                latitude,
+                longitude,
+                observed_at,
+              })),
+          }
+        : null
+      : enabled &&
+          showTrail &&
+          selectedVisible &&
+          tabVisible &&
+          workspaceVisible &&
+          trail?.mmsi === selected &&
+          trail.source === snapshot?.source.id &&
+          trail.demo === snapshot.source.demo
         ? trail
         : null,
     setWorkspaceVisible: (value: boolean) => {

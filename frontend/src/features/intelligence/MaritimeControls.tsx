@@ -1,4 +1,5 @@
-﻿import type { IntelligenceObject } from './api'
+import { useTimeline } from '../timeline/useTimeline'
+import type { IntelligenceObject } from './api'
 import { useMaritime } from './useMaritime'
 import { maritimeFilterError, navigationStatus, vesselType } from './maritime'
 
@@ -7,6 +8,7 @@ export function MaritimeControls({
 }: {
   onLocate?: (obj: IntelligenceObject) => void
 }) {
+  const historical = useTimeline()?.clock.mode === 'historical'
   const data = useMaritime()
   if (!data) return null
   const types = [
@@ -34,6 +36,13 @@ export function MaritimeControls({
   return (
     <section className="notice aircraft-controls" aria-label="Maritime layer">
       <h3>Maritime vessels</h3>
+      {historical && (
+        <p>
+          Historical timeline active. Source refresh is available in
+          Live/current mode. Empty results indicate unavailable samples or
+          active local filters.
+        </p>
+      )}
       <label>
         <input
           type="checkbox"
@@ -96,7 +105,7 @@ export function MaritimeControls({
       </div>
       <button
         className="button secondary"
-        aria-disabled={!data.enabled || data.loading}
+        disabled={historical || !data.enabled || data.loading}
         onClick={() => {
           if (data.enabled && !data.loading) void data.load()
         }}
@@ -105,7 +114,7 @@ export function MaritimeControls({
       </button>
       <button
         className="button secondary"
-        aria-disabled={!data.enabled || data.loading}
+        disabled={historical || !data.enabled || data.loading}
         onClick={() => {
           if (data.enabled && !data.loading) void data.load(true)
         }}

@@ -1,3 +1,4 @@
+import { useTimeline } from '../timeline/useTimeline'
 import {
   createContext,
   useCallback,
@@ -26,6 +27,9 @@ function useTabVisible() {
   return visible
 }
 export function useSatelliteState() {
+  const timeline = useTimeline()
+  const historical = timeline?.clock.mode === 'historical'
+  const selectedTime = historical ? timeline.clock.at : null
   const [enabled, toggle] = useState(false)
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [loading, setLoading] = useState(false)
@@ -44,10 +48,15 @@ export function useSatelliteState() {
   const tabVisible = useTabVisible()
   const [workspaceVisible, setWorkspaceVisible] = useState(true)
   const activeTab = tabVisible && workspaceVisible
+  const setSatelliteEnabled = timeline?.setSatelliteEnabled
+  useEffect(() => {
+    setSatelliteEnabled?.(enabled && activeTab)
+    return () => setSatelliteEnabled?.(false)
+  }, [enabled, activeTab, setSatelliteEnabled])
   const request = useRef<AbortController | null>(null)
   const load = useCallback(
     async (refresh = false) => {
-      if (!enabled || !activeTab || request.current) return
+      if (historical || !enabled || !activeTab || request.current) return
       const controller = new AbortController()
       request.current = controller
       setLoading(true)
@@ -73,10 +82,10 @@ export function useSatelliteState() {
         if (request.current === controller) request.current = null
       }
     },
-    [enabled, activeTab],
+    [enabled, activeTab, historical],
   )
   useEffect(() => {
-    if (!enabled || !activeTab) return
+    if (historical || !enabled || !activeTab) return
     const initial = setTimeout(() => {
       setNow(Date.now())
       void load()
@@ -92,18 +101,21 @@ export function useSatelliteState() {
       request.current = null
       setLoading(false)
     }
-  }, [enabled, activeTab, load])
-  const total = snapshot?.objects ?? []
+  }, [enabled, activeTab, load, historical])
+  const total = historical ? timeline.predictions : (snapshot?.objects ?? [])
   // Simulated demo timestamps use a historical date; network age uses receipt time.
   const positionStale =
-    now - received > 30000 || now < received - 1000 || !!error
+    !historical && (now - received > 30000 || now < received - 1000 || !!error)
   const visible =
     enabled && !positionStale
       ? total.filter((obj) => matchesSatellite(obj, query, category))
       : []
   const selection = total.find((obj) => obj.id === selected) ?? null
   const norad =
-    enabled && showTrack && visible.some((obj) => obj.id === selected)
+    !historical &&
+    enabled &&
+    showTrack &&
+    visible.some((obj) => obj.id === selected)
       ? selection?.satellite?.norad_id
       : undefined
   useEffect(() => {
@@ -146,7 +158,24 @@ export function useSatelliteState() {
       setNow(Date.now())
       if (!value) select(null)
     },
-    snapshot,
+    snapshot: historical
+      ? {
+          objects: total,
+          total: total.length,
+          source: {
+            id: timeline.history?.demo ? 'demo-orbits' : 'celestrak',
+            demo:
+              timeline.history?.demo ||
+              total.some((obj) => obj.metadata.demonstration === true),
+            status: 'ready' as const,
+            error: null,
+            rejected_records: 0,
+          },
+          last_success_at: timeline.history?.retrieved_at ?? null,
+          expires_at: null,
+          stale: false,
+        }
+      : snapshot,
     loading,
     error,
     load,
@@ -156,10 +185,11 @@ export function useSatelliteState() {
     setCategory,
     total,
     visible,
+    predictionPending: enabled && activeTab && !!timeline?.predictionPending,
     selected,
     select,
     selection,
-    now,
+    now: selectedTime ?? now,
     positionStale,
     showTrack,
     setShowTrack,

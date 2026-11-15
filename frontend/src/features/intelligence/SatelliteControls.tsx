@@ -1,4 +1,5 @@
-﻿import type { IntelligenceObject } from './api'
+import { useTimeline } from '../timeline/useTimeline'
+import type { IntelligenceObject } from './api'
 import { useSatellites } from './useSatellites'
 
 export function SatelliteControls({
@@ -6,6 +7,7 @@ export function SatelliteControls({
 }: {
   onLocate?: (obj: IntelligenceObject) => void
 }) {
+  const historical = useTimeline()?.clock.mode === 'historical'
   const data = useSatellites()
   if (!data) return null
   const categories = [
@@ -18,6 +20,14 @@ export function SatelliteControls({
   return (
     <section className="notice aircraft-controls" aria-label="Satellite layer">
       <h3>Satellites</h3>
+      {historical && (
+        <p>
+          Historical timeline active. Source refresh is available in
+          Live/current mode. Empty results indicate unavailable samples or
+          active local filters. Ground tracks remain available in Live/current
+          mode.
+        </p>
+      )}
       <label>
         <input
           type="checkbox"
@@ -79,7 +89,7 @@ export function SatelliteControls({
       </div>
       <button
         className="button secondary"
-        aria-disabled={!data.enabled || data.loading}
+        disabled={historical || !data.enabled || data.loading}
         onClick={() => {
           if (data.enabled && !data.loading) void data.load(true)
         }}
@@ -111,7 +121,8 @@ export function SatelliteControls({
         <label>
           <input
             type="checkbox"
-            checked={data.showTrack}
+            disabled={historical}
+            checked={!historical && data.showTrack}
             onChange={(e) => data.setShowTrack(e.target.checked)}
           />{' '}
           Predicted ground track (selected satellite)

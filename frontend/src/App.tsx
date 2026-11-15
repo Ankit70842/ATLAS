@@ -1,3 +1,6 @@
+import { useTimeline } from './features/timeline/useTimeline'
+import { TimelineProvider } from './features/timeline/TimelineProvider'
+import { TimelinePanel } from './features/timeline/TimelinePanel'
 import { SeismicProvider } from './features/intelligence/SeismicContext'
 import { useSeismic } from './features/intelligence/useSeismic'
 import { WeatherProvider } from './features/intelligence/WeatherContext'
@@ -33,21 +36,24 @@ type Overlay = 'search' | 'settings' | 'layers' | 'navigation' | null
 
 export default function App() {
   return (
-    <AircraftProvider>
-      <SatelliteProvider>
-        <MaritimeProvider>
-          <WeatherProvider>
-            <SeismicProvider>
-              <Dashboard />
-            </SeismicProvider>
-          </WeatherProvider>
-        </MaritimeProvider>
-      </SatelliteProvider>
-    </AircraftProvider>
+    <TimelineProvider>
+      <AircraftProvider>
+        <SatelliteProvider>
+          <MaritimeProvider>
+            <WeatherProvider>
+              <SeismicProvider>
+                <Dashboard />
+              </SeismicProvider>
+            </WeatherProvider>
+          </MaritimeProvider>
+        </SatelliteProvider>
+      </AircraftProvider>
+    </TimelineProvider>
   )
 }
 
 function Dashboard() {
+  const timeline = useTimeline()
   const aircraft = useAircraft()
   const satellites = useSatellites()
   const maritime = useMaritime()
@@ -68,10 +74,13 @@ function Dashboard() {
   const [section, setSectionState] = useState<Section>('Global View')
   function setSection(next: Section) {
     setSectionState(next)
-    seismic?.setWorkspaceVisible(next === 'Global View')
-    weather?.setWorkspaceVisible(next === 'Global View')
-    satellites?.setWorkspaceVisible(next === 'Global View')
-    maritime?.setWorkspaceVisible(next === 'Global View')
+    if (next !== 'Global View' && next !== 'Timeline') timeline?.pause()
+    seismic?.setWorkspaceVisible(next === 'Global View' || next === 'Timeline')
+    weather?.setWorkspaceVisible(next === 'Global View' || next === 'Timeline')
+    satellites?.setWorkspaceVisible(
+      next === 'Global View' || next === 'Timeline',
+    )
+    maritime?.setWorkspaceVisible(next === 'Global View' || next === 'Timeline')
   }
   const [overlay, setOverlay] = useState<Overlay>(null)
   const [location, setLocation] = useState<Location | null>(null)
@@ -286,6 +295,7 @@ function Dashboard() {
             onLayers={() => openOverlay('layers')}
             onSearch={() => openOverlay('search')}
           />
+          <TimelinePanel reducedMotion={preferences.motion === 'reduce'} />
           {location && (
             <div className="selection-bar">
               <span>Selected: {location.name}</span>

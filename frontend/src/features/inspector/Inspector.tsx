@@ -1,3 +1,4 @@
+import { useTimeline } from '../timeline/useTimeline'
 import { SeismicInspector } from './SeismicInspector'
 import { useSeismic } from '../intelligence/useSeismic'
 import { WeatherInspector } from './WeatherInspector'
@@ -14,7 +15,7 @@ import { aircraftKey, observationStale } from '../intelligence/aircraft'
 export type InspectorState =
   { kind: 'empty' } | { kind: 'loading' } | { kind: 'error'; message: string }
 
-export function InspectorContent({
+function InspectorDetails({
   state = { kind: 'empty' },
 }: {
   state?: InspectorState
@@ -157,6 +158,87 @@ export function InspectorContent({
         </span>
       </div>
     </div>
+  )
+}
+
+export function InspectorContent({
+  state = { kind: 'empty' },
+}: {
+  state?: InspectorState
+}) {
+  const timeline = useTimeline()
+  const aircraft = useAircraft()
+  const maritime = useMaritime()
+  const satellites = useSatellites()
+  const seismic = useSeismic()
+  const weather = useWeather()
+  const historical = timeline?.clock.mode === 'historical'
+  const selected = seismic?.selected
+    ? seismic.selection
+    : maritime?.selected
+      ? maritime.selection
+      : satellites?.selected
+        ? satellites.selection
+        : aircraft?.selected
+          ? aircraft.selection
+          : null
+  const hasSelection =
+    seismic?.selected ||
+    maritime?.selected ||
+    satellites?.selected ||
+    aircraft?.selected
+  const obj = maritime?.selected
+    ? maritime.selection
+    : satellites?.selected
+      ? satellites.selection
+      : aircraft?.selection
+  const record = timeline?.history?.observations.find(
+    (v) =>
+      v.object.source === obj?.source &&
+      v.object.id === obj?.id &&
+      v.object.observed_at === obj?.observed_at,
+  )
+  return (
+    <>
+      <div className="inspector-content temporal-context">
+        <p>
+          {historical
+            ? `Historical selected UTC: ${new Date(timeline.clock.at).toISOString()}`
+            : 'Live/current mode'}
+        </p>
+        {historical && (
+          <p>
+            {timeline.history?.demo ? 'DEMO - synthetic data. ' : ''}
+            {seismic?.selected
+              ? 'Timestamped occurrence; latest catalog revision, not the catalog as known then.'
+              : satellites?.selected
+                ? 'SGP4 prediction, not an observation. Uncertainty rises after three days of element age.'
+                : weather?.enabled && !hasSelection
+                  ? 'Model-derived values only where timestamped data exists.'
+                  : 'Retained observation; position held at original source time, never interpolated.'}
+          </p>
+        )}
+        {historical && obj && (
+          <p>
+            Source: {obj.source}.{' '}
+            {record?.ingested_at
+              ? `Ingested UTC: ${record.ingested_at}`
+              : 'Individual ingestion time unavailable.'}
+          </p>
+        )}
+      </div>
+      {historical && hasSelection && !selected ? (
+        <div className="inspector-content">
+          <p>
+            Selected entity has no data at the selected time or is outside the
+            occurrence window. Selection is retained; move the timeline to an
+            available sample.
+          </p>
+        </div>
+      ) : (
+        <InspectorDetails state={state} />
+      )}
+    </>
   )
 }
 

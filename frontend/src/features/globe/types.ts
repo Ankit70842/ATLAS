@@ -26,6 +26,7 @@ export type GlobeHandle = {
     objects: import('../intelligence/api').IntelligenceObject[],
     selected: string | null,
     track: import('../intelligence/satellites').GroundTrack | null,
+    pending?: boolean,
   ) => void
   focusSatellite?: (
     object: import('../intelligence/api').IntelligenceObject,

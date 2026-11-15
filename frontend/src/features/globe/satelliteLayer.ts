@@ -34,6 +34,7 @@ export function createSatelliteLayer(
     objects: IntelligenceObject[],
     selected: string | null,
     track: GroundTrack | null,
+    pending = false,
   ) {
     const keep = new Set<string>()
     entities.suspendEvents()
@@ -49,6 +50,7 @@ export function createSatelliteLayer(
           })
           owned.add(id)
         }
+        entity.show = true
         const position = Cartesian3.fromDegrees(
           obj.longitude,
           obj.latitude,
@@ -70,8 +72,14 @@ export function createSatelliteLayer(
       }
       for (const id of owned)
         if (!keep.has(id)) {
-          entities.removeById(id)
-          owned.delete(id)
+          if (pending) {
+            // Retain allocation while computing; never show a previous-time position.
+            const entity = entities.getById(id)
+            if (entity) entity.show = false
+          } else {
+            entities.removeById(id)
+            owned.delete(id)
+          }
         }
       const shownTrack = objects.some(
         (obj) =>
@@ -108,7 +116,9 @@ export function createSatelliteLayer(
   return {
     update,
     pick: (id: string) =>
-      owned.has(id) ? id.slice('atlas-satellite:'.length) : null,
+      owned.has(id) && entities.getById(id)?.show
+        ? id.slice('atlas-satellite:'.length)
+        : null,
     destroy: () => {
       for (const id of owned) entities.removeById(id)
       owned.clear()

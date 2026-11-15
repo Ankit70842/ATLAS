@@ -1,3 +1,4 @@
+import { useTimeline } from '../timeline/useTimeline'
 import { useSeismic } from './useSeismic'
 import { seismicFilterError, type SeismicEvent } from './seismic'
 export function SeismicControls({
@@ -5,6 +6,7 @@ export function SeismicControls({
 }: {
   onLocate?: (event: SeismicEvent) => void
 }) {
+  const historical = useTimeline()?.clock.mode === 'historical'
   const data = useSeismic()
   if (!data) return null
   const fields = [
@@ -20,6 +22,13 @@ export function SeismicControls({
   return (
     <section className="notice aircraft-controls" aria-label="Earthquake layer">
       <h3>Earthquakes</h3>
+      {historical && (
+        <p>
+          Historical timeline active. Source refresh is available in
+          Live/current mode. Empty results indicate unavailable samples or
+          active local filters.
+        </p>
+      )}
       <label>
         <input
           type="checkbox"
@@ -37,6 +46,7 @@ export function SeismicControls({
         Earthquake time window
         <select
           aria-label="Earthquake time window"
+          disabled={historical}
           value={data.days}
           onChange={(e) => data.setDays(Number(e.target.value))}
         >
@@ -60,7 +70,9 @@ export function SeismicControls({
       </p>
       <p>
         {data.visible.length} visible / {data.total.length} retained events ·
-        active {data.days}-day window
+        {historical
+          ? 'selected timeline occurrence window'
+          : `active ${data.days}-day window`}
       </p>
       {data.snapshot && (
         <>
@@ -101,7 +113,7 @@ export function SeismicControls({
       )}
       <button
         type="button"
-        disabled={!data.enabled || data.loading}
+        disabled={historical || !data.enabled || data.loading}
         onClick={() => void data.load(true)}
       >
         Refresh earthquakes

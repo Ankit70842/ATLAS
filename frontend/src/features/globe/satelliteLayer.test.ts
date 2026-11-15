@@ -65,6 +65,21 @@ it('renders and reuses a bounded synthetic catalog without duplicate entities', 
   layer.destroy()
   expect(entities.values).toHaveLength(0)
 })
+it('hides previous-time positions during calculation and reuses them after completion', () => {
+  const entities = new EntityCollection()
+  const layer = createSatelliteLayer(entities, vi.fn())
+  layer.update([satelliteFixture], null, null)
+  const first = entities.values[0]
+  layer.update([], null, null, true)
+  expect(first.show).toBe(false)
+  expect(layer.pick(first.id)).toBeNull()
+  layer.update([{ ...satelliteFixture, longitude: 171 }], null, null)
+  expect(entities.values[0]).toBe(first)
+  expect(first.show).toBe(true)
+  layer.update([], null, null)
+  expect(entities.values).toHaveLength(0)
+  layer.destroy()
+})
 it('focuses above satellite with bounded altitude and respects reduced motion', () => {
   expect(satelliteCameraPlan(satelliteFixture, true)).toMatchObject({
     altitude: 2500000,

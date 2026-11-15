@@ -380,8 +380,9 @@ export async function createGlobe(
       vessels: (objects, selected, trail, now) => {
         if (!destroyed && !failed) vessels.update(objects, selected, trail, now)
       },
-      satellites: (objects, selected, track) => {
-        if (!destroyed && !failed) satellites.update(objects, selected, track)
+      satellites: (objects, selected, track, pending) => {
+        if (!destroyed && !failed)
+          satellites.update(objects, selected, track, pending)
       },
       focusSatellite: (object, reducedMotion) => {
         if (destroyed || failed) return

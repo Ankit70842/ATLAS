@@ -1,3 +1,6 @@
+import { historyFreshness, historySource } from '../timeline/model'
+import { eventsAt } from '../timeline/model'
+import { useTimeline } from '../timeline/useTimeline'
 import {
   createContext,
   useContext,
@@ -15,6 +18,9 @@ import {
 } from './seismic'
 const EMPTY: SeismicSnapshot['events'] = []
 export function useSeismicState() {
+  const timeline = useTimeline()
+  const historical = timeline?.clock.mode === 'historical'
+  const selectedTime = historical ? timeline.clock.at : null
   const [enabled, setEnabled] = useState(false)
   const [days, setDays] = useState(1)
   const [snapshot, setSnapshot] = useState<SeismicSnapshot | null>(null)
@@ -30,7 +36,7 @@ export function useSeismicState() {
   const request = useRef<AbortController | null>(null)
   const refreshWindow = useRef(false)
   async function load(refresh = false) {
-    if (!enabled || !workspaceVisible || !tabVisible) return
+    if (historical || !enabled || !workspaceVisible || !tabVisible) return
     request.current?.abort()
     const controller = new AbortController()
     request.current = controller
@@ -73,7 +79,7 @@ export function useSeismicState() {
     return () => document.removeEventListener('visibilitychange', change)
   }, [])
   useEffect(() => {
-    if (!enabled || !tabVisible || !workspaceVisible) return
+    if (historical || !enabled || !tabVisible || !workspaceVisible) return
     const timer = setTimeout(() => {
       const refresh = refreshWindow.current
       refreshWindow.current = false
@@ -86,9 +92,15 @@ export function useSeismicState() {
       request.current?.abort()
       request.current = null
     }
-  }, [enabled, days, tabVisible, workspaceVisible])
+  }, [enabled, days, tabVisible, workspaceVisible, historical])
   const data = snapshot?.window_days === days ? snapshot : null
-  const total = data?.events ?? EMPTY
+  const total = historical
+    ? eventsAt(
+        timeline.history?.events ?? EMPTY,
+        timeline.clock.at,
+        timeline.eventWindow,
+      )
+    : (data?.events ?? EMPTY)
   const visible = useMemo(
     () =>
       enabled && workspaceVisible && tabVisible
@@ -119,9 +131,30 @@ export function useSeismicState() {
       select(null)
       setLoading(false)
     },
-    snapshot: data,
-    loading,
-    error,
+    snapshot: historical
+      ? {
+          ...data,
+          events: total,
+          total: total.length,
+          matched: total.length,
+          window_days: days,
+          window_start: timeline.history?.start ?? null,
+          window_end: timeline.history?.end ?? null,
+          generated_at: null,
+          demo_clock: timeline.history?.demo ? timeline.history.start : null,
+          truncated: timeline.history?.truncated ?? false,
+          source: historySource(timeline?.history ?? null, 'seismic'),
+          last_success_at:
+            historyFreshness(timeline?.history ?? null, 'seismic')
+              ?.last_success_at ?? null,
+          expires_at: null,
+          stale:
+            historyFreshness(timeline?.history ?? null, 'seismic')?.stale ??
+            false,
+        }
+      : data,
+    loading: !historical && loading,
+    error: historical ? '' : error,
     load,
     filters,
     setFilters,
@@ -130,18 +163,20 @@ export function useSeismicState() {
     selection,
     total,
     visible,
-    now,
+    now: selectedTime ?? now,
     stale: data ? !!error || seismicSourceStale(data, now) : false,
     feedLabel: enabled
-      ? loading
-        ? 'Seismic loading'
-        : error || data?.source.status === 'error'
-          ? 'Seismic unavailable'
-          : data?.source.demo
-            ? 'DEMO earthquakes'
-            : data?.source.status === 'ready'
-              ? 'USGS earthquake catalog'
-              : 'Seismic source unchecked'
+      ? historical
+        ? 'Historical earthquake occurrences'
+        : loading
+          ? 'Seismic loading'
+          : error || data?.source.status === 'error'
+            ? 'Seismic unavailable'
+            : data?.source.demo
+              ? 'DEMO earthquakes'
+              : data?.source.status === 'ready'
+                ? 'USGS earthquake catalog'
+                : 'Seismic source unchecked'
       : null,
     setWorkspaceVisible: (next: boolean) => {
       setNow(Date.now())

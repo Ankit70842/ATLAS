@@ -1,0 +1,54 @@
+.timeline-panel {
+  flex: 0 0 auto;
+  max-height: 34vh;
+  overflow: auto;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px;
+}
+.timeline-panel p {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.timeline-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.timeline-panel label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.timeline-panel input,
+.timeline-panel select {
+  max-width: 100%;
+  min-width: 0;
+  color: inherit;
+  background: #101b28;
+  border: 1px solid #53647b;
+  border-radius: 4px;
+  padding: 4px;
+}
+.timeline-scrub input {
+  flex: 1;
+}
+.timeline-panel summary {
+  cursor: pointer;
+  margin-top: 8px;
+}
+.timeline-panel time {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .timeline-panel {
+    padding: 8px;
+    max-height: 40vh;
+  }
+  .timeline-panel .button {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+}

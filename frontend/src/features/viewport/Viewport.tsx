@@ -58,8 +58,13 @@ export function Viewport({
       </header>
       <div
         className="viewport-stage globe-stage"
-        hidden={section !== 'Global View'}
-        style={{ display: section === 'Global View' ? undefined : 'none' }}
+        hidden={section !== 'Global View' && section !== 'Timeline'}
+        style={{
+          display:
+            section === 'Global View' || section === 'Timeline'
+              ? undefined
+              : 'none',
+        }}
       >
         <GlobeViewer
           reducedMotion={reducedMotion}
@@ -67,7 +72,8 @@ export function Viewport({
           onAircraftSelect={onAircraftSelect}
         />
       </div>
-      {section === 'Global View' ? null : section === 'Bookmarks' ? (
+      {section === 'Global View' || section === 'Timeline' ? null : section ===
+        'Bookmarks' ? (
         <div className="section-empty bookmarks-list">
           <h2>Saved locations</h2>
           {bookmarks.length === 0 ? (

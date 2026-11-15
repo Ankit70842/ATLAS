@@ -1,3 +1,4 @@
+import { useTimeline } from '../timeline/useTimeline'
 import type { Location } from '../search/locations'
 import { useAircraft } from './useAircraft'
 import { useSatellites } from './useSatellites'
@@ -11,6 +12,7 @@ export function WeatherControls({
 }: {
   onLocate?: (location: Location) => void
 }) {
+  const historical = useTimeline()?.clock.mode === 'historical'
   const weather = useWeather()
   const aircraft = useAircraft()
   const satellites = useSatellites()
@@ -22,6 +24,13 @@ export function WeatherControls({
   return (
     <section className="aircraft-controls" aria-label="Weather layer">
       <h3>Weather</h3>
+      {historical && (
+        <p>
+          Historical timeline active. Source refresh is available in
+          Live/current mode. Empty results indicate unavailable samples or
+          active local filters.
+        </p>
+      )}
       <label>
         <input
           type="checkbox"
@@ -84,7 +93,7 @@ export function WeatherControls({
           </label>
           <button
             type="button"
-            disabled={!location || weather.loading}
+            disabled={historical || !location || weather.loading}
             onClick={weather.refresh}
           >
             Refresh weather (cached up to 10 min)
