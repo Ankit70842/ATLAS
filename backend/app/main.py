@@ -5,6 +5,7 @@ from app.api.health import router as health_router
 from app.api.intelligence import router as intelligence_router
 from app.api.maritime import router as maritime_router
 from app.api.satellites import router as satellite_router
+from app.api.weather import router as weather_router
 
 app = FastAPI(title="ATLAS API", version="0.1.0")
 app.include_router(health_router)
@@ -14,3 +15,6 @@ app.include_router(intelligence_router)
 
 app.include_router(satellite_router)
 app.include_router(maritime_router)
+
+
+app.include_router(weather_router)
