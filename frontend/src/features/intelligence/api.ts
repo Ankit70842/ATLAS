@@ -1,3 +1,4 @@
+import { dataRequest } from './dataClient'
 export type Category =
   'aircraft' | 'satellite' | 'maritime' | 'seismic' | 'weather'
 export interface IntelligenceObject {
@@ -71,7 +72,7 @@ export async function intelligenceRequest(
   refresh = false,
   prefix = '',
 ): Promise<Snapshot> {
-  const response = await fetch(
+  const response = await dataRequest(
     `/api/v1/intelligence/${prefix}${refresh ? 'refresh' : 'objects?limit=1000'}`,
     {
       method: refresh ? 'POST' : 'GET',

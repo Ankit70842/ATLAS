@@ -1,3 +1,4 @@
+import { LayerSummary } from './LayerSummary'
 import { SeismicControls } from '../intelligence/SeismicControls'
 import type { SeismicEvent } from '../intelligence/seismic'
 import type { Location } from '../search/locations'
@@ -21,22 +22,18 @@ export function LayerPanel({
   return (
     <div className="layer-panel">
       <p className="panel-intro">
-        Choose what appears in your global view. Aircraft supports optional
-        OpenSky or synthetic demonstration data. Satellites use calculated
-        orbital positions.
+        Enabled layers load automatically in Live mode. Data mode is separate
+        from the timeline. Demo is synthetic; Offline uses retained local data.
       </p>
-      <div className="notice">
-        <Icon name="info" />
-        <span>
-          Sources are optional. Enable a layer and explicitly refresh its
-          catalog.
-        </span>
-      </div>
-      <AircraftControls onLocate={onLocate} />
-      <SatelliteControls onLocate={onLocate} />
-      <MaritimeControls onLocate={onLocate} />
-      <WeatherControls onLocate={onWeatherLocate} />
-      <SeismicControls onLocate={onSeismicLocate} />
+      <LayerSummary />
+      <details>
+        <summary>Advanced filters and object lists</summary>
+        <AircraftControls onLocate={onLocate} />
+        <SatelliteControls onLocate={onLocate} />
+        <MaritimeControls onLocate={onLocate} />
+        <WeatherControls onLocate={onWeatherLocate} />
+        <SeismicControls onLocate={onSeismicLocate} />
+      </details>
       <div className="layer-list">
         {layers
           .filter(

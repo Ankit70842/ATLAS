@@ -1,3 +1,4 @@
+import { useLayerEnabled, useLiveLoading } from './useLiveLoading'
 import { useTimeline } from '../timeline/useTimeline'
 import {
   createContext,
@@ -30,7 +31,7 @@ export function useSatelliteState() {
   const timeline = useTimeline()
   const historical = timeline?.clock.mode === 'historical'
   const selectedTime = historical ? timeline.clock.at : null
-  const [enabled, toggle] = useState(false)
+  const [enabled, toggle] = useLayerEnabled('satellites')
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -83,6 +84,21 @@ export function useSatelliteState() {
       }
     },
     [enabled, activeTab, historical],
+  )
+  useLiveLoading(
+    enabled && activeTab,
+    !!historical,
+    load,
+    () => {
+      request.current?.abort()
+      request.current = null
+      setSnapshot(null)
+      select(null)
+      setTrack(null)
+      setError('')
+      setLoading(false)
+    },
+    7200000,
   )
   useEffect(() => {
     if (historical || !enabled || !activeTab) return

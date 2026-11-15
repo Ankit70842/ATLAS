@@ -1,3 +1,4 @@
+import { useDataMode } from '../intelligence/DataModeContext'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { IconButton, StateMessage } from '../../components/ui'
@@ -25,6 +26,7 @@ export function SearchPanel({
   intelligence?: Result[]
   onResultSelect?: (result: Result) => void
 }) {
+  const dataMode = useDataMode()?.mode
   const [mode, setMode] = useState<'geographic' | 'intelligence'>('geographic')
   const [submitted, setSubmitted] = useState('')
   const matches = useMemo(
@@ -73,6 +75,13 @@ export function SearchPanel({
     ) {
       setStatus('error')
       setMessage('Enter valid latitude (-90 to 90), longitude (-180 to 180).')
+      return
+    }
+    if (dataMode === 'offline') {
+      setStatus('error')
+      setMessage(
+        'Offline place search supports coordinates and saved locations only.',
+      )
       return
     }
     const controller = new AbortController()

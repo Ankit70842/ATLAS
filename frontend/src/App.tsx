@@ -1,3 +1,6 @@
+import { useDataMode } from './features/intelligence/DataModeContext'
+import { DataModeProvider } from './features/intelligence/DataModeProvider'
+import { DataModeSelector } from './features/intelligence/DataModeSelector'
 import { useTimeline } from './features/timeline/useTimeline'
 import { TimelineProvider } from './features/timeline/TimelineProvider'
 import { TimelinePanel } from './features/timeline/TimelinePanel'
@@ -39,23 +42,26 @@ type Overlay = 'search' | 'settings' | 'layers' | 'navigation' | 'region' | null
 
 export default function App() {
   return (
-    <TimelineProvider>
-      <AircraftProvider>
-        <SatelliteProvider>
-          <MaritimeProvider>
-            <WeatherProvider>
-              <SeismicProvider>
-                <Dashboard />
-              </SeismicProvider>
-            </WeatherProvider>
-          </MaritimeProvider>
-        </SatelliteProvider>
-      </AircraftProvider>
-    </TimelineProvider>
+    <DataModeProvider>
+      <TimelineProvider>
+        <AircraftProvider>
+          <SatelliteProvider>
+            <MaritimeProvider>
+              <WeatherProvider>
+                <SeismicProvider>
+                  <Dashboard />
+                </SeismicProvider>
+              </WeatherProvider>
+            </MaritimeProvider>
+          </SatelliteProvider>
+        </AircraftProvider>
+      </TimelineProvider>
+    </DataModeProvider>
   )
 }
 
 function Dashboard() {
+  const dataMode = useDataMode()
   const investigation = useInvestigation()
   const [region, setRegion] = useState<Region | null>(null)
   const [regionFocus, setRegionFocus] = useState(0)
@@ -257,6 +263,7 @@ function Dashboard() {
           </button>
         </div>
         <div className="toolbar-actions">
+          <DataModeSelector />
           <span className="feed-badge">
             <span className="small-dot" />
             {seismic?.feedLabel ??
@@ -265,8 +272,9 @@ function Dashboard() {
               (aircraft?.enabled
                 ? aircraft.snapshot?.source.demo
                   ? 'DEMO aircraft'
-                  : aircraft.snapshot?.source.id === 'opensky'
-                    ? 'OpenSky observations'
+                  : aircraft.snapshot?.source.id === 'opensky' ||
+                      aircraft.snapshot?.source.id === 'adsblol'
+                    ? `${aircraft.snapshot.source.id} observations`
                     : 'Aircraft source unchecked'
                 : 'Data feeds not connected')}
           </span>
@@ -320,15 +328,13 @@ function Dashboard() {
                 <Icon name="layers" />
                 <span>Layers</span>
                 <span className="tool-hint">
-                  {seismic?.enabled
-                    ? `${seismic.visible.length} earthquakes`
-                    : weather?.enabled
-                      ? `${weather.data?.points.length ?? 0} weather samples`
-                      : maritime?.enabled
-                        ? `${maritime.visible.length} vessels`
-                        : aircraft?.enabled
-                          ? `${aircraft.visible.length} aircraft`
-                          : 'Not connected'}
+                  {[aircraft, satellites, maritime, seismic]
+                    .filter((layer) => layer?.enabled)
+                    .reduce(
+                      (count, layer) => count + (layer?.visible.length ?? 0),
+                      0,
+                    )}{' '}
+                  objects
                 </span>
               </button>
               <span className="tool-separator" />
@@ -344,7 +350,9 @@ function Dashboard() {
             </div>
           </div>
           <Viewport
-            imageryMode={preferences.imagery}
+            imageryMode={
+              dataMode?.mode === 'offline' ? 'offline' : preferences.imagery
+            }
             region={region}
             regionFocus={regionFocus}
             selectingRegion={selectingRegion}

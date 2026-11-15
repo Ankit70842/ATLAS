@@ -53,8 +53,9 @@ export function MaritimeControls({
         Show maritime layer
       </label>
       <p>
-        Manual refresh only. Positions are retained observations, never
-        extrapolated. Camera movement makes no data requests.
+        Live mode loads configured sources automatically. AISStream follows a
+        bounded camera region; AISHub retains its configured region. Positions
+        are retained observations, never extrapolated.
       </p>
       <div role="status">
         {data.loading
@@ -65,7 +66,7 @@ export function MaritimeControls({
                 ? 'DEMO — synthetic vessels and historical trails, never live AIS.'
                 : data.snapshot.source.status === 'unconfigured'
                   ? 'No maritime provider configured.'
-                  : 'AISHub — delayed or incomplete observed AIS positions.'
+                  : `${data.snapshot.source.id === 'aisstream' ? 'AISStream' : 'AISHub'} — delayed or incomplete observed AIS positions.`
               : 'Maritime source status unchecked.')}
         {data.snapshot?.source.status === 'not_refreshed' && (
           <p>No vessel observations fetched. Use Refresh vessels.</p>

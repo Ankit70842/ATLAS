@@ -1,16 +1,22 @@
+import { useDataMode } from './DataModeContext'
+import { useLayerEnabled } from './useLiveLoading'
 import { useTimeline } from '../timeline/useTimeline'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { Location } from '../search/locations'
 import { requestWeather, type WeatherResponse } from './weather'
 export function useWeatherState() {
+  const dataMode = useDataMode()
+  const mode = dataMode?.mode
   const timeline = useTimeline()
   const historical = timeline?.clock.mode === 'historical'
   const selectedTime = historical ? timeline.clock.at : null
-  const [enabled, setEnabled] = useState(false)
-  const [overlay, setOverlay] = useState(false)
+  const [enabled, setEnabled] = useLayerEnabled('weather')
+  const [overlay, setOverlay] = useState(!!mode)
   const [regional, setRegional] = useState(false)
   const [opacity, setOpacity] = useState(0.7)
-  const [location, setLocation] = useState<Location | null>(null)
+  const [location, setLocation] = useState<Location | null>(() =>
+    mode ? { name: 'Camera focus', latitude: 47, longitude: 8 } : null,
+  )
   const [inspectionLocation, inspectLocation] = useState<Location | null>(null)
   const [data, setData] = useState<WeatherResponse | null>(null)
   const [loading, setLoading] = useState(false)
@@ -22,6 +28,22 @@ export function useWeatherState() {
     () => typeof document === 'undefined' || !document.hidden,
   )
   const lastRefresh = useRef(0)
+  useEffect(() => {
+    if (!mode) return
+    const focus = (event: Event) => {
+      const point = (
+        event as CustomEvent<{ latitude: number; longitude: number }>
+      ).detail
+      setLocation((previous) =>
+        previous?.latitude === point.latitude &&
+        previous.longitude === point.longitude
+          ? previous
+          : { ...point, name: 'Camera focus' },
+      )
+    }
+    window.addEventListener('atlas-focus', focus)
+    return () => window.removeEventListener('atlas-focus', focus)
+  }, [mode])
   useEffect(() => {
     const change = () => {
       setNow(Date.now())
@@ -36,33 +58,36 @@ export function useWeatherState() {
     const controller = new AbortController()
     const deadline = setTimeout(() => controller.abort(), 15000)
     let disposed = false
-    const start = setTimeout(() => {
-      if (disposed) return
-      setLoading(true)
-      setError('')
-      setData(null)
-      requestWeather(
-        location.latitude,
-        location.longitude,
-        regional,
-        controller.signal,
-      )
-        .then((result) => {
-          if (!disposed) setData(result)
-        })
-        .catch((reason: unknown) => {
-          if (!disposed)
-            setError(
-              reason instanceof Error && reason.name !== 'AbortError'
-                ? reason.message
-                : 'Weather request timed out.',
-            )
-        })
-        .finally(() => {
-          clearTimeout(deadline)
-          if (!disposed) setLoading(false)
-        })
-    }, 0)
+    const start = setTimeout(
+      () => {
+        if (disposed) return
+        setLoading(true)
+        setError('')
+        setData(null)
+        requestWeather(
+          location.latitude,
+          location.longitude,
+          regional,
+          controller.signal,
+        )
+          .then((result) => {
+            if (!disposed) setData(result)
+          })
+          .catch((reason: unknown) => {
+            if (!disposed)
+              setError(
+                reason instanceof Error && reason.name !== 'AbortError'
+                  ? reason.message
+                  : 'Weather request timed out.',
+              )
+          })
+          .finally(() => {
+            clearTimeout(deadline)
+            if (!disposed) setLoading(false)
+          })
+      },
+      mode ? 1200 : 0,
+    )
     return () => {
       clearTimeout(start)
       disposed = true
@@ -78,12 +103,20 @@ export function useWeatherState() {
     workspaceVisible,
     tabVisible,
     historical,
+    mode,
   ])
   useEffect(() => {
     if (historical || !enabled || !workspaceVisible || !tabVisible) return
     const timer = setInterval(() => setNow(Date.now()), 30000)
-    return () => clearInterval(timer)
-  }, [enabled, workspaceVisible, tabVisible, historical])
+    const poll =
+      mode && mode !== 'offline'
+        ? setInterval(() => refreshRevision((value) => value + 1), 600000)
+        : undefined
+    return () => {
+      clearInterval(timer)
+      clearInterval(poll)
+    }
+  }, [enabled, workspaceVisible, tabVisible, historical, mode])
   const temporalData =
     historical && timeline.history?.demo && timeline.history.weather
       ? {

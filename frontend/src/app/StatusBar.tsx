@@ -78,8 +78,9 @@ export function StatusBar({
             (aircraft?.enabled
               ? aircraft.snapshot?.source.demo
                 ? 'DEMO aircraft'
-                : aircraft.snapshot?.source.id === 'opensky'
-                  ? 'OpenSky snapshot'
+                : aircraft.snapshot?.source.id === 'opensky' ||
+                    aircraft.snapshot?.source.id === 'adsblol'
+                  ? `${aircraft.snapshot.source.id} snapshot`
                   : 'Aircraft source unchecked'
               : 'Feeds not connected')}
         </span>
@@ -95,7 +96,7 @@ export function StatusBar({
         <span className="development-tag">
           {import.meta.env.PROD ? 'PREVIEW' : 'DEV'}
         </span>
-        <span>v0.1.0</span>
+        <span>v0.2.0</span>
       </div>
     </footer>
   )

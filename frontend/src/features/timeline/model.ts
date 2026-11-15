@@ -1,3 +1,4 @@
+import { dataRequest } from '../intelligence/dataClient'
 import type { IntelligenceObject, SourceStatus } from '../intelligence/api'
 import type { SeismicEvent } from '../intelligence/seismic'
 import type { WeatherResponse } from '../intelligence/weather'
@@ -120,10 +121,13 @@ export async function historyRequest(
   const controller = new AbortController()
   const deadline = setTimeout(() => controller.abort(), 15000)
   try {
-    const response = await fetch(`/api/v1/timeline/history?demo=${demo}`, {
-      signal: AbortSignal.any([signal, controller.signal]),
-      cache: 'no-store',
-    })
+    const response = await dataRequest(
+      `/api/v1/timeline/history?demo=${demo}`,
+      {
+        signal: AbortSignal.any([signal, controller.signal]),
+        cache: 'no-store',
+      },
+    )
     if (!response.ok) throw new Error('Timeline history unavailable.')
     const data = (await response.json()) as History
     if (

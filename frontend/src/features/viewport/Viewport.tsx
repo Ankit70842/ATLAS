@@ -51,8 +51,9 @@ export function Viewport({
   const aircraftLabel = aircraft?.enabled
     ? aircraft.snapshot?.source.demo
       ? `DEMO · ${aircraft.visible.length} aircraft`
-      : aircraft.snapshot?.source.id === 'opensky'
-        ? `OpenSky · ${aircraft.visible.length} aircraft`
+      : aircraft.snapshot?.source.id === 'opensky' ||
+          aircraft.snapshot?.source.id === 'adsblol'
+        ? `${aircraft.snapshot.source.id} - ${aircraft.visible.length} regional aircraft`
         : 'Aircraft source unchecked'
     : (seismic?.feedLabel ?? weather?.feedLabel ?? '3D Earth - no live feeds')
   return (
@@ -145,6 +146,26 @@ export function Viewport({
           </button>
         </div>
       )}
+      {aircraft?.enabled && aircraft.snapshot?.source.id === 'adsblol' && (
+        <p className="data-attribution">
+          <a
+            href="https://www.adsb.lol/docs/open-data/api"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Aircraft data: adsb.lol contributors
+          </a>{' '}
+          ·{' '}
+          <a
+            href="https://opendatacommons.org/licenses/odbl/1-0/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            ODbL 1.0
+          </a>{' '}
+          · regional observations only
+        </p>
+      )}
       <div className="workspace-footnote">
         <span>
           <Icon name="info" />
@@ -158,7 +179,7 @@ export function Viewport({
                   : satellites?.enabled
                     ? 'Satellite positions and dashed tracks are SGP4 predictions, not observed telemetry.'
                     : aircraft?.enabled
-                      ? 'Aircraft observations may be stale or incomplete. No automatic refresh.'
+                      ? 'Aircraft coverage is regional and may be stale or incomplete.'
                       : 'Reference basemap only. Live data layers are not connected.'
             : 'Data integrations follow in future milestones.'}
         </span>

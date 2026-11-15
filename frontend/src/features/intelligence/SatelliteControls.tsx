@@ -39,8 +39,8 @@ export function SatelliteControls({
       </label>
       <p>
         Calculated SGP4 positions, not observed telemetry. Local propagation
-        every 10 seconds while visible. Orbital downloads require manual refresh
-        and are at least two hours apart.
+        every 10 seconds while visible. Live mode retrieves orbital elements
+        automatically, with downloads at least two hours apart.
       </p>
       <div role="status">
         {data.loading

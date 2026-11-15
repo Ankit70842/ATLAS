@@ -1,3 +1,4 @@
+import { dataRequest } from './dataClient'
 export type SeismicEvent = {
   id: string
   latitude: number
@@ -126,7 +127,7 @@ export async function seismicRequest(
   refresh: boolean,
   signal: AbortSignal,
 ): Promise<SeismicSnapshot> {
-  const response = await fetch(
+  const response = await dataRequest(
     `/api/v1/seismic/${refresh ? 'refresh' : 'events'}?days=${days}`,
     { method: refresh ? 'POST' : 'GET', signal },
   )

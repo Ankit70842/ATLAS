@@ -1,3 +1,5 @@
+import { useDataMode } from '../intelligence/DataModeContext'
+import { dataRequest } from '../intelligence/dataClient'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   advance,
@@ -11,6 +13,7 @@ import { TimelineContext } from './useTimeline'
 import type { IntelligenceObject } from '../intelligence/api'
 
 export function TimelineProvider({ children }: { children: ReactNode }) {
+  const dataMode = useDataMode()?.mode
   const [clock, setClock] = useState<Clock>(() => ({
     mode: 'live',
     at: Date.now(),
@@ -35,6 +38,18 @@ export function TimelineProvider({ children }: { children: ReactNode }) {
   )
   const request = useRef<AbortController | null>(null)
   useEffect(() => () => request.current?.abort(), [])
+  useEffect(() => {
+    if (!dataMode) return
+    const timer = setTimeout(() => {
+      request.current?.abort()
+      setClock((c) => ({ ...c, mode: 'live', at: Date.now(), playing: false }))
+      setHistory(null)
+      setPrediction(null)
+      setError('')
+      setLoading(false)
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [dataMode])
   async function load(demo: boolean) {
     request.current?.abort()
     const controller = new AbortController()
@@ -105,7 +120,7 @@ export function TimelineProvider({ children }: { children: ReactNode }) {
         setPredictionError('Satellite calculation timed out.')
         controller.abort()
       }, 10000)
-      void fetch(
+      void dataRequest(
         `/api/v1/timeline/satellites?at=${encodeURIComponent(new Date(clock.at).toISOString())}&demo=${demo}`,
         {
           signal: controller.signal,

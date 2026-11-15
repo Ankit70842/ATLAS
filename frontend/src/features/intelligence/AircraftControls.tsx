@@ -43,8 +43,9 @@ export function AircraftControls({
         Show aircraft layer
       </label>
       <p>
-        Manual refresh only. Enable, then check status or refresh. Coverage is
-        fixed by the server; moving the camera does not request data.
+        Live mode loads a bounded region around the camera focus automatically.
+        Refresh respects provider cooldowns. Coverage is regional and
+        incomplete.
       </p>
       <div role="status" aria-live="polite">
         {loading
@@ -55,7 +56,7 @@ export function AircraftControls({
                 ? 'No provider configured.'
                 : snapshot.source.demo
                   ? 'DEMO — synthetic aircraft, never live.'
-                  : 'OpenSky Network — delayed/incomplete observations.'
+                  : `${snapshot.source.id === 'adsblol' ? 'adsb.lol' : 'OpenSky Network'} — delayed/incomplete observations.`
               : 'Source status not checked.')}
         {snapshot?.source.status === 'error' && (
           <p>

@@ -1,3 +1,6 @@
+import { dataRequest } from './dataClient'
+import { useDataMode } from './DataModeContext'
+import { useLayerEnabled, useLiveLoading } from './useLiveLoading'
 import { historyFreshness, historySource } from '../timeline/model'
 import { observationsAt } from '../timeline/model'
 import { useTimeline } from '../timeline/useTimeline'
@@ -20,10 +23,11 @@ import {
 } from './maritime'
 
 export function useMaritimeState() {
+  const mode = useDataMode()?.mode
   const timeline = useTimeline()
   const historical = timeline?.clock.mode === 'historical'
   const selectedTime = historical ? timeline.clock.at : null
-  const [enabled, setEnabled] = useState(false)
+  const [enabled, setEnabled] = useLayerEnabled('maritime', false)
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -62,6 +66,21 @@ export function useMaritimeState() {
       }
     }
   }
+  useLiveLoading(
+    enabled && tabVisible && workspaceVisible,
+    !!historical,
+    load,
+    () => {
+      request.current?.abort()
+      request.current = null
+      setSnapshot(null)
+      select(null)
+      setError('')
+      setLoading(false)
+    },
+    30000,
+    true,
+  )
   useEffect(() => {
     if (historical) {
       request.current?.abort()
@@ -88,6 +107,23 @@ export function useMaritimeState() {
     const timer = setInterval(() => setNow(Date.now()), 30000)
     return () => clearInterval(timer)
   }, [enabled, tabVisible, workspaceVisible, historical])
+  useEffect(() => {
+    if (
+      !mode ||
+      !enabled ||
+      mode !== 'live' ||
+      historical ||
+      !tabVisible ||
+      !workspaceVisible
+    )
+      return
+    return () => {
+      void dataRequest('/api/v1/intelligence/maritime/stop', {
+        method: 'POST',
+        keepalive: true,
+      }).catch(() => {})
+    }
+  }, [mode, enabled, historical, tabVisible, workspaceVisible])
   const total = useMemo(
     () =>
       selectedTime !== null

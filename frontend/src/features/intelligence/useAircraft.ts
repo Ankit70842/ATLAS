@@ -1,3 +1,4 @@
+import { useLayerEnabled, useLiveLoading } from './useLiveLoading'
 import { historyFreshness, historySource } from '../timeline/model'
 import { observationsAt } from '../timeline/model'
 import { useTimeline } from '../timeline/useTimeline'
@@ -21,7 +22,7 @@ export function useAircraftState() {
   const timeline = useTimeline()
   const historical = timeline?.clock.mode === 'historical'
   const selectedTime = historical ? timeline.clock.at : null
-  const [enabled, setEnabled] = useState(false)
+  const [enabled, setEnabled] = useLayerEnabled('aircraft', true)
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -53,6 +54,21 @@ export function useAircraftState() {
       }
     }
   }
+  useLiveLoading(
+    enabled,
+    !!historical,
+    load,
+    () => {
+      request.current?.abort()
+      request.current = null
+      setSnapshot(null)
+      select(null)
+      setError('')
+      setLoading(false)
+    },
+    180000,
+    true,
+  )
   useEffect(() => {
     if (historical || !enabled) return
     const timer = setInterval(() => setNow(Date.now()), 15000)

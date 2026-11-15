@@ -1,6 +1,7 @@
 export type GeoPoint = { latitude: number; longitude: number }
 export type Telemetry = {
   cursor: GeoPoint | null
+  focus?: GeoPoint | null
   camera: (GeoPoint & { altitude: number; heading: number }) | null
 }
 export type GlobeStatus =

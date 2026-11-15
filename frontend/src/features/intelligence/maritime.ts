@@ -1,4 +1,5 @@
-﻿import { intelligenceRequest, type IntelligenceObject } from './api'
+import { dataRequest } from './dataClient'
+import { intelligenceRequest, type IntelligenceObject } from './api'
 
 export type VesselTrail = {
   mmsi: string
@@ -35,10 +36,13 @@ export async function vesselTrailRequest(
   signal: AbortSignal,
 ): Promise<VesselTrail> {
   if (!validMmsi(mmsi)) throw new Error('Invalid MMSI.')
-  const response = await fetch(`/api/v1/intelligence/maritime/${mmsi}/trail`, {
-    signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
-    cache: 'no-store',
-  })
+  const response = await dataRequest(
+    `/api/v1/intelligence/maritime/${mmsi}/trail`,
+    {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+      cache: 'no-store',
+    },
+  )
   if (!response.ok) throw new Error('Vessel history unavailable.')
   const data = (await response.json()) as VesselTrail
   if (

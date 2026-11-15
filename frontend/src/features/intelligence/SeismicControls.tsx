@@ -39,8 +39,9 @@ export function SeismicControls({
         Show earthquake layer
       </label>
       <p>
-        Timestamped catalog events. Manual refresh; no camera-driven requests.
-        Not an emergency warning system.
+        Timestamped catalog events. Live mode loads and refreshes automatically;
+        camera movement does not request earthquake data. Not an emergency
+        warning system.
       </p>
       <label>
         Earthquake time window

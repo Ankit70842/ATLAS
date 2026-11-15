@@ -1,3 +1,4 @@
+import { setDataFocus } from '../intelligence/dataClient'
 import {
   imageryNames,
   type ImageryMode,
@@ -154,7 +155,11 @@ export function GlobeViewer({
   }, [location])
   useEffect(() => {
     const controller = new AbortController()
+    let focusCell = ''
+    let scheduledCell = ''
+    let focusTimer: ReturnType<typeof setTimeout> | undefined
     const deadline = setTimeout(() => {
+      clearTimeout(focusTimer)
       controller.abort()
       setStatus({
         kind: 'error',
@@ -206,7 +211,30 @@ export function GlobeViewer({
             }
           },
           onTelemetry: (data) => {
-            if (!controller.signal.aborted) telemetryStore.publish(data)
+            if (!controller.signal.aborted) {
+              telemetryStore.publish(data)
+              const camera = data.focus ?? data.camera
+              if (camera) {
+                const latitude = Math.round(camera.latitude)
+                const longitude = Math.round(camera.longitude)
+                const cell = `${latitude}/${longitude}`
+                if (cell !== scheduledCell) {
+                  scheduledCell = cell
+                  clearTimeout(focusTimer)
+                  if (cell === focusCell) return
+                  focusTimer = setTimeout(() => {
+                    if (controller.signal.aborted) return
+                    focusCell = cell
+                    setDataFocus(latitude, longitude)
+                    window.dispatchEvent(
+                      new CustomEvent('atlas-focus', {
+                        detail: { latitude, longitude },
+                      }),
+                    )
+                  }, 1200)
+                }
+              }
+            }
           },
           onImagery: (state) => {
             if (!controller.signal.aborted) setImageryStatus(state)
@@ -275,6 +303,7 @@ export function GlobeViewer({
       })
     return () => {
       clearTimeout(deadline)
+      clearTimeout(focusTimer)
       controller.abort()
       handle.current?.destroy()
       handle.current = null

@@ -92,8 +92,19 @@ export function MaritimeInspector() {
         navigation.
       </p>
       {!data.snapshot?.source.demo && (
-        <a href="https://www.aishub.net" target="_blank" rel="noreferrer">
-          Data: AISHub contributors
+        <a
+          href={
+            data.snapshot?.source.id === 'aisstream'
+              ? 'https://aisstream.io'
+              : 'https://www.aishub.net'
+          }
+          target="_blank"
+          rel="noreferrer"
+        >
+          Data:{' '}
+          {data.snapshot?.source.id === 'aisstream'
+            ? 'AISStream.io'
+            : 'AISHub contributors'}
         </a>
       )}
     </div>

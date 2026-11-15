@@ -1587,3 +1587,81 @@ summary {
 .aircraft-details .metadata dd {
   text-align: right;
 }
+
+.data-mode-selector {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+}
+.data-mode-selector select {
+  color: var(--text-primary, #e8edf5);
+  background: #141e2c;
+  border: 1px solid #3a4a60;
+  border-radius: 4px;
+  padding: 0.35rem;
+}
+.layer-summary {
+  display: grid;
+  gap: 0.65rem;
+  margin-block: 1rem;
+}
+.layer-summary-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 0.7rem;
+  padding: 0.8rem;
+  border: 1px solid #334155;
+  border-radius: 8px;
+}
+.layer-summary-row small {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+  color: #b8c5d7;
+}
+.layer-summary-row button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.layer-summary-row [role='status'] {
+  font-size: 0.7rem;
+  color: #8edac5;
+}
+.layer-panel details > summary {
+  cursor: pointer;
+  padding-block: 0.7rem;
+}
+@media (max-width: 600px) {
+  .toolbar-actions .feed-badge {
+    display: none;
+  }
+  .data-mode-selector {
+    gap: 0.2rem;
+  }
+}
+
+.data-attribution {
+  margin: 0.35rem 1.5rem;
+  font-size: 0.65rem;
+  color: #b8c5d7;
+}
+.data-attribution a {
+  color: #a6d8ff;
+}
+
+@media (min-width: 601px) {
+  .layer-summary-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 0.65rem;
+    gap: 0.25rem 0.6rem;
+  }
+  .layer-summary-row button {
+    grid-column: 3;
+    grid-row: 1 / 4;
+    align-self: center;
+    padding: 0.4rem 0.6rem;
+  }
+  .layer-summary-row small {
+    grid-column: 1 / 3;
+  }
+}

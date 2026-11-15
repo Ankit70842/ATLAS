@@ -13,6 +13,16 @@ import { createGlobe } from '../features/globe/engine'
 let container: HTMLDivElement
 let root: Root
 beforeEach(() => {
+  // These interaction regressions start with all layers disabled; automatic defaults
+  // and loading are covered separately in LiveActivation.test.tsx.
+  for (const layer of [
+    'aircraft',
+    'satellites',
+    'maritime',
+    'weather',
+    'seismic',
+  ])
+    localStorage.setItem(`atlas.layer.${layer}.v1`, 'false')
   container = document.createElement('div')
   document.body.append(container)
   root = createRoot(container)
@@ -222,11 +232,13 @@ it('exposes all five implemented layer controls', async () => {
     container.querySelector('.dialog-body')?.getAttribute('tabindex'),
   ).toBe('0')
   const switches = Array.from(
-    container.querySelectorAll<HTMLInputElement>('[role="switch"]'),
+    container.querySelectorAll<HTMLInputElement>(
+      '.layer-summary [role="switch"]',
+    ),
   )
   expect(switches).toHaveLength(5)
   expect(switches.every((input) => !input.disabled)).toBe(true)
-  expect(container.textContent).toContain('Sources are optional.')
+  expect(container.textContent).toContain('Enabled layers load automatically')
 })
 
 it('loads supported preferences and applies settings and reset', async () => {
@@ -404,7 +416,7 @@ it('reports an enabled maritime layer in global feed badges when aircraft is dis
     'Maritime layer enabled',
   )
   expect(container.querySelector('.tool-hint')?.textContent).toContain(
-    '0 vessels',
+    '0 objects',
   )
   await act(async () => toggle.click())
   expect(container.querySelector('.feed-status')?.textContent).toContain(

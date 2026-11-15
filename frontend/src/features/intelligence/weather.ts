@@ -1,4 +1,5 @@
-﻿export type WeatherPoint = {
+import { dataRequest } from './dataClient'
+export type WeatherPoint = {
   latitude: number
   longitude: number
   valid_at: string
@@ -78,7 +79,7 @@ export async function requestWeather(
   regional: boolean,
   signal: AbortSignal,
 ): Promise<WeatherResponse> {
-  const response = await fetch('/api/v1/intelligence/weather/query', {
+  const response = await dataRequest('/api/v1/intelligence/weather/query', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ latitude, longitude, regional }),

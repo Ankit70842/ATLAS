@@ -1,3 +1,4 @@
+import { useLayerEnabled, useLiveLoading } from './useLiveLoading'
 import { historyFreshness, historySource } from '../timeline/model'
 import { eventsAt } from '../timeline/model'
 import { useTimeline } from '../timeline/useTimeline'
@@ -21,7 +22,7 @@ export function useSeismicState() {
   const timeline = useTimeline()
   const historical = timeline?.clock.mode === 'historical'
   const selectedTime = historical ? timeline.clock.at : null
-  const [enabled, setEnabled] = useState(false)
+  const [enabled, setEnabled] = useLayerEnabled('seismic')
   const [days, setDays] = useState(1)
   const [snapshot, setSnapshot] = useState<SeismicSnapshot | null>(null)
   const [loading, setLoading] = useState(false)
@@ -37,7 +38,7 @@ export function useSeismicState() {
   const refreshWindow = useRef(false)
   async function load(refresh = false) {
     if (historical || !enabled || !workspaceVisible || !tabVisible) return
-    request.current?.abort()
+    if (request.current) return
     const controller = new AbortController()
     request.current = controller
     const deadline = setTimeout(() => controller.abort(), 15000)
@@ -66,6 +67,21 @@ export function useSeismicState() {
       }
     }
   }
+  useLiveLoading(
+    enabled,
+    !!historical,
+    load,
+    () => {
+      request.current?.abort()
+      request.current = null
+      setSnapshot(null)
+      select(null)
+      setError('')
+      setLoading(false)
+    },
+    300000,
+    false,
+  )
   const loadRef = useRef(load)
   useEffect(() => {
     loadRef.current = load

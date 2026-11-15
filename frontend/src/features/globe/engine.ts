@@ -139,8 +139,22 @@ export async function createGlobe(
         latitude: CesiumMath.toDegrees(position.latitude),
         longitude: CesiumMath.toDegrees(position.longitude),
       }
+      const focusCartesian = camera.pickEllipsoid(
+        new Cartesian2(
+          scene.canvas.clientWidth / 2,
+          scene.canvas.clientHeight / 2,
+        ),
+        scene.globe.ellipsoid,
+      )
+      const center = focusCartesian
+        ? Cartographic.fromCartesian(focusCartesian)
+        : position
       const data: Telemetry = {
         cursor,
+        focus: {
+          latitude: CesiumMath.toDegrees(center.latitude),
+          longitude: CesiumMath.toDegrees(center.longitude),
+        },
         camera:
           validPoint(point) && Number.isFinite(position.height)
             ? {

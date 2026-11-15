@@ -64,9 +64,14 @@ function InspectorDetails({
             ? 'Yes'
             : 'No',
       'Position observation (UTC)': obj.observed_at,
+      'Observation age': data.snapshot?.source.demo
+        ? 'Synthetic timestamp'
+        : `${Math.max(0, Math.round((data.now - Date.parse(obj.observed_at)) / 1000))} seconds`,
       Source: data.snapshot?.source.demo
         ? 'DEMO — synthetic fixture, never live'
-        : 'The OpenSky Network',
+        : obj.source === 'adsblol'
+          ? 'adsb.lol contributors - ODbL 1.0'
+          : 'The OpenSky Network',
       Freshness:
         observationStale(obj, data.now) ||
         data.snapshot?.stale ||
@@ -92,11 +97,18 @@ function InspectorDetails({
         </dl>
         {!data.snapshot?.source.demo && (
           <a
-            href="https://opensky-network.org/"
+            href={
+              obj.source === 'adsblol'
+                ? 'https://www.adsb.lol/docs/open-data/api'
+                : 'https://opensky-network.org/'
+            }
             target="_blank"
             rel="noreferrer"
           >
-            Data: The OpenSky Network
+            Data:{' '}
+            {obj.source === 'adsblol'
+              ? 'adsb.lol contributors - ODbL 1.0'
+              : 'The OpenSky Network'}
           </a>
         )}
       </div>

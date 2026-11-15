@@ -1,4 +1,5 @@
-﻿import { intelligenceRequest, type IntelligenceObject } from './api'
+import { dataRequest } from './dataClient'
+import { intelligenceRequest, type IntelligenceObject } from './api'
 
 export type GroundTrack = {
   norad_id: string
@@ -37,10 +38,13 @@ export async function trackRequest(
   signal: AbortSignal,
 ): Promise<GroundTrack> {
   if (!/^[1-9][0-9]{0,8}$/.test(id)) throw new Error('Invalid NORAD ID.')
-  const response = await fetch(`/api/v1/intelligence/satellites/${id}/track`, {
-    signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
-    cache: 'no-store',
-  })
+  const response = await dataRequest(
+    `/api/v1/intelligence/satellites/${id}/track`,
+    {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+      cache: 'no-store',
+    },
+  )
   if (!response.ok) throw new Error('Ground-track prediction unavailable.')
   const data = (await response.json()) as GroundTrack
   if (

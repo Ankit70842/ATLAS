@@ -4,9 +4,9 @@ import { validPoint } from './telemetry'
 export const MIN_ALTITUDE = 1500
 export const MAX_ALTITUDE = 60000000
 export const HOME = {
-  longitude: 25,
-  latitude: 20,
-  altitude: 20000000,
+  longitude: 8,
+  latitude: 47,
+  altitude: 15000000,
   heading: 0,
   pitch: -90,
 }
