@@ -10,6 +10,7 @@ Step 10 adds optional Open-Meteo model-current weather and bounded regional temp
 Step 11 adds optional USGS earthquake catalog events, filters and Cesium clustering.
 Step 12 adds a shared UTC timeline for retained observations, occurrence windows and selected-time SGP4 predictions.
 Step 13 adds local cross-layer search, region investigation and bounded CSV/GeoJSON exports.
+Step 14 adds opt-in detailed map imagery, offline fallback and globe/layer polish.
 AI, databases and authentication remain future work. The default globe uses locally served imagery;
 the existing FastAPI endpoint reports backend health separately.
 
@@ -59,19 +60,21 @@ place its raster/vector data in the public domain and permit redistribution.
 The viewport retains Cesium's credits and displays “Made with Natural Earth.”
 No external tile service, token, account or paid credential is needed by default.
 
-Optional Cesium ion World Imagery uses `VITE_CESIUM_ION_TOKEN` in the root `.env`:
+Optional Cesium ion World Imagery uses `VITE_CESIUM_ION_TOKEN` in the root `.env`,
+then an explicit **Settings > Globe basemap > Online aerial** selection:
 
 ```dotenv
 VITE_CESIUM_ION_TOKEN=your_browser_public_read_only_token
 ```
 
-Leave it blank for local imagery only. Vite embeds this value in browser code:
+Leave it blank to disable ion. Offline Earth is the default regardless of token;
+OpenStreetMap can be selected separately. Vite embeds this value in browser code:
 use a public read-only token restricted to intended origins/assets, never a private
 administrative credential. Restart Vite or rebuild after changes. Optional imagery
 uses Cesium's documented ion AERIAL asset and its provider credit chain. Your ion
 account's [terms and service limits](https://cesium.com/legal/terms-of-service/)
 apply. Failed optional imagery falls back to Natural Earth; provider initialization
-has an eight-second fallback deadline. A successful authenticated ion account was
+has a twelve-second fallback deadline. A successful authenticated ion account was
 not available for verification; the no-token path is fully browser-verified.
 
 | Control | Behavior |
@@ -79,7 +82,7 @@ not available for verification; the no-token path is fully browser-verified.
 | Left drag / one-finger drag | Rotate or pan around Earth |
 | Mouse wheel / pinch where supported | Zoom |
 | Ctrl + drag / middle drag | Tilt and change orientation |
-| Zoom in / out buttons | Bounded zoom, 1.5 km to 60,000 km camera limits |
+| Zoom in / out buttons | Brief 0.28-second flights; bounded zoom, 1.5 km to 60,000 km camera limits |
 | Home view | Deterministic 25° E, 20° N, 20,000 km altitude, north-up |
 | Reset view over current location | Global altitude and down-facing orientation over the picked center |
 | North-up orientation | Preserve camera position/altitude/pitch and orient north |
@@ -102,6 +105,65 @@ Slow imagery gets feedback after twelve seconds; startup aborts after fifteen.
 Missing assets, WebGL failure or context loss remain contained to the viewport,
 with a manual retry. Missing imagery leaves a labelled plain ellipsoid and usable
 camera controls. An initialization retry never retries continuously on its own.
+
+## Globe imagery and visual quality (Step 14)
+
+**Settings > Globe basemap** persists the explicit choice in this browser. Older
+preferences and Reset default to offline. The source badge reports loading/fallback
+separately from renderer health. Switching preserves camera, filters and timeline.
+
+| Mode | Access, detail and terms |
+| --- | --- |
+| Offline Earth / Natural Earth | Bundled public-domain reference imagery, levels 0–2. No remote tile requests; coarse at close zoom. Existing attribution retained. |
+| Online map / OpenStreetMap | Detailed street map, **not satellite imagery**. Official HTTPS XYZ endpoint through Cesium's supported OSM provider, up to level 19. Visible credit links to [OSM licensing](https://www.openstreetmap.org/copyright): ODbL data; tile-service usage policy also applies. |
+| Online aerial / Cesium ion | Existing documented ion AERIAL asset. Requires a browser-public restricted read-only token, applicable account/content terms and quotas. Provider credit chain retained. Authenticated imagery has not been verified. |
+
+OSM's community service is an **opt-in, best-effort development/reference option**,
+not unlimited production infrastructure. Follow its official
+[tile policy](https://operations.osmfoundation.org/policies/tiles/): normal interactive
+viewing, visible attribution, valid browser Referer/User-Agent and browser-managed
+HTTP caching. No bulk retrieval, offline map downloads, tile archive, proxy,
+cache-busting or prefetch feature is added; Cesium ancestor/sibling preloading is
+disabled. Do not deploy headers that suppress Referer or bypass caching. Publish
+operator contact information before public deployment. Larger deployments need a
+separately assessed licensed provider or self-hosting. Set
+`VITE_ATLAS_OSM_ENABLED=false` in root `.env`, then restart/rebuild, to disable OSM.
+The endpoint is deliberately fixed to the documented official source; replacing it
+requires reviewing URL, terms and credits. Viewed areas are disclosed to OSMF;
+its [privacy policy](https://osmfoundation.org/wiki/Privacy_Policy) applies.
+
+Natural Earth stays underneath online layers, including Mercator polar caps. Initial
+loading has a 12-second deadline. Tile errors or browser disconnect remove the
+active online layer and disable retries; already in-flight requests may finish.
+It never silently reconnects to a failed source. Choose Offline Earth, then an
+online mode to retry. A new page session tries the saved choice once. Offline mode
+makes no remote tile requests; ATLAS still needs to be served locally and is not
+an installable offline web app. Missing local assets leave a labelled ellipsoid
+and usable camera; repair assets and Retry globe. Successful switches reuse layers
+and providers within the viewer; handlers, timers and owned layers clean up.
+
+Terrain remains an **ellipsoid without elevation**. The bounded assessment found
+[Cesium World Terrain](https://cesium.com/learn/cesiumjs-learn/cesiumjs-terrain/)
+requires ion access and applicable
+[content terms](https://cesium.com/learn/ion/content-usage-and-attribution-guide/).
+No suitable unrestricted source was established. No terrain switch, elevation
+requests or buildings are added; marker altitude semantics remain intact. No
+unrestricted high-resolution satellite source is claimed or undocumented endpoint used.
+
+Native atmosphere, a quiet background and unshadowed imagery preserve readability
+without added post-processing. Aircraft/satellites/vessels gain distance scaling and
+selected-only contrast-backed labels. Selected earthquakes gain white outlines;
+weather samples gain explicit center marks. Existing magnitude scales, clustering,
+filters and weather opacity remain. Intelligence focus avoids duplicate geographic
+pins; geographic search/bookmarks retain pins. Source, freshness and scale details
+remain in expandable keyboard-accessible earthquake/weather legends in one stack.
+Zoom buttons use brief native flights, immediate under reduced motion. Other
+camera controls, object/region focus and timeline camera preservation remain.
+
+No dependencies or backend changes. Request-render mode, visibility pause, stable
+viewer lifecycle and marker reuse remain. Multi-layer browser checks are described
+in PROGRESS.md; no GPU/FPS or heap benchmark is claimed. Private credentials must
+never be placed in `VITE_*` values.
 
 ## Stack and prerequisites
 

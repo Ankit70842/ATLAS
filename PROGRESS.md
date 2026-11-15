@@ -1300,3 +1300,105 @@ tests), `4706d9f` (region/globe/timeline/Inspector/export UI and regressions). A
 documentation commit records usage and actual verification. Step 13 is complete
 within this bounded available-data scope. Step 14 is ready for separate scoping;
 it has not started and nothing was pushed.
+
+## Step 14 - Globe imagery and visual quality (2026-11-15)
+
+Started on clean `main` at `ee4c9e7`. Preserved Steps 1-13, viewer architecture,
+development defaults and Git history. No dependencies, backend/API changes,
+Step 15 work or GitHub push.
+
+Implemented:
+
+- Persistent Settings basemap selector: default bundled Natural Earth, opt-in
+  detailed OpenStreetMap street map and existing token-gated ion aerial imagery.
+  Source/loading/error badge is separate from renderer health. Supported Cesium
+  providers, documented HTTPS endpoint and visible provider credits are retained.
+  Older preferences/reset default to offline; deployment can disable community OSM
+  with `VITE_ATLAS_OSM_ENABLED=false`. No private credentials are introduced.
+- Natural Earth remains underneath online imagery, including Mercator polar caps.
+  Twelve-second initial loading deadlines, no tile retries, browser-disconnect
+  fallback and explicit manual recovery. Failed layers/listeners are removed;
+  successful hidden layers/providers are reused. Generation guards prevent late
+  ion attachment after switching, timeout or destruction. Local asset errors leave
+  a labelled ellipsoid and a functional Retry globe action. No automatic reconnect;
+  saved online preference is attempted once on a new page session.
+- Bounded provider review selected the legitimate detailed map alternative rather
+  than claiming unrestricted satellite imagery. OSM is best-effort/capacity-limited,
+  with ODbL data, visible copyright and official licensing/tile-policy links.
+  Browser HTTP caching/identification remain native; no scraping, bulk/offline tile
+  download, proxy, cache-busting or prefetch feature. Cesium ancestor/sibling
+  preloading is disabled. README records public-deployment limits and privacy.
+- Terrain stays an ellipsoid without elevation. Assessed World Terrain requires
+  ion access and content terms; no suitable unrestricted source was established.
+  No terrain requests, buildings or misleading 3D-elevation claims. Native
+  atmosphere/unshadowed imagery and quiet background avoid extra visual effects.
+- Aircraft/satellite/vessel distance scaling and selected-only contrast-backed
+  labels; white selected-earthquake outlines and explicit weather sample centers.
+  Existing magnitude scale, clustering, selection, filtering, trails and opacity
+  remain. Intelligence focus avoids duplicate geographic pins while geographic
+  search/bookmarks keep pins. Weather/seismic legends use native keyboard-accessible
+  disclosures in one bounded scrollable stack; source/freshness details remain.
+  Zoom buttons use short native flights and respect reduced motion. Existing
+  home/reset/north, object/region focus and timeline camera preservation remain.
+
+Verification actually executed (Node 22.19.0, Windows CPython 3.12.16):
+
+- Final frontend lint, strict typecheck, formatting, **173 tests / 31 files** and
+  production build passed, including the final manual-retry correction. Nine new
+  cases plus extended regressions cover provider configuration/credits, selection,
+  persistence, timeout/offline/tile failure, hidden-layer failure, late ion results,
+  cleanup, viewer stability, marker style and selected labels. Existing camera,
+  reduced-motion, clustering and five-layer coexistence suites pass. All automated
+  providers are mocked. A generic backend-status test selector initially matched
+  the new basemap status instead; scoped it to the backend and reran successfully.
+  Backend code/contracts are unchanged; backend checks were not required or rerun.
+- Real installed Chromium, owned Vite 5173/demo API 8002: full globe, continent,
+  country and city offline views; switching/persistence and camera controls.
+  **One bounded headed online city check** received six real HTTPS PNG tiles at
+  level 13, rendering London streets, neighborhoods, parks, bridges and the Thames
+  at 4.5 km camera altitude, versus a coarse uniform land color at the same offline
+  view. Both screenshots were inspected and camera displacement on switching was
+  zero. No headless requests or automated wide-area scans of public OSM were used.
+  The first sandboxed attempt did not verify online delivery; the successful
+  unsandboxed headed run is the live evidence. No authenticated ion success claimed.
+- Final offline/mocked Chromium regression at **1440x900, 1366x768, 390x844**:
+  all five layers, aircraft/vessel/satellite selection and Inspector, selected labels,
+  no duplicate focus pin, weather sample, actual three-event earthquake cluster,
+  playback with stable camera, regional overlay/drawing cancellation, keyboard
+  Settings, native legend expansion and no horizontal document overflow. Normal
+  operation produced zero console/page errors. Navigation harness corrections
+  accepted north equivalent to 360 degrees, used actual playback labels, closed the
+  mobile Inspector and used Ctrl+K for mobile search; these were test assumptions.
+- Browser mocking of tile HTTP 503 showed offline fallback and one remaining local
+  imagery layer; 14 already-in-flight mocked requests settled with no later retries.
+  Missing-local-tile simulation showed the labelled failure and manual Retry globe
+  successfully restored local imagery. Expected resource errors in these deliberate
+  failure tests are separate from normal-operation errors. Final mobile Settings
+  fix was visually inspected: column layout, 322 px label/select, no overflow;
+  geographic coordinate navigation and keyboard shortcut passed afterward.
+- Screenshots inspected for globe/close-zoom imagery, selected markers, expanded
+  legends, desktop/mobile and mobile Settings; QA artifacts remain ignored in
+  `.tools`. Final manual-retry UI has focused unit and real-browser recovery evidence.
+  Multi-layer request/resource reuse was checked; no CPU/GPU/FPS, heap or leak
+  benchmark is claimed. Production shell JS 347.91 kB / 105.54 kB gzip; lazy Cesium
+  engine 4252.99 kB / 1143.00 kB gzip. Existing >500 kB chunk warning remains.
+  No remote CI, production-preview, cross-browser, physical-mobile or screen-reader
+  verification claimed.
+- Diff/whitespace review passed. QA browsers closed in `finally`; owned Vite/API
+  servers stopped and no listeners remained on 5173/8002. Unrelated processes were
+  untouched. Scoped execution and command-only Git ownership exceptions were used;
+  no generated assets/build output, environments, credentials or QA files committed.
+
+Limits: OSM is a map, not satellite imagery or a production SLA; availability and
+terms can change. Online tiles disclose viewed areas, require network and are not
+available for offline downloading. Offline Earth is coarse. Default offline means
+locally served assets, not a service-worker application. Initial timeout is bounded;
+ordinary later navigation uses provider tile errors/browser disconnect handling.
+No 3D elevation/buildings or authenticated ion verification. Existing provider data
+and historical coverage limitations remain; visual styling adds no new data accuracy.
+
+Implementation commit: `299c059` (imagery lifecycle/Settings, camera, marker and
+legend polish with regressions). A final documentation commit records provider
+terms, usage and actual verification. Step 14 is complete in this compliant detailed
+map/ellipsoid scope. Step 15 is ready for separate scoping only; it has not started
+and nothing was pushed.
