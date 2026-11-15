@@ -6,6 +6,7 @@ from app.api.intelligence import router as intelligence_router
 from app.api.maritime import router as maritime_router
 from app.api.satellites import router as satellite_router
 from app.api.seismic import router as seismic_router
+from app.api.timeline import router as timeline_router
 from app.api.weather import router as weather_router
 
 app = FastAPI(title="ATLAS API", version="0.1.0")
@@ -21,3 +22,6 @@ app.include_router(maritime_router)
 app.include_router(weather_router)
 
 app.include_router(seismic_router)
+
+
+app.include_router(timeline_router)

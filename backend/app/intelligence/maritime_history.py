@@ -26,6 +26,7 @@ class VesselHistory:
                     obj.category != "maritime"
                     or obj.source != source
                     or obj.maritime is None
+                    or len(obj.model_dump_json().encode("utf-8")) > 16384
                     or not now - HISTORY_AGE
                     <= obj.observed_at
                     <= now + timedelta(seconds=30)
@@ -56,6 +57,24 @@ class VesselHistory:
             -MAX_VESSELS:
         ]
         self._vessels = {key: self._vessels[key] for key in newest}
+        # Bound aggregate serialized payload as well as count/age (8 MiB).
+        size = 0
+        for key in reversed(newest):
+            points = self._vessels[key]
+            for stamp in sorted(points, reverse=True):
+                size += len(points[stamp].model_dump_json().encode("utf-8"))
+                if size > 8 * 1024 * 1024:
+                    del points[stamp]
+            if not points:
+                del self._vessels[key]
+
+    def observations(self, now):
+        self.prune(now)
+        return [
+            obj.model_copy(deep=True)
+            for points in self._vessels.values()
+            for obj in points.values()
+        ]
 
     def latest(self, now):
         self.prune(now)

@@ -64,6 +64,9 @@ class IngestionService:
         *,
         snapshot_type=Snapshot,
     ):
+        from app.intelligence.temporal import AircraftHistory
+
+        self.aircraft_history = AircraftHistory()
         self.snapshot_type = snapshot_type
         self.settings = settings
         self.provider = provider
@@ -111,6 +114,13 @@ class IngestionService:
                 if records and not objects:
                     raise ProviderError("invalid_batch")
                 now = datetime.now(UTC)
+                aircraft = [obj for obj in objects if getattr(obj, "aircraft", None)]
+                history_clock = (
+                    max((obj.observed_at for obj in aircraft), default=now)
+                    if self.provider.demo
+                    else now
+                )
+                self.aircraft_history.add(aircraft, history_clock, self.provider.demo)
                 self._expires = time.monotonic() + self.settings.ttl
                 self._snapshot = self.snapshot_type(
                     objects=objects,
