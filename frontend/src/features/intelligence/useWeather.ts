@@ -1,4 +1,5 @@
 import { useDataMode } from './DataModeContext'
+import { getDataFocus } from './dataClient'
 import { useLayerEnabled } from './useLiveLoading'
 import { useTimeline } from '../timeline/useTimeline'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
@@ -28,9 +29,11 @@ export function useWeatherState() {
     () => typeof document === 'undefined' || !document.hidden,
   )
   const lastRefresh = useRef(0)
+  const followingCamera = useRef(true)
   useEffect(() => {
     if (!mode) return
     const focus = (event: Event) => {
+      if (!followingCamera.current) return
       const point = (
         event as CustomEvent<{ latitude: number; longitude: number }>
       ).detail
@@ -162,7 +165,13 @@ export function useWeatherState() {
     opacity,
     setOpacity,
     location,
+    followCamera: () => {
+      followingCamera.current = true
+      inspectLocation(null)
+      setLocation({ ...getDataFocus(), name: 'Camera focus' })
+    },
     setLocation: (next: Location) => {
+      followingCamera.current = false
       inspectLocation(null)
       setRegional(overlay)
       setData(null)

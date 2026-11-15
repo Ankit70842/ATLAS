@@ -15,9 +15,70 @@ import { aircraftFixture } from './aircraftFixture'
 import { satelliteFixture } from './satelliteFixture'
 import { seismicFixture } from './seismicFixture'
 import { useAircraft } from './useAircraft'
+import { useWeather } from './useWeather'
 import type { Snapshot } from './api'
 
 afterEach(() => vi.useRealTimers())
+
+it('keeps manually selected weather coordinates pinned until camera following is requested', async () => {
+  vi.useFakeTimers()
+  mockSources()
+  const host = document.createElement('div'),
+    root = createRoot(host)
+  function Probe() {
+    const weather = useWeather()!
+    return (
+      <>
+        <span>
+          {weather.location?.name}:{weather.location?.latitude}
+        </span>
+        <button
+          onClick={() =>
+            weather.setLocation({
+              name: 'Selected location',
+              latitude: 47.4,
+              longitude: 8.5,
+            })
+          }
+        >
+          Pin weather
+        </button>
+        <button onClick={weather.followCamera}>Follow</button>
+      </>
+    )
+  }
+  try {
+    await act(async () =>
+      root.render(
+        <DataModeProvider>
+          <WeatherProvider>
+            <Probe />
+          </WeatherProvider>
+        </DataModeProvider>,
+      ),
+    )
+    await act(async () => host.querySelectorAll('button')[0].click())
+    await act(async () =>
+      window.dispatchEvent(
+        new CustomEvent('atlas-focus', {
+          detail: { latitude: 48, longitude: 9 },
+        }),
+      ),
+    )
+    expect(host.textContent).toContain('Selected location:47.4')
+    await act(async () => host.querySelectorAll('button')[1].click())
+    await act(async () =>
+      window.dispatchEvent(
+        new CustomEvent('atlas-focus', {
+          detail: { latitude: 48, longitude: 9 },
+        }),
+      ),
+    )
+    expect(host.textContent).toContain('Camera focus:48')
+  } finally {
+    await act(async () => root.unmount())
+  }
+})
 
 function mockSources() {
   vi.mocked(fetch).mockImplementation(async (input, init) => {

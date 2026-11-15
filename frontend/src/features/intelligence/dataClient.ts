@@ -1,6 +1,9 @@
 export type DataMode = 'live' | 'demo' | 'offline'
 let mode: DataMode | null = null
 let focus = { latitude: 47, longitude: 8 }
+export function getDataFocus() {
+  return { ...focus }
+}
 export function configureDataClient(next: DataMode | null) {
   mode = next
 }

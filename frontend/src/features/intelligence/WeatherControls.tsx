@@ -66,6 +66,13 @@ export function WeatherControls({
             <button type="submit">Inspect weather location</button>
           </form>
           {invalid && <p role="alert">Enter valid latitude, longitude.</p>}
+          <button
+            type="button"
+            disabled={historical}
+            onClick={weather.followCamera}
+          >
+            Follow camera focus
+          </button>
           <p>
             {location
               ? `${location.name} · ${location.latitude.toFixed(2)}°, ${location.longitude.toFixed(2)}°`
