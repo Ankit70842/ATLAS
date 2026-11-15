@@ -3,6 +3,7 @@ import { StateMessage } from '../../components/ui'
 import { GlobeViewer } from '../globe/GlobeViewer'
 import type { Section } from '../navigation/Sidebar'
 import type { Location } from '../search/locations'
+import { useMaritime } from '../intelligence/useMaritime'
 import { useSatellites } from '../intelligence/useSatellites'
 import { useAircraft } from '../intelligence/useAircraft'
 
@@ -29,6 +30,7 @@ export function Viewport({
 }) {
   const aircraft = useAircraft()
   const satellites = useSatellites()
+  const maritime = useMaritime()
   const aircraftLabel = aircraft?.enabled
     ? aircraft.snapshot?.source.demo
       ? `DEMO · ${aircraft.visible.length} aircraft`
@@ -46,7 +48,7 @@ export function Viewport({
         <span className="view-mode">
           <span className="small-dot" />
           {section === 'Global View'
-            ? `${aircraftLabel}${satellites?.enabled ? ` / ${satellites.snapshot?.source.demo ? 'DEMO' : 'Predicted'} satellites: ${satellites.visible.length}` : ''}`
+            ? `${aircraftLabel}${satellites?.enabled ? ` / ${satellites.snapshot?.source.demo ? 'DEMO' : 'Predicted'} satellites: ${satellites.visible.length}` : ''}${maritime?.enabled ? ` / ${maritime.snapshot?.source.demo ? 'DEMO' : 'Observed'} vessels: ${maritime.visible.length}` : ''}`
             : 'Not connected'}
         </span>
       </header>
@@ -118,11 +120,13 @@ export function Viewport({
         <span>
           <Icon name="info" />
           {section === 'Global View'
-            ? satellites?.enabled
-              ? 'Satellite positions and dashed tracks are SGP4 predictions, not observed telemetry.'
-              : aircraft?.enabled
-                ? 'Aircraft observations may be stale or incomplete. No automatic refresh.'
-                : 'Reference basemap only. Live data layers are not connected.'
+            ? maritime?.enabled
+              ? 'AIS may be delayed or incomplete. Vessel trails connect historical samples; no predicted routes.'
+              : satellites?.enabled
+                ? 'Satellite positions and dashed tracks are SGP4 predictions, not observed telemetry.'
+                : aircraft?.enabled
+                  ? 'Aircraft observations may be stale or incomplete. No automatic refresh.'
+                  : 'Reference basemap only. Live data layers are not connected.'
             : 'Data integrations follow in future milestones.'}
         </span>
         <button type="button" className="text-button" onClick={onSearch}>

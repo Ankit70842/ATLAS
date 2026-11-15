@@ -5,6 +5,7 @@ import { telemetryStore } from './telemetry'
 import type { CameraCommand, GlobeHandle, GlobeStatus } from './types'
 import './globe.css'
 import type { Location } from '../search/locations'
+import { useMaritime } from '../intelligence/useMaritime'
 import { useSatellites } from '../intelligence/useSatellites'
 import { useAircraft } from '../intelligence/useAircraft'
 
@@ -19,6 +20,17 @@ export function GlobeViewer({
 }) {
   const aircraft = useAircraft()
   const satellites = useSatellites()
+  const maritime = useMaritime()
+  const maritimeRef = useRef(maritime)
+  useEffect(() => {
+    maritimeRef.current = maritime
+    handle.current?.vessels?.(
+      maritime?.visible ?? [],
+      maritime?.selected ?? null,
+      maritime?.trail ?? null,
+      maritime?.now ?? Date.now(),
+    )
+  }, [maritime])
   const satelliteRef = useRef(satellites)
   useEffect(() => {
     satelliteRef.current = satellites
@@ -72,12 +84,20 @@ export function GlobeViewer({
         if (controller.signal.aborted || !container.current) return null
         return createGlobe(container.current, {
           signal: controller.signal,
+          onVesselSelect: (key) => {
+            aircraftRef.current?.select(null)
+            satelliteRef.current?.select(null)
+            maritimeRef.current?.select(key)
+            selectRef.current?.()
+          },
           onSatelliteSelect: (key) => {
+            maritimeRef.current?.select(null)
             aircraftRef.current?.select(null)
             satelliteRef.current?.select(key)
             selectRef.current?.()
           },
           onAircraftSelect: (key) => {
+            maritimeRef.current?.select(null)
             satelliteRef.current?.select(null)
             aircraftRef.current?.select(key)
             selectRef.current?.()
@@ -101,6 +121,12 @@ export function GlobeViewer({
         if (controller.signal.aborted) globe?.destroy()
         else {
           handle.current = globe ?? null
+          globe?.vessels?.(
+            maritimeRef.current?.visible ?? [],
+            maritimeRef.current?.selected ?? null,
+            maritimeRef.current?.trail ?? null,
+            maritimeRef.current?.now ?? Date.now(),
+          )
           globe?.satellites?.(
             satelliteRef.current?.visible ?? [],
             satelliteRef.current?.selected ?? null,

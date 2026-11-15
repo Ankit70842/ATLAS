@@ -1,3 +1,5 @@
+import { MaritimeInspector } from './MaritimeInspector'
+import { useMaritime } from '../intelligence/useMaritime'
 import { SatelliteInspector } from './SatelliteInspector'
 import { useSatellites } from '../intelligence/useSatellites'
 import { Icon } from '../../components/Icon'
@@ -15,6 +17,8 @@ export function InspectorContent({
 }) {
   const data = useAircraft()
   const satellites = useSatellites()
+  const maritime = useMaritime()
+  if (maritime?.selected) return <MaritimeInspector />
   if (satellites?.selected) return <SatelliteInspector />
   if (data?.selected) {
     const obj = data.selection

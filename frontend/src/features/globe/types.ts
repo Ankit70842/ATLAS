@@ -7,6 +7,12 @@ export type GlobeStatus =
   { kind: 'loading' | 'ready' } | { kind: 'warning' | 'error'; message: string }
 export type CameraCommand = 'zoom-in' | 'zoom-out' | 'home' | 'reset' | 'north'
 export type GlobeHandle = {
+  vessels?: (
+    objects: import('../intelligence/api').IntelligenceObject[],
+    selected: string | null,
+    trail: import('../intelligence/maritime').VesselTrail | null,
+    now: number,
+  ) => void
   satellites?: (
     objects: import('../intelligence/api').IntelligenceObject[],
     selected: string | null,
@@ -29,6 +35,7 @@ export type GlobeHandle = {
   destroy: () => void
 }
 export type GlobeOptions = {
+  onVesselSelect?: (key: string) => void
   onSatelliteSelect?: (key: string) => void
   onAircraftSelect?: (key: string) => void
   signal: AbortSignal

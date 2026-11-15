@@ -125,6 +125,7 @@ it('keeps future layers and filters visibly disabled', async () => {
   await mount()
   expect(button('Aviation layer controls').disabled).toBe(false)
   expect(button('Satellites layer controls').disabled).toBe(false)
+  expect(button('Maritime layer controls').disabled).toBe(false)
   await click('Manage layers')
   expect(
     container.querySelector('.dialog-body')?.getAttribute('tabindex'),
@@ -135,7 +136,7 @@ it('keeps future layers and filters visibly disabled', async () => {
   expect(switches).toHaveLength(5)
   expect(
     switches.filter((input) => input.disabled && !input.checked),
-  ).toHaveLength(3)
+  ).toHaveLength(2)
   expect(container.textContent).toContain(
     'Other intelligence layers remain unavailable',
   )

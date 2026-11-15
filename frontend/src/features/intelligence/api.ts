@@ -12,6 +12,18 @@ export interface IntelligenceObject {
   heading: number | null
   speed: number | null
   metadata: Record<string, unknown>
+  maritime?: {
+    mmsi: string
+    vessel_name: string | null
+    imo: string | null
+    callsign: string | null
+    vessel_type: number | null
+    course_deg: number | null
+    true_heading_deg: number | null
+    navigation_status: number | null
+    destination: string | null
+    eta_utc: string | null
+  } | null
   satellite?: {
     norad_id: string
     element_epoch: string

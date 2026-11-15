@@ -7,7 +7,7 @@ import time
 from datetime import UTC, datetime
 
 import httpx
-from pydantic import BaseModel, Field, ValidationError, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from app.intelligence.aviation import BoundingBox
 from app.intelligence.models import IntelligenceObject, MaritimeDetails
@@ -89,6 +89,7 @@ def normalize_vessel(row, *, now=None):
 
 
 class MaritimeSettings(BaseModel):
+    model_config = ConfigDict(hide_input_in_errors=True)
     mode: str = Field(default="off", pattern="^(off|demo|aishub)$")
     api_key: str = Field(default="", max_length=256, repr=False)
     license_confirmed: bool = False

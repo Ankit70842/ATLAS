@@ -24,6 +24,7 @@ import {
   satelliteCameraPlan,
 } from './camera'
 import { validPoint } from './telemetry'
+import { createVesselLayer } from './vesselLayer'
 import { createSatelliteLayer } from './satelliteLayer'
 import { createAircraftLayer } from './aircraftLayer'
 import type { GeoPoint, GlobeHandle, GlobeOptions, Telemetry } from './types'
@@ -204,8 +205,17 @@ export async function createGlobe(
       scene.requestRender(),
     )
     cleanups.push(() => satellites.destroy())
+    const vessels = createVesselLayer(active.entities, () =>
+      scene.requestRender(),
+    )
+    cleanups.push(() => vessels.destroy())
     handler.setInputAction((event: { position: Cartesian2 }) => {
       for (const picked of scene.drillPick(event.position, 8)) {
+        const vessel = picked?.id?.id ? vessels.pick(picked.id.id) : null
+        if (vessel) {
+          options.onVesselSelect?.(vessel)
+          break
+        }
         const satellite = picked?.id?.id ? satellites.pick(picked.id.id) : null
         if (satellite) {
           options.onSatelliteSelect?.(satellite)
@@ -330,6 +340,9 @@ export async function createGlobe(
     cleanups.push(() => signal.removeEventListener('abort', destroy))
     return {
       destroy,
+      vessels: (objects, selected, trail, now) => {
+        if (!destroyed && !failed) vessels.update(objects, selected, trail, now)
+      },
       satellites: (objects, selected, track) => {
         if (!destroyed && !failed) satellites.update(objects, selected, track)
       },

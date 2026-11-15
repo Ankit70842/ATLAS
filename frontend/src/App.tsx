@@ -1,3 +1,5 @@
+import { MaritimeProvider } from './features/intelligence/MaritimeContext'
+import { useMaritime } from './features/intelligence/useMaritime'
 import { SatelliteProvider } from './features/intelligence/SatelliteContext'
 import { useSatellites } from './features/intelligence/useSatellites'
 import { useAircraft } from './features/intelligence/useAircraft'
@@ -29,7 +31,9 @@ export default function App() {
   return (
     <AircraftProvider>
       <SatelliteProvider>
-        <Dashboard />
+        <MaritimeProvider>
+          <Dashboard />
+        </MaritimeProvider>
       </SatelliteProvider>
     </AircraftProvider>
   )
@@ -38,6 +42,7 @@ export default function App() {
 function Dashboard() {
   const aircraft = useAircraft()
   const satellites = useSatellites()
+  const maritime = useMaritime()
   const { preferences, storageAvailable, update, reset } = usePreferences()
   const { health, retry } = useBackendHealth()
   const wide = useMediaQuery('(min-width: 1440px)')
@@ -49,6 +54,7 @@ function Dashboard() {
   function setSection(next: Section) {
     setSectionState(next)
     satellites?.setWorkspaceVisible(next === 'Global View')
+    maritime?.setWorkspaceVisible(next === 'Global View')
   }
   const [overlay, setOverlay] = useState<Overlay>(null)
   const [location, setLocation] = useState<Location | null>(null)
@@ -303,6 +309,11 @@ function Dashboard() {
         <Modal title="Intelligence layers" onClose={() => setOverlay(null)}>
           <LayerPanel
             onLocate={(obj) => {
+              if (obj.category !== 'maritime') maritime?.select(null)
+              if (obj.category === 'maritime') {
+                aircraft?.select(null)
+                satellites?.select(null)
+              }
               if (obj.category === 'satellite') aircraft?.select(null)
               else {
                 satellites?.select(null)

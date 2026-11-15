@@ -350,3 +350,14 @@ def test_configuration_requires_authorized_bounded_provider(monkeypatch):
     monkeypatch.setenv("ATLAS_MARITIME_MODE", "invalid")
     with pytest.raises(ValidationError):
         MaritimeSettings.environment()
+
+
+def test_demo_trail_exercises_visible_motion_and_antimeridian():
+    records = asyncio.run(MaritimeFixtureProvider().fetch())
+    cargo = [obj for obj in records if obj.id == "999000001"]
+    assert cargo[-1].latitude == 51.93
+    assert cargo[-1].longitude == pytest.approx(4.2)
+    assert cargo[-1].longitude - cargo[0].longitude > 0.05
+    assert all(obj.metadata["demonstration"] for obj in records)
+    dateline = [obj.longitude for obj in records if obj.id == "999000006"]
+    assert any(lon > 179 for lon in dateline) and any(lon < -179 for lon in dateline)

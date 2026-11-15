@@ -1,3 +1,4 @@
+import { MaritimeControls } from '../intelligence/MaritimeControls'
 import { SatelliteControls } from '../intelligence/SatelliteControls'
 import { AircraftControls } from '../intelligence/AircraftControls'
 import type { IntelligenceObject } from '../intelligence/api'
@@ -22,9 +23,15 @@ export function LayerPanel({
       </div>
       <AircraftControls onLocate={onLocate} />
       <SatelliteControls onLocate={onLocate} />
+      <MaritimeControls onLocate={onLocate} />
       <div className="layer-list">
         {layers
-          .filter(({ name }) => name !== 'Aviation' && name !== 'Satellites')
+          .filter(
+            ({ name }) =>
+              name !== 'Aviation' &&
+              name !== 'Satellites' &&
+              name !== 'Maritime',
+          )
           .map(({ name, description, icon }) => (
             <section key={name} className="layer-row">
               <span className="layer-icon">
