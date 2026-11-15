@@ -178,3 +178,20 @@ it('pauses requests when the globe workspace is hidden and resumes on return', a
   await act(async () => vi.advanceTimersByTimeAsync(1))
   expect(fetch).toHaveBeenCalledTimes(count + 1)
 })
+
+it('hides obsolete positions while a resumed tab waits for its first fresh response', async () => {
+  await mount()
+  Object.defineProperty(document, 'hidden', { configurable: true, value: true })
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  await act(async () => vi.advanceTimersByTimeAsync(60000))
+  vi.mocked(fetch).mockImplementation(() => new Promise(() => {}))
+  Object.defineProperty(document, 'hidden', {
+    configurable: true,
+    value: false,
+  })
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  await act(async () => vi.advanceTimersByTimeAsync(1))
+  expect(state!.positionStale).toBe(true)
+  expect(state!.visible).toHaveLength(0)
+  expect(state!.total).toHaveLength(1)
+})

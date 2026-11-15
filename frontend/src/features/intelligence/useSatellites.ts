@@ -77,7 +77,10 @@ export function useSatelliteState() {
   )
   useEffect(() => {
     if (!enabled || !activeTab) return
-    const initial = setTimeout(() => void load(), 0)
+    const initial = setTimeout(() => {
+      setNow(Date.now())
+      void load()
+    }, 0)
     const timer = setInterval(() => {
       setNow(Date.now())
       void load()
@@ -92,7 +95,8 @@ export function useSatelliteState() {
   }, [enabled, activeTab, load])
   const total = snapshot?.objects ?? []
   // Simulated demo timestamps use a historical date; network age uses receipt time.
-  const positionStale = now - received > 30000 || !!error
+  const positionStale =
+    now - received > 30000 || now < received - 1000 || !!error
   const visible =
     enabled && !positionStale
       ? total.filter((obj) => matchesSatellite(obj, query, category))
