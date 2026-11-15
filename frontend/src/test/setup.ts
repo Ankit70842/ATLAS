@@ -32,6 +32,12 @@ beforeEach(() => {
       this.querySelector<HTMLElement>('input, button')?.focus()
     },
   })
+  Object.defineProperty(HTMLDialogElement.prototype, 'show', {
+    configurable: true,
+    value: function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    },
+  })
   Object.defineProperty(HTMLDialogElement.prototype, 'close', {
     configurable: true,
     value: function (this: HTMLDialogElement) {

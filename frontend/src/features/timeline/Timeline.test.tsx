@@ -356,7 +356,7 @@ it('pauses on hidden tab, restores live behavior and cleans timers', async () =>
   expect(timeline.clock.mode).toBe('live')
   expect(host.textContent).toContain('Live/current mode')
   await act(async () => vi.advanceTimersByTime(30000))
-  expect(vi.getTimerCount()).toBe(0)
+  expect(vi.getTimerCount()).toBe(1) // Isolated visible UTC clock; playback timer is gone.
 })
 it('reports unavailable history without entering a fabricated range', async () => {
   vi.mocked(fetch).mockResolvedValue({
@@ -372,4 +372,24 @@ it('reports unavailable history without entering a fabricated range', async () =
   await act(async () => timeline.load(false))
   expect(timeline.clock.mode).toBe('live')
   expect(host.textContent).toContain('No retained history')
+})
+
+it('keeps history controls collapsed until requested and exposes compact scrub/play/speed after loading', async () => {
+  expect(host.querySelector('.timeline-advanced')?.hasAttribute('open')).toBe(
+    false,
+  )
+  expect(host.querySelector('.timeline-strip time')?.textContent).toContain(
+    'UTC',
+  )
+  await enter()
+  expect(
+    host.querySelector('.timeline-strip [aria-label="Selected time"]'),
+  ).not.toBeNull()
+  expect(
+    host.querySelector('.timeline-strip [aria-label="Playback speed"]'),
+  ).not.toBeNull()
+  expect(host.querySelector('.timeline-strip')?.textContent).toContain(
+    'synthetic',
+  )
+  expect(vi.getTimerCount()).toBe(0)
 })

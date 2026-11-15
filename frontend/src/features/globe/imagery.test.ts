@@ -210,3 +210,35 @@ it('discards a failed hidden layer so it cannot be reused with missing tiles', (
   expect(s.add).toHaveBeenCalledTimes(3)
   s.controller.destroy()
 })
+
+it('loads the bundled NASA composite offline, credits it and falls back to Natural Earth on failure', () => {
+  const s = setup()
+  Object.defineProperty(navigator, 'onLine', {
+    configurable: true,
+    value: false,
+  })
+  try {
+    s.controller.select('blue-marble')
+    expect(mocks.options[1]).toMatchObject({
+      url: '/imagery/blue-marble.png',
+      maximumLevel: 0,
+      tileWidth: 2048,
+      tileHeight: 1024,
+    })
+    expect((mocks.options[1].credit as { html: string }).html).toContain(
+      'NASA/Goddard',
+    )
+    mocks.providers[1].errorEvent.raiseEvent({ retry: true })
+    expect(s.layers).toHaveLength(1)
+    expect(s.layers[0].show).toBe(true)
+    expect(s.report).toHaveBeenLastCalledWith(
+      expect.objectContaining({ active: 'offline', phase: 'fallback' }),
+    )
+  } finally {
+    s.controller.destroy()
+    Object.defineProperty(navigator, 'onLine', {
+      configurable: true,
+      value: true,
+    })
+  }
+})

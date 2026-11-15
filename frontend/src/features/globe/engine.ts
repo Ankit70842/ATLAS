@@ -81,7 +81,7 @@ export async function createGlobe(
       'aria-label',
       'Interactive Earth. Use the adjacent camera controls to zoom, return home or orient north.',
     )
-    scene.backgroundColor = Color.fromCssColorString('#080d14')
+    scene.backgroundColor = Color.fromCssColorString('#070a10')
     if (scene.sun) scene.sun.show = false
     if (scene.moon) scene.moon.show = false
     scene.globe.baseColor = Color.fromCssColorString('#17364b')
@@ -230,7 +230,13 @@ export async function createGlobe(
     cleanups.push(() => {
       if (!handler.isDestroyed()) handler.destroy()
     })
+    let hoverAt = 0
     handler.setInputAction((movement: { endPosition: Cartesian2 }) => {
+      if (performance.now() - hoverAt > 80) {
+        hoverAt = performance.now()
+        const hit = scene.pick(movement.endPosition)
+        scene.canvas.style.cursor = hit?.id ? 'pointer' : 'grab'
+      }
       const picked = camera.pickEllipsoid(
         movement.endPosition,
         scene.globe.ellipsoid,
@@ -252,8 +258,22 @@ export async function createGlobe(
     scene.canvas.addEventListener('pointerleave', leave)
     cleanups.push(() => scene.canvas.removeEventListener('mouseleave', leave))
     cleanups.push(() => scene.canvas.removeEventListener('pointerleave', leave))
+    const fitFrustum = () => {
+      const aspect =
+        Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight)
+      // Cesium's fov is along the larger dimension. Keep a 50-degree field
+      // along the shorter one so the home Earth fits on both portrait and landscape.
+      if ('fov' in camera.frustum)
+        camera.frustum.fov =
+          2 *
+          Math.atan(
+            Math.tan(CesiumMath.toRadians(25)) * Math.max(aspect, 1 / aspect),
+          )
+    }
+    fitFrustum()
     const resize = new ResizeObserver(() => {
       if (!destroyed) {
+        fitFrustum()
         active.resize()
         scene.requestRender()
       }
@@ -333,8 +353,9 @@ export async function createGlobe(
         })
         scene.requestRender()
       },
-      aircraft: (objects, selected, now) => {
-        if (!destroyed && !failed) aircraft.update(objects, selected, now)
+      aircraft: (objects, selected, now, smooth) => {
+        if (!destroyed && !failed)
+          aircraft.update(objects, selected, now, smooth)
       },
       locate: (location, reducedMotion) => {
         if (destroyed || failed || !validPoint(location)) return

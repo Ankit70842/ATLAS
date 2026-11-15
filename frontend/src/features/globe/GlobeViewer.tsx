@@ -1,3 +1,4 @@
+import { useTimeline } from '../timeline/useTimeline'
 import { setDataFocus } from '../intelligence/dataClient'
 import {
   imageryNames,
@@ -22,6 +23,7 @@ import type { Region } from '../search/investigation'
 
 export function GlobeViewer({
   imageryMode = 'offline',
+  onBasemap,
   reducedMotion,
   location,
   onAircraftSelect,
@@ -32,6 +34,7 @@ export function GlobeViewer({
   onCancelRegion,
 }: {
   imageryMode?: ImageryMode
+  onBasemap?: () => void
   reducedMotion: boolean
   location?: Location | null
   onAircraftSelect?: () => void
@@ -41,6 +44,13 @@ export function GlobeViewer({
   onRegion?: (region: Region) => void
   onCancelRegion?: () => void
 }) {
+  const historical = useTimeline()?.clock.mode === 'historical'
+  const systemMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const smooth = !historical && !reducedMotion && !systemMotion
+  const smoothRef = useRef(smooth)
+  useEffect(() => {
+    smoothRef.current = smooth
+  }, [smooth])
   const imageryRef = useRef(imageryMode)
   const [imageryStatus, setImageryStatus] = useState<ImageryState>({
     active: 'offline',
@@ -104,13 +114,13 @@ export function GlobeViewer({
       aircraft?.visible ?? [],
       aircraft?.selected ?? null,
       aircraft?.now ?? Date.now(),
+      smooth,
     )
-  }, [aircraft, onAircraftSelect])
+  }, [aircraft, onAircraftSelect, smooth])
   const container = useRef<HTMLDivElement>(null)
   const handle = useRef<GlobeHandle | null>(null)
   const [status, setStatus] = useState<GlobeStatus>({ kind: 'loading' })
   const [attempt, setAttempt] = useState(0)
-  const systemMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const pendingLocation = useRef(location)
   const motion = useRef(reducedMotion || systemMotion)
   useEffect(() => {
@@ -287,6 +297,7 @@ export function GlobeViewer({
             aircraftRef.current?.visible ?? [],
             aircraftRef.current?.selected ?? null,
             aircraftRef.current?.now ?? Date.now(),
+            smoothRef.current,
           )
           if (globe && pendingLocation.current)
             globe.locate?.(pendingLocation.current, motion.current)
@@ -384,6 +395,13 @@ export function GlobeViewer({
           disabled={status.kind === 'loading' || status.kind === 'error'}
         />
         <span className="camera-separator" />
+        {onBasemap && (
+          <IconButton
+            label="Change basemap"
+            icon="layers"
+            onClick={onBasemap}
+          />
+        )}
         <IconButton
           label="Home view"
           icon="home"
@@ -403,7 +421,8 @@ export function GlobeViewer({
           disabled={status.kind === 'loading' || status.kind === 'error'}
         />
       </div>
-      <div className="globe-legends" aria-label="Map sources and legends">
+      <details className="globe-legends" aria-label="Map sources and legends">
+        <summary>Map sources & legends</summary>
         <div
           className="imagery-status"
           role="status"
@@ -421,7 +440,7 @@ export function GlobeViewer({
         </div>
         <SeismicLegend />
         <WeatherLegend />
-      </div>
+      </details>
       <p className="globe-help">
         Drag to rotate · Scroll to zoom · Ctrl + drag to tilt
       </p>

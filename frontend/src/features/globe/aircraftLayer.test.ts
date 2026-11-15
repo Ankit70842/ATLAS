@@ -1,6 +1,10 @@
 import { Cartesian3, Color, EntityCollection, JulianDate } from 'cesium'
 import { expect, it, vi } from 'vitest'
-import { createAircraftLayer, headingRotation } from './aircraftLayer'
+import {
+  createAircraftLayer,
+  headingRotation,
+  canTransition,
+} from './aircraftLayer'
 import { aircraftFixture } from '../intelligence/aircraftFixture'
 
 it('updates entities in place, orients north-based track, selects, and removes only owned markers', () => {
@@ -57,4 +61,88 @@ it('handles a bounded synthetic batch without recreating entities', () => {
   expect(entities.values[0]).toBe(first)
   layer.destroy()
   expect(entities.values).toHaveLength(0)
+})
+
+it('only tweens consecutive, fresh observations within physically bounded distances', () => {
+  const at = Date.parse(aircraftFixture.observed_at)
+  const next = {
+    ...aircraftFixture,
+    observed_at: new Date(at + 10000).toISOString(),
+    longitude: aircraftFixture.longitude + 0.01,
+  }
+  expect(canTransition(aircraftFixture, next, at + 10000)).toBe(true)
+  expect(canTransition(aircraftFixture, next, at + 90000)).toBe(false)
+  expect(canTransition(next, aircraftFixture, at + 10000)).toBe(false)
+  expect(
+    canTransition(aircraftFixture, { ...next, longitude: 100 }, at + 10000),
+  ).toBe(false)
+  expect(
+    canTransition(
+      aircraftFixture,
+      { ...next, observed_at: new Date(at + 61000).toISOString() },
+      at + 61000,
+    ),
+  ).toBe(false)
+})
+
+it('finishes at the actual observation, never extrapolates, and cancels owned animation on destroy', () => {
+  const callbacks = new Map<number, FrameRequestCallback>()
+  let id = 0
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    callbacks.set(++id, callback)
+    return id
+  })
+  const cancel = vi.fn((key: number) => callbacks.delete(key))
+  vi.stubGlobal('cancelAnimationFrame', cancel)
+  let now = 0
+  const timer = vi.spyOn(performance, 'now').mockImplementation(() => now)
+  const entities = new EntityCollection()
+  const layer = createAircraftLayer(entities, vi.fn())
+  const at = Date.parse(aircraftFixture.observed_at)
+  const next = {
+    ...aircraftFixture,
+    observed_at: new Date(at + 10000).toISOString(),
+    longitude: 8.51,
+  }
+  try {
+    layer.update([aircraftFixture], null, at, true)
+    const entity = entities.values[0]
+    layer.update([next], null, at + 10000, true)
+    expect(callbacks.size).toBe(1)
+    const tick = () => {
+      const [key, fn] = [...callbacks][0]
+      callbacks.delete(key)
+      fn(now)
+    }
+    now = 325
+    tick()
+    const middle = entity.position!.getValue(JulianDate.now())!
+    expect(middle).not.toEqual(Cartesian3.fromDegrees(8.5, 47.4, 10000))
+    now = 650
+    tick()
+    expect(entity.position!.getValue(JulianDate.now())).toEqual(
+      Cartesian3.fromDegrees(8.51, 47.4, 10000),
+    )
+    expect(callbacks.size).toBe(0)
+    layer.update(
+      [
+        {
+          ...next,
+          observed_at: new Date(at + 20000).toISOString(),
+          longitude: 8.52,
+        },
+      ],
+      null,
+      at + 20000,
+      true,
+    )
+    layer.destroy()
+    expect(cancel).toHaveBeenCalled()
+    expect(callbacks.size).toBe(0)
+    expect(entities.values).toHaveLength(0)
+  } finally {
+    layer.destroy()
+    timer.mockRestore()
+    vi.unstubAllGlobals()
+  }
 })

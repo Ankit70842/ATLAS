@@ -6,7 +6,7 @@ export const MAX_ALTITUDE = 60000000
 export const HOME = {
   longitude: 8,
   latitude: 47,
-  altitude: 15000000,
+  altitude: 12500000,
   heading: 0,
   pitch: -90,
 }

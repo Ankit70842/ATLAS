@@ -1,0 +1,735 @@
+﻿/* Step 17: the map owns the viewport; every workspace surface floats above it. */
+:root {
+  --bg: #070a10;
+  --surface: #10151e;
+  --elevated: #171e29;
+  --hover: #202b39;
+  --line: #ffffff14;
+  --subtle-line: #ffffff0c;
+  --text: #eef2f7;
+  --secondary: #aab5c5;
+  --muted: #94a1b4;
+  --accent: #89c8eb;
+  --accent-bg: #203446;
+  --button-bg: #1a2532;
+  --button-border: #ffffff20;
+  --dialog-border: #ffffff1c;
+  --radius: 10px;
+}
+.app-shell {
+  position: relative;
+  min-height: 0;
+  height: 100dvh;
+}
+.app-shell .workspace-body {
+  position: absolute;
+  inset: 0 0 28px;
+  display: block;
+}
+.app-shell #main-workspace {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  display: block;
+  min-width: 0;
+}
+.app-shell .viewport {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  display: block;
+}
+.app-shell .viewport-stage {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  background: var(--bg);
+}
+.app-shell .viewport-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.app-shell .topbar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  z-index: 5;
+  pointer-events: none;
+  gap: 12px;
+}
+.topbar > * {
+  pointer-events: auto;
+}
+.app-shell .brand-area {
+  width: auto;
+}
+.app-shell .brand {
+  font-size: 19px;
+  gap: 10px;
+  letter-spacing: 0.18em;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #10151eee;
+}
+.app-shell .brand-mark {
+  width: 24px;
+  height: 28px;
+}
+.app-shell .brand-subtitle,
+.toolbar-divider,
+.current-section {
+  display: none;
+}
+.app-shell .toolbar-workspace {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+}
+.app-shell .global-search {
+  display: flex;
+  width: 320px;
+  max-width: none;
+  height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #10151eee;
+  font-size: 12px;
+  gap: 10px;
+}
+.global-search kbd {
+  margin-left: auto;
+}
+.app-shell .toolbar-actions {
+  margin-left: auto;
+  gap: 8px;
+}
+.data-mode-selector {
+  padding: 5px 9px;
+  background: #10151eee;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.data-mode-selector select {
+  border-color: transparent;
+  background: transparent;
+}
+.app-shell .sidebar,
+.app-shell.sidebar-compact .sidebar {
+  position: absolute;
+  left: 16px;
+  top: 88px;
+  bottom: auto;
+  width: 194px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #10151ef5;
+  z-index: 6;
+  box-shadow: 0 8px 32px #0003;
+}
+.app-shell.sidebar-compact .sidebar {
+  width: 52px;
+}
+.app-shell .sidebar-content {
+  padding: 7px;
+  overflow: visible;
+  height: auto;
+}
+.sidebar-content nav {
+  display: grid;
+  gap: 5px;
+}
+.app-shell .nav-item {
+  position: relative;
+  height: 38px;
+  min-height: 38px;
+  margin: 0;
+  padding: 0 10px;
+  gap: 14px;
+  border-radius: 8px;
+  color: var(--secondary);
+}
+.app-shell .is-compact .nav-item {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+.app-shell .nav-item.active {
+  color: var(--accent);
+  background: #89c8eb16;
+}
+.app-shell .sidebar-bottom {
+  margin: 12px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
+}
+.sidebar-bottom > .icon-button {
+  justify-self: center;
+}
+.nav-tooltip {
+  display: none;
+}
+.is-compact .nav-item:is(:hover, :focus-visible) .nav-tooltip {
+  display: block;
+  position: absolute;
+  left: 48px;
+  top: 5px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--elevated);
+  font-size: 11px;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px #0006;
+}
+.floating-tools {
+  position: absolute;
+  right: 16px;
+  top: 88px;
+  z-index: 4;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.app-shell .globe-controls {
+  right: 16px;
+  top: 146px;
+  background: #10151eee;
+  border-radius: 10px;
+}
+.app-shell .globe-mode {
+  display: none;
+}
+.app-shell .globe-help {
+  left: auto;
+  right: 16px;
+  bottom: 28px;
+  font-size: 10px;
+  background: transparent;
+}
+.app-shell .globe-legends {
+  left: 88px;
+  bottom: 30px;
+  width: min(330px, calc(100% - 180px));
+  max-height: min(45vh, 330px);
+  background: #10151eee;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 10px;
+  z-index: 3;
+}
+.globe-legends > summary {
+  font-size: 10px;
+}
+.globe-legends > :not(summary) {
+  margin-top: 8px;
+}
+.app-shell .globe-warning {
+  top: 84px;
+  left: 88px;
+}
+.app-shell .workspace-footnote {
+  position: absolute;
+  left: 88px;
+  bottom: 72px;
+  z-index: 3;
+  min-height: 0;
+  padding: 8px 12px;
+  max-width: 270px;
+  background: #10151eee;
+  border-radius: 8px;
+  font-size: 10px;
+}
+.workspace-footnote > span {
+  display: block;
+  margin-top: 8px;
+}
+.workspace-footnote > button {
+  display: none;
+}
+.app-shell .data-attribution {
+  position: absolute;
+  left: 12px;
+  bottom: 4px;
+  margin: 0;
+  font-size: 9px;
+  z-index: 2;
+  background: var(--bg);
+}
+.app-shell .cesium-host .cesium-viewer-bottom {
+  left: 12px;
+  bottom: 18px;
+  max-width: calc(100% - 24px);
+}
+.app-shell .inspector {
+  position: absolute;
+  z-index: 4;
+  right: 74px;
+  top: 88px;
+  bottom: 148px;
+  width: 340px;
+  max-height: 720px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 48px #0005;
+  background: #10151ef5;
+}
+.inspector .panel-heading {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+.inspector-content h3 {
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.inspector-content {
+  overflow-wrap: anywhere;
+}
+.metadata > div {
+  align-items: baseline;
+  gap: 20px;
+  margin-bottom: 14px;
+}
+.metadata dt {
+  flex: 1;
+  font-size: 11px;
+}
+.metadata dd {
+  flex: 1;
+  text-align: right;
+  font-size: 12px;
+}
+.app-shell .statusbar {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 12px;
+  font-size: 10px;
+  background: #0d121a;
+}
+.statusbar .frontend-status,
+.statusbar .development-tag {
+  display: none;
+}
+.app-shell .selection-bar {
+  position: absolute;
+  left: 88px;
+  top: 84px;
+  width: auto;
+  max-width: calc(100% - 174px);
+  z-index: 3;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 8px 12px;
+  font-size: 11px;
+}
+.app-shell #main-workspace > p[role='status'] {
+  position: absolute;
+  top: 72px;
+  left: 88px;
+  z-index: 4;
+  max-width: 340px;
+  background: var(--surface);
+  padding: 12px;
+}
+.dialog {
+  animation: panel-arrive 160ms ease-out;
+}
+.dialog.floating-dialog {
+  position: absolute;
+  inset: 88px auto auto 88px;
+  margin: 0;
+  width: 380px;
+  max-height: calc(100dvh - 240px);
+  z-index: 10;
+  background: #10151efa;
+}
+.dialog .panel-heading {
+  min-height: 54px;
+}
+.layer-panel {
+  padding: 16px;
+}
+.layer-panel > .panel-intro {
+  font-size: 11px;
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+.layer-summary {
+  gap: 0;
+  margin: 8px 0;
+}
+.layer-summary-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 12px 0;
+  gap: 4px 10px;
+}
+.layer-summary-row label {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 32px;
+  font-size: 12px;
+}
+.layer-summary-row label > svg {
+  color: var(--accent);
+  width: 17px;
+}
+.layer-summary-row label strong {
+  font-size: 10px;
+  color: var(--secondary);
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.layer-summary-row small {
+  grid-column: 1;
+  font-size: 10px;
+  color: var(--muted);
+  padding-right: 0;
+}
+.layer-summary-row [role='status'] {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  color: var(--secondary);
+}
+.layer-summary-row button {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  padding: 4px;
+  min-height: 28px;
+  width: 28px;
+  align-self: end;
+  justify-self: end;
+  background: transparent;
+  border: 0;
+}
+.layer-summary-row button svg {
+  width: 13px;
+}
+.layer-summary-row input[role='switch'] {
+  order: 5;
+  appearance: none;
+  width: 28px;
+  height: 16px;
+  border-radius: 20px;
+  background: #394452;
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.layer-summary-row input[role='switch']::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  top: 2px;
+  left: 2px;
+  border-radius: 50%;
+  background: #e7edf5;
+  transition: transform 130ms ease;
+}
+.layer-summary-row input[role='switch']:checked {
+  background: #3b7596;
+}
+.layer-summary-row input[role='switch']:checked::after {
+  transform: translateX(12px);
+}
+.layer-panel > details {
+  padding: 8px 0;
+  border: 0;
+}
+.app-shell .section-empty {
+  position: absolute;
+  top: 90px;
+  bottom: 120px;
+  left: 88px;
+  right: 80px;
+  margin: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 24px;
+  overflow: auto;
+}
+.timeline-panel {
+  position: absolute;
+  z-index: 4;
+  bottom: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(700px, calc(100% - 720px));
+  min-width: 430px;
+  max-height: 46vh;
+  overflow: auto;
+  padding: 10px 14px;
+  background: #10151ef5;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px #0003;
+  font-size: 11px;
+}
+.timeline-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 26px;
+}
+.timeline-strip time {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.timeline-strip input[type='range'] {
+  flex: 1;
+  min-width: 40px;
+  width: 100%;
+  accent-color: var(--accent);
+  padding: 0;
+}
+.timeline-strip .button {
+  font-size: 10px;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+.timeline-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.timeline-kind {
+  font-size: 10px;
+  color: var(--muted);
+}
+.timeline-panel .timeline-advanced {
+  padding: 0;
+  border: 0;
+}
+.timeline-advanced > summary {
+  font-size: 10px;
+  margin: 5px 0 0;
+}
+.timeline-advanced[open] > summary {
+  margin-bottom: 12px;
+}
+@keyframes panel-arrive {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+  }
+}
+@media (max-width: 1439px) {
+  .timeline-panel {
+    width: min(620px, calc(100% - 480px));
+    min-width: 0;
+  }
+  .timeline-kind {
+    display: none;
+  }
+  .app-shell .inspector {
+    width: 310px;
+    bottom: 156px;
+  }
+}
+@media (max-width: 1023px) {
+  .app-shell .topbar {
+    left: 12px;
+    right: 12px;
+  }
+  .app-shell .toolbar-workspace {
+    position: static;
+    transform: none;
+    margin-left: auto;
+  }
+  .app-shell .global-search {
+    width: 240px;
+  }
+  .app-shell .toolbar-actions {
+    margin-left: 0;
+  }
+  .timeline-panel {
+    width: calc(100% - 160px);
+  }
+  .app-shell .globe-legends {
+    left: 16px;
+    bottom: 25px;
+  }
+  .app-shell .workspace-footnote {
+    left: 16px;
+    bottom: 70px;
+    max-width: 160px;
+  }
+  .navigation-dialog .sidebar-content {
+    padding: 16px;
+  }
+  .navigation-dialog .nav-item {
+    width: 100%;
+  }
+}
+@media (max-width: 767px) {
+  .app-shell .topbar {
+    top: 10px;
+    height: 44px;
+  }
+  .app-shell .brand {
+    font-size: 16px;
+    padding: 5px;
+  }
+  .app-shell .brand-mark {
+    display: none;
+  }
+  .app-shell .toolbar-workspace {
+    display: none;
+  }
+  .app-shell .toolbar-actions {
+    margin-left: auto;
+  }
+  .app-shell .mobile-search {
+    display: inline-flex;
+  }
+  .data-mode-selector {
+    padding: 4px;
+    font-size: 10px;
+  }
+  .app-shell .floating-tools {
+    top: 72px;
+    right: 10px;
+  }
+  .app-shell .globe-controls {
+    top: 126px;
+    right: 10px;
+    max-height: calc(100% - 310px);
+  }
+  .app-shell .globe-controls .icon-button {
+    height: 36px;
+    width: 36px;
+  }
+  .app-shell .globe-help {
+    display: none;
+  }
+  .app-shell .globe-legends {
+    left: 10px;
+    bottom: 42px;
+    width: calc(100% - 20px);
+    max-height: 32vh;
+    padding: 5px 9px;
+  }
+  .app-shell .workspace-footnote {
+    left: 10px;
+    bottom: 78px;
+    max-width: calc(100% - 20px);
+  }
+  .workspace-footnote[open] {
+    max-height: 25vh;
+    overflow: auto;
+  }
+  .app-shell .cesium-host .cesium-viewer-bottom {
+    bottom: 0;
+    left: 10px;
+  }
+  .app-shell .data-attribution {
+    bottom: 11px;
+    left: 10px;
+    max-width: calc(100% - 20px);
+  }
+  .app-shell .globe-warning {
+    left: 10px;
+    top: 72px;
+    right: 66px;
+  }
+  .app-shell .selection-bar {
+    top: 72px;
+    left: 10px;
+    max-width: calc(100% - 80px);
+  }
+  .timeline-panel {
+    bottom: 122px;
+    width: calc(100% - 20px);
+    max-height: 42vh;
+    padding: 8px 10px;
+  }
+  .timeline-strip {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .timeline-strip input[type='range'] {
+    flex-basis: 50%;
+  }
+  .timeline-strip .timeline-indicator {
+    font-size: 9px;
+  }
+  .dialog {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 88px);
+    margin: auto 8px 36px;
+    border-radius: 16px;
+  }
+  .app-shell .section-empty {
+    inset: 76px 66px 180px 10px;
+    padding: 16px;
+  }
+  .app-shell .status-left {
+    gap: 6px;
+  }
+  .app-shell .status-right {
+    max-width: none;
+  }
+  .statusbar .coordinates {
+    display: none;
+  }
+  .app-shell #main-workspace > p[role='status'] {
+    left: 10px;
+    top: 72px;
+    max-width: calc(100% - 80px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+[data-motion='reduce'] *,
+[data-motion='reduce'] *::before,
+[data-motion='reduce'] *::after {
+  animation: none !important;
+  transition: none !important;
+}

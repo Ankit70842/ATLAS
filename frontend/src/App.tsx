@@ -73,18 +73,11 @@ function Dashboard() {
   const maritime = useMaritime()
   const seismic = useSeismic()
   const weather = useWeather()
-  const maritimeFeed = maritime?.enabled
-    ? maritime.snapshot?.source.demo
-      ? 'DEMO vessels'
-      : 'Maritime layer enabled'
-    : null
   const { preferences, storageAvailable, update, reset } = usePreferences()
   const { health, retry } = useBackendHealth()
-  const wide = useMediaQuery('(min-width: 1440px)')
   const desktop = useMediaQuery('(min-width: 1024px)')
   const compact =
-    preferences.sidebar === 'compact' ||
-    (preferences.sidebar === 'auto' && !wide)
+    preferences.sidebar === 'compact' || preferences.sidebar === 'auto'
   const [section, setSectionState] = useState<Section>('Global View')
   function setSection(next: Section) {
     setSelectingRegion(false)
@@ -179,9 +172,7 @@ function Dashboard() {
     setBookmarks(next)
     setStorageError(!saveLocations('atlas.bookmarks.v1', next))
   }
-  const [inspectorOpen, setInspectorOpen] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth >= 1440,
-  )
+  const [inspectorOpen, setInspectorOpen] = useState(false)
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       if (
@@ -215,6 +206,7 @@ function Dashboard() {
       onSearch={() => openOverlay('search')}
       onSettings={() => openOverlay('settings')}
       onLayers={() => openOverlay('layers')}
+      onAnalytics={() => openOverlay('region')}
       onCollapse={() =>
         update({ ...preferences, sidebar: compact ? 'expanded' : 'compact' })
       }
@@ -264,38 +256,12 @@ function Dashboard() {
         </div>
         <div className="toolbar-actions">
           <DataModeSelector />
-          <span className="feed-badge">
-            <span className="small-dot" />
-            {seismic?.feedLabel ??
-              weather?.feedLabel ??
-              maritimeFeed ??
-              (aircraft?.enabled
-                ? aircraft.snapshot?.source.demo
-                  ? 'DEMO aircraft'
-                  : aircraft.snapshot?.source.id === 'opensky' ||
-                      aircraft.snapshot?.source.id === 'adsblol'
-                    ? `${aircraft.snapshot.source.id} observations`
-                    : 'Aircraft source unchecked'
-                : 'Data feeds not connected')}
-          </span>
           <IconButton
             className="mobile-search"
             icon="search"
             label="Open global search"
             onClick={() => openOverlay('search')}
           />
-          <IconButton
-            icon="settings"
-            label="Open settings"
-            onClick={() => openOverlay('settings')}
-          />
-          <span
-            className="workspace-avatar"
-            title="Local workspace"
-            aria-label="Local workspace"
-          >
-            A
-          </span>
         </div>
       </header>
       <div className="workspace-body">
@@ -305,53 +271,24 @@ function Dashboard() {
           </aside>
         )}
         <main id="main-workspace" tabIndex={-1}>
-          <div className="workspace-toolbar">
-            <div className="workspace-breadcrumb">
-              <Icon name="globe" />
-              <span>Workspace</span>
-              <span>/</span>
-              <strong>{section}</strong>
-            </div>
-            <div className="workspace-tools">
-              <button
-                type="button"
-                className="tool-button"
-                onClick={() => openOverlay('region')}
-              >
-                Region analytics
-              </button>
-              <button
-                type="button"
-                className="tool-button"
-                onClick={() => openOverlay('layers')}
-              >
-                <Icon name="layers" />
-                <span>Layers</span>
-                <span className="tool-hint">
-                  {[aircraft, satellites, maritime, seismic]
-                    .filter((layer) => layer?.enabled)
-                    .reduce(
-                      (count, layer) => count + (layer?.visible.length ?? 0),
-                      0,
-                    )}{' '}
-                  objects
-                </span>
-              </button>
-              <span className="tool-separator" />
-              <IconButton
-                icon="panel"
-                label={inspectorOpen ? 'Hide inspector' : 'Open inspector'}
-                aria-expanded={inspectorOpen}
-                onClick={() => {
-                  setOverlay(null)
-                  setInspectorOpen(!inspectorOpen)
-                }}
-              />
-            </div>
+          <div className="workspace-tools floating-tools">
+            <IconButton
+              icon="panel"
+              label={inspectorOpen ? 'Hide inspector' : 'Open inspector'}
+              aria-expanded={inspectorOpen}
+              onClick={() => {
+                setOverlay(null)
+                setInspectorOpen(!inspectorOpen)
+              }}
+            />
           </div>
           <Viewport
+            onBasemap={() => openOverlay('settings')}
             imageryMode={
-              dataMode?.mode === 'offline' ? 'offline' : preferences.imagery
+              dataMode?.mode === 'offline' &&
+              (preferences.imagery === 'osm' || preferences.imagery === 'ion')
+                ? 'offline'
+                : preferences.imagery
             }
             region={region}
             regionFocus={regionFocus}
@@ -375,7 +312,10 @@ function Dashboard() {
             onLayers={() => openOverlay('layers')}
             onSearch={() => openOverlay('search')}
           />
-          <TimelinePanel reducedMotion={preferences.motion === 'reduce'} />
+          <TimelinePanel
+            reducedMotion={preferences.motion === 'reduce'}
+            expanded={section === 'Timeline'}
+          />
           {resultNotice && <p role="status">{resultNotice}</p>}
           {location && (
             <div className="selection-bar">
@@ -458,7 +398,12 @@ function Dashboard() {
         </Modal>
       )}
       {overlay === 'layers' && (
-        <Modal title="Intelligence layers" onClose={() => setOverlay(null)}>
+        <Modal
+          title="Intelligence layers"
+          className="layers-dialog"
+          modal={!desktop}
+          onClose={() => setOverlay(null)}
+        >
           <LayerPanel
             onSeismicLocate={(event) => {
               aircraft?.select(null)

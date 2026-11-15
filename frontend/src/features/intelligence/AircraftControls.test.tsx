@@ -96,7 +96,9 @@ it('refreshes manually, labels demo, preserves selection with updated details, f
     await click('Inspect DEMO101')
     expect(host.textContent).toContain('Stale observation')
     expect(host.textContent).toContain('230 m/s')
-    expect(host.textContent).toContain('Not available')
+    expect(host.querySelector('.aircraft-details')?.textContent).not.toContain(
+      'Not available',
+    )
     vi.mocked(fetch).mockResolvedValue({
       ok: true,
       json: async () => snapshot('DEMO102'),

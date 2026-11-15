@@ -1,5 +1,5 @@
 export type Preferences = {
-  imagery: 'offline' | 'osm' | 'ion'
+  imagery: 'offline' | 'blue-marble' | 'osm' | 'ion'
   sidebar: 'auto' | 'expanded' | 'compact'
   motion: 'system' | 'reduce'
   density: 'comfortable' | 'compact'
@@ -7,7 +7,7 @@ export type Preferences = {
 
 export const preferenceKey = 'atlas.preferences.v1'
 export const defaults: Preferences = {
-  imagery: 'offline',
+  imagery: 'blue-marble',
   sidebar: 'auto',
   motion: 'system',
   density: 'comfortable',
@@ -18,9 +18,12 @@ export function validatePreferences(value: unknown): Preferences {
   const record = value as Record<string, unknown>
   return {
     imagery:
-      record.imagery === 'osm' || record.imagery === 'ion'
+      record.imagery === 'offline' ||
+      record.imagery === 'osm' ||
+      record.imagery === 'ion' ||
+      record.imagery === 'blue-marble'
         ? record.imagery
-        : 'offline',
+        : defaults.imagery,
     sidebar:
       record.sidebar === 'expanded' || record.sidebar === 'compact'
         ? record.sidebar

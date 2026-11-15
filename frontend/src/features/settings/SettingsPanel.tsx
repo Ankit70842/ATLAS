@@ -20,8 +20,9 @@ export function SettingsPanel({
         <label htmlFor="imagery-preference">
           <strong>Globe basemap</strong>
           <span id="imagery-description">
-            Offline Earth always remains available. Online maps contact their
-            provider. Terrain remains a flat ellipsoid.
+            NASA Blue Marble is a static composite, not current imagery. Natural
+            Earth always remains available. Online maps contact their provider.
+            Terrain remains a flat ellipsoid.
           </span>
         </label>
         <select
@@ -35,6 +36,7 @@ export function SettingsPanel({
             })
           }
         >
+          <option value="blue-marble">Offline aerial · NASA Blue Marble</option>
           <option value="offline">Offline Earth · Natural Earth</option>
           <option
             value="osm"
@@ -81,7 +83,7 @@ export function SettingsPanel({
         <label htmlFor="sidebar-preference">
           <strong id="sidebar-label">Sidebar behavior</strong>
           <span id="sidebar-description">
-            Automatic adapts to your screen width.
+            Automatic uses a compact floating rail.
           </span>
         </label>
         <select

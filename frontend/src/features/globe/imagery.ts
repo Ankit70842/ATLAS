@@ -66,7 +66,7 @@ export function createImagery(
     base.show = true
     publish(
       'fallback',
-      `${message} ${localFailed ? 'Local imagery is also unavailable; showing the plain ellipsoid.' : 'Using offline Natural Earth.'} Select Offline Earth, then an online mode to retry.`,
+      `${message} ${localFailed ? 'Local imagery is also unavailable; showing the plain ellipsoid.' : 'Using offline Natural Earth.'} Select another basemap, then reselect to retry.`,
     )
   }
   const removeLocalError = local.errorEvent.addEventListener((error) => {
@@ -108,7 +108,7 @@ export function createImagery(
       selected,
       provider.errorEvent.addEventListener((error) => {
         error.retry = false
-        if (mode === selected) fallback('Online tiles unavailable.')
+        if (mode === selected) fallback('Selected imagery unavailable.')
         else {
           listeners.get(selected)?.()
           listeners.delete(selected)
@@ -157,7 +157,7 @@ export function createImagery(
       fallback('OpenStreetMap is disabled for this deployment.')
       return
     }
-    if (!navigator.onLine) {
+    if (selected !== 'blue-marble' && !navigator.onLine) {
       fallback('This browser is offline.')
       return
     }
@@ -176,7 +176,27 @@ export function createImagery(
       return
     }
     try {
-      if (selected === 'osm') {
+      if (selected === 'blue-marble') {
+        attach(
+          new UrlTemplateImageryProvider({
+            url: '/imagery/blue-marble.png',
+            tilingScheme: new GeographicTilingScheme({
+              numberOfLevelZeroTilesX: 1,
+              numberOfLevelZeroTilesY: 1,
+            }),
+            maximumLevel: 0,
+            tileWidth: 2048,
+            tileHeight: 1024,
+            enablePickFeatures: false,
+            credit: new Credit(
+              '<a href="https://svs.gsfc.nasa.gov/2915/">NASA/Goddard Space Flight Center Scientific Visualization Studio · Blue Marble · Reto Stöckli / NASA Earth Observatory</a>',
+              true,
+            ),
+          }),
+          selected,
+          version,
+        )
+      } else if (selected === 'osm') {
         const provider = new OpenStreetMapImageryProvider({
           url: 'https://tile.openstreetmap.org/',
           maximumLevel: 19,

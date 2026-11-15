@@ -152,21 +152,26 @@ it('selects a hidden local search result into its Inspector and camera without l
 
 it('expands and collapses navigation and persists the preference', async () => {
   await mount()
-  await click('Collapse sidebar')
   expect(
     container
       .querySelector('.sidebar-content')
       ?.classList.contains('is-compact'),
   ).toBe(true)
-  expect(JSON.parse(localStorage.getItem(preferenceKey)!)).toMatchObject({
-    sidebar: 'compact',
-  })
   await click('Expand sidebar')
   expect(
     container
       .querySelector('.sidebar-content')
       ?.classList.contains('is-compact'),
   ).toBe(false)
+  expect(JSON.parse(localStorage.getItem(preferenceKey)!)).toMatchObject({
+    sidebar: 'expanded',
+  })
+  await click('Collapse sidebar')
+  expect(
+    container
+      .querySelector('.sidebar-content')
+      ?.classList.contains('is-compact'),
+  ).toBe(true)
 })
 
 it('updates navigation active state and shows honest empty views', async () => {
@@ -222,11 +227,6 @@ it('opens search via keyboard, accepts and clears input, then restores focus', a
 
 it('exposes all five implemented layer controls', async () => {
   await mount()
-  expect(button('Aviation layer controls').disabled).toBe(false)
-  expect(button('Satellites layer controls').disabled).toBe(false)
-  expect(button('Maritime layer controls').disabled).toBe(false)
-  expect(button('Weather layer controls').disabled).toBe(false)
-  expect(button('Earthquakes layer controls').disabled).toBe(false)
   await click('Manage layers')
   expect(
     container.querySelector('.dialog-body')?.getAttribute('tabindex'),
@@ -254,7 +254,7 @@ it('loads supported preferences and applies settings and reset', async () => {
   expect(
     container.querySelector('.app-shell')?.getAttribute('data-motion'),
   ).toBe('reduce')
-  await click('Open settings')
+  await click('Settings')
   await select('imagery-preference', 'osm')
   expect(JSON.parse(localStorage.getItem(preferenceKey)!).imagery).toBe('osm')
   await select('density-preference', 'comfortable')
@@ -269,7 +269,7 @@ it('loads supported preferences and applies settings and reset', async () => {
   ).toBe(false)
   await click('Reset preferences')
   expect(JSON.parse(localStorage.getItem(preferenceKey)!)).toEqual({
-    imagery: 'offline',
+    imagery: 'blue-marble',
     sidebar: 'auto',
     motion: 'system',
     density: 'comfortable',
@@ -279,7 +279,7 @@ it('loads supported preferences and applies settings and reset', async () => {
 it('handles malformed stored JSON and unavailable storage without crashing', async () => {
   localStorage.setItem(preferenceKey, '{broken')
   await mount()
-  await click('Open settings')
+  await click('Settings')
   expect(container.textContent).toContain('storage is unavailable or invalid')
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new DOMException('Blocked')
@@ -311,7 +311,7 @@ it('remains usable after a backend failure and can recover', async () => {
   vi.mocked(fetch).mockRejectedValueOnce(new TypeError('Offline'))
   await mount()
   expect(container.textContent).toContain('Backend disconnected')
-  await click('Open settings')
+  await click('Settings')
   expect(container.querySelector('dialog[open]')).not.toBeNull()
   await cancel()
   await click('Check backend connection')
@@ -402,24 +402,48 @@ it('renders reusable inspector and search loading/error states without invented 
   )
 })
 
-it('reports an enabled maritime layer in global feed badges when aircraft is disabled', async () => {
+it('reports an enabled maritime layer in the source status when aircraft is disabled', async () => {
   await mount()
-  await click('Maritime layer controls')
+  await click('Manage layers')
   const toggle = container.querySelector<HTMLInputElement>(
     '[aria-label="Maritime layer"] input[role="switch"]',
   )!
   await act(async () => toggle.click())
-  expect(container.querySelector('.feed-badge')?.textContent).toContain(
-    'Maritime layer enabled',
-  )
   expect(container.querySelector('.feed-status')?.textContent).toContain(
     'Maritime layer enabled',
-  )
-  expect(container.querySelector('.tool-hint')?.textContent).toContain(
-    '0 objects',
   )
   await act(async () => toggle.click())
   expect(container.querySelector('.feed-status')?.textContent).toContain(
     'Feeds not connected',
   )
+})
+
+it('starts with a compact rail and collapsed Inspector, and opens analytics without replacing the viewer', async () => {
+  await mount()
+  expect(container.querySelector('.inspector')).toBeNull()
+  const viewer = container.querySelector('.cesium-host')
+  expect(
+    container
+      .querySelector('.sidebar-content')
+      ?.classList.contains('is-compact'),
+  ).toBe(true)
+  await click('Analytics')
+  expect(container.querySelector('dialog')?.textContent).toContain(
+    'Regional intelligence',
+  )
+  await cancel()
+  expect(container.querySelector('.cesium-host')).toBe(viewer)
+  await click('Manage layers')
+  expect(container.querySelector('.floating-dialog')).not.toBeNull()
+  expect(
+    container.querySelector('.layer-panel details')?.hasAttribute('open'),
+  ).toBe(false)
+  expect(
+    container.querySelectorAll('.layer-summary [role="switch"]'),
+  ).toHaveLength(5)
+  expect(container.querySelector('.cesium-host')).toBe(viewer)
+  await act(async () =>
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
+  )
+  expect(container.querySelector('dialog')).toBeNull()
 })

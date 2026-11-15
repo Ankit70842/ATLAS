@@ -6,32 +6,45 @@ export function Modal({
   children,
   onClose,
   className = '',
+  modal = true,
 }: {
   title: string
   children: ReactNode
   onClose: () => void
   className?: string
+  modal?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   useEffect(() => {
     const dialog = ref.current
     const previous = document.activeElement
-    dialog?.showModal()
+    if (modal) dialog?.showModal()
+    else dialog?.show()
+    const escape = (event: KeyboardEvent) => {
+      if (!modal && event.key === 'Escape') {
+        event.preventDefault()
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', escape)
     dialog?.querySelector<HTMLInputElement>('input[type="search"]')?.focus()
     return () => {
+      window.removeEventListener('keydown', escape)
       dialog?.close()
       if (previous instanceof HTMLElement && previous.isConnected)
         previous.focus()
     }
-  }, [])
+    // Opening owns focus; callback identity changes must not reopen the panel.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modal])
   return (
     <dialog
       ref={ref}
-      className={`dialog ${className}`}
+      className={`dialog ${!modal ? 'floating-dialog' : ''} ${className}`}
       aria-labelledby={titleId}
       onKeyDown={(event) => {
-        if (event.key !== 'Tab') return
+        if (!modal || event.key !== 'Tab') return
         const focusable = Array.from(
           event.currentTarget.querySelectorAll<HTMLElement>(
             'button:not(:disabled), input:not(:disabled), select:not(:disabled), summary, a[href], [tabindex="0"]',

@@ -12,11 +12,11 @@ describe('camera command planning', () => {
   it('zooms in and out within altitude limits', () => {
     expect(planCamera('zoom-in', HOME, null, false)).toEqual({
       kind: 'zoom',
-      distance: 5250000,
+      distance: HOME.altitude * 0.35,
     })
     expect(planCamera('zoom-out', HOME, null, false)).toEqual({
       kind: 'zoom',
-      distance: -7500000,
+      distance: -HOME.altitude * 0.5,
     })
     expect(
       planCamera('zoom-in', { ...HOME, altitude: MIN_ALTITUDE }, null, false),

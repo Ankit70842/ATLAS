@@ -24,13 +24,22 @@ describe('preference validation', () => {
       sidebar: 'compact',
       motion: 'reduce',
       density: 'compact',
-      imagery: 'offline',
+      imagery: 'blue-marble',
     })
   })
 })
 
-it('preserves opt-in imagery and defaults older stored preferences to offline', () => {
+it('preserves opt-in imagery and defaults older stored preferences to the bundled composite', () => {
   expect(validatePreferences({ imagery: 'osm' }).imagery).toBe('osm')
   expect(validatePreferences({ imagery: 'ion' }).imagery).toBe('ion')
-  expect(validatePreferences({ imagery: 'unknown' }).imagery).toBe('offline')
+  expect(validatePreferences({ imagery: 'unknown' }).imagery).toBe(
+    'blue-marble',
+  )
+})
+
+it('preserves explicit Natural Earth and NASA choices', () => {
+  expect(validatePreferences({ imagery: 'offline' }).imagery).toBe('offline')
+  expect(validatePreferences({ imagery: 'blue-marble' }).imagery).toBe(
+    'blue-marble',
+  )
 })

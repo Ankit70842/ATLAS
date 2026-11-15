@@ -12,6 +12,7 @@ import type { Region } from '../search/investigation'
 
 export function Viewport({
   imageryMode,
+  onBasemap,
   section,
   onLayers,
   onSearch,
@@ -27,6 +28,7 @@ export function Viewport({
   onRegion,
   onCancelRegion,
 }: {
+  onBasemap?: () => void
   imageryMode?: import('../globe/imageryConfig').ImageryMode
   section: Section
   onLayers: () => void
@@ -81,6 +83,7 @@ export function Viewport({
         }}
       >
         <GlobeViewer
+          onBasemap={onBasemap}
           imageryMode={imageryMode}
           region={region}
           regionFocus={regionFocus}
@@ -166,7 +169,8 @@ export function Viewport({
           · regional observations only
         </p>
       )}
-      <div className="workspace-footnote">
+      <details className="workspace-footnote">
+        <summary>Data limitations</summary>
         <span>
           <Icon name="info" />
           {section === 'Global View'
@@ -186,7 +190,7 @@ export function Viewport({
         <button type="button" className="text-button" onClick={onSearch}>
           Open search <Icon name="arrow" />
         </button>
-      </div>
+      </details>
     </section>
   )
 }

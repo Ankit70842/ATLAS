@@ -1,3 +1,4 @@
+import { Icon, type IconName } from '../../components/Icon'
 import { useAircraft } from '../intelligence/useAircraft'
 import { useSatellites } from '../intelligence/useSatellites'
 import { useMaritime } from '../intelligence/useMaritime'
@@ -54,6 +55,18 @@ export function LayerSummary() {
           state && (
             <section className="layer-summary-row" key={name}>
               <label>
+                <Icon
+                  name={
+                    (
+                      {
+                        Aircraft: 'plane',
+                        Satellites: 'satellite',
+                        Ships: 'ship',
+                        Earthquakes: 'seismic',
+                      } as Record<string, IconName>
+                    )[name]
+                  }
+                />
                 <input
                   type="checkbox"
                   role="switch"
@@ -83,9 +96,10 @@ export function LayerSummary() {
               {state.snapshot?.last_success_at && (
                 <small className="summary-updated">
                   Updated{' '}
-                  {new Date(
-                    state.snapshot.last_success_at,
-                  ).toLocaleTimeString()}
+                  {new Date(state.snapshot.last_success_at)
+                    .toISOString()
+                    .slice(11, 19)}{' '}
+                  UTC
                 </small>
               )}
               {state.error && <small role="alert">{state.error}</small>}
@@ -103,7 +117,7 @@ export function LayerSummary() {
                 }
                 onClick={() => void state.load(true)}
               >
-                Refresh
+                <Icon name="refresh" />
               </button>
             </section>
           ),
@@ -111,6 +125,7 @@ export function LayerSummary() {
       {weather && (
         <section className="layer-summary-row">
           <label>
+            <Icon name="weather" />
             <input
               type="checkbox"
               role="switch"
@@ -167,7 +182,7 @@ export function LayerSummary() {
             }
             onClick={weather.refresh}
           >
-            Refresh
+            <Icon name="refresh" />
           </button>
         </section>
       )}

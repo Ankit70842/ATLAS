@@ -47,6 +47,7 @@ export type GlobeHandle = {
     objects: import('../intelligence/api').IntelligenceObject[],
     selected: string | null,
     now: number,
+    smooth?: boolean,
   ) => void
   command: (command: CameraCommand, reducedMotion: boolean) => void
   locate?: (

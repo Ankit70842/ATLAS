@@ -87,14 +87,55 @@ function InspectorDetails({
             ? 'Selected aircraft'
             : 'Hidden by current filters'}
         </p>
+        <p className="inspector-source">Aircraft / {rows.Source}</p>
         <dl className="metadata">
-          {Object.entries(rows).map(([label, text]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{text}</dd>
-            </div>
-          ))}
+          {Object.entries(rows)
+            .filter(([label]) =>
+              [
+                'Position',
+                'Geometric altitude',
+                'Ground speed',
+                'True track',
+                'Observation age',
+                'Freshness',
+              ].includes(label),
+            )
+            .filter(([, text]) => text !== 'Not available')
+            .map(([label, text]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
         </dl>
+        <details>
+          <summary>Identity, observations & provenance</summary>
+          <dl className="metadata">
+            {Object.entries(rows)
+              .filter(
+                ([label]) =>
+                  ![
+                    'Position',
+                    'Geometric altitude',
+                    'Ground speed',
+                    'True track',
+                    'Observation age',
+                    'Freshness',
+                  ].includes(label),
+              )
+              .filter(([, text]) => text !== 'Not available')
+              .map(([label, text]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{text}</dd>
+                </div>
+              ))}
+          </dl>
+          <p>
+            Coverage may be incomplete or delayed. Markers show observations;
+            arrival transitions never predict future positions.
+          </p>
+        </details>
         {!data.snapshot?.source.demo && (
           <a
             href={
@@ -131,45 +172,6 @@ function InspectorDetails({
           Select an object in the global view to inspect its details here.
         </StateMessage>
       )}
-      <details open>
-        <summary>Object details</summary>
-        <dl className="metadata">
-          <div>
-            <dt>Identifier</dt>
-            <dd>—</dd>
-          </div>
-          <div>
-            <dt>Category</dt>
-            <dd>—</dd>
-          </div>
-          <div>
-            <dt>Position</dt>
-            <dd>Not available</dd>
-          </div>
-          <div>
-            <dt>Last updated</dt>
-            <dd>Not available</dd>
-          </div>
-        </dl>
-      </details>
-      <details open>
-        <summary>Source & attribution</summary>
-        <div className="source-empty">
-          <Icon name="info" />
-          <p>
-            No source selected.
-            <br />
-            <span>Attribution will appear with connected data.</span>
-          </p>
-        </div>
-      </details>
-      <div className="inspector-note">
-        <Icon name="lock" />
-        <span>
-          Object selection will become available when visualization layers are
-          connected.
-        </span>
-      </div>
     </div>
   )
 }
