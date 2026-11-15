@@ -362,3 +362,38 @@ def test_offline_weather_uses_expired_local_cache_without_calling_provider():
         service.fetch.assert_not_awaited()
 
     asyncio.run(run())
+
+
+def test_aisstream_service_error_reconnects_without_claiming_invalid_key(monkeypatch):
+    class Socket:
+        async def send(self, message):
+            pass
+
+        async def recv(self):
+            return '{"error":"Service temporarily unavailable"}'
+
+    class Connection:
+        async def __aenter__(self):
+            return Socket()
+
+        async def __aexit__(self, *args):
+            pass
+
+    provider = AISStreamProvider(
+        "private-test-key", lambda *args, **kwargs: Connection()
+    )
+    delays = []
+
+    async def sleep(delay):
+        delays.append(delay)
+        provider.lease = 0
+
+    monkeypatch.setattr("app.intelligence.aisstream.asyncio.sleep", sleep)
+
+    async def run():
+        provider.lease = time.monotonic() + 30
+        await provider.run()
+
+    asyncio.run(run())
+    assert delays == [2] and not provider.halted
+    assert provider.error == "aisstream_disconnected"

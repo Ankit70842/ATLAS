@@ -9,7 +9,7 @@ if not exist "%ATLAS_RUNTIME%" (
   pause
   exit /b 1
 )
-"%ATLAS_RUNTIME%" -c "import sys, fastapi, uvicorn, httpx, sgp4; assert sys.version_info[:2] == (3, 12)" >nul 2>&1
+"%ATLAS_RUNTIME%" -c "import sys, fastapi, uvicorn, httpx, sgp4, websockets; assert sys.version_info[:2] == (3, 12)" >nul 2>&1
 if errorlevel 1 (
   echo ATLAS: Missing dependencies or incompatible Python. Run Setup ATLAS.cmd.
   pause

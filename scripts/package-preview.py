@@ -9,7 +9,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "ATLAS-v0.1.0-Windows-Local-Preview"
+NAME = "ATLAS-v0.2.0-Windows-Local-Preview"
 REQUIRED_RELEASE_FILES = (
     "Setup ATLAS.cmd",
     "Start ATLAS.cmd",
@@ -60,6 +60,10 @@ def collect_files(root: Path) -> dict[str, bytes]:
         "backend/requirements-preview.txt",
         "docs/LOCAL-PREVIEW.md",
         "docs/RELEASE-v0.1.0.md",
+        "docs/RELEASE-v0.2.0.md",
+        "docs/LIVE-DATA.md",
+        "docs/screenshots/step16-live-globe.png",
+        "docs/screenshots/step16-live-layers.png",
         "docs/NOTICES.md",
         "docs/STEP15-REVIEW.md",
         ".env.example",

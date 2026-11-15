@@ -1,10 +1,10 @@
-# ATLAS v0.1.0 — Windows Local Preview
+# ATLAS v0.2.0 — Windows Local Preview
 
 ATLAS displays a Cesium Earth with aircraft, calculated satellite predictions,
 vessels, model weather and earthquakes, plus local search, Inspector, a shared
 UTC timeline, regional summaries and bounded CSV/GeoJSON exports.
 
-ATLAS v0.1.0 is a local preview, not an official monitoring, emergency warning or
+ATLAS v0.2.0 is a local preview, not an official monitoring, emergency warning or
 production intelligence service. It does not provide real-time global coverage.
 
 ## Start and stop
@@ -29,30 +29,32 @@ processes. A second launch reopens an identified existing preview. It never kill
 an unrelated application. To use another port, run `"Start ATLAS.cmd" --port 8002`.
 `--no-browser` suppresses browser opening. Closing the browser does not stop ATLAS.
 
-## Offline demo and configuration
+## Live, Demo, Offline and configuration
 
-Default launch explicitly selects synthetic fixtures for all five layers, disables
-OpenSky and remote place search, and serves bundled Natural Earth imagery. No paid
-account, network or credential is required after Python is installed and setup is
-complete. Enable layers in Layers. **Synthetic timeline demo** loads the bounded
-historical scenario. Coordinate search works offline; place-name geocoding requires
-optional server configuration. Demo data never represent actual tracked objects.
+Default startup chooses **Live** in the top toolbar's **Data** selector and loads
+keyless regional aircraft, CelesTrak satellite predictions and USGS earthquakes
+automatically. Camera weather requires the existing non-commercial-use confirmation.
+Ships are off initially and require a free AISStream key or authorized AISHub access.
+Provider failures show errors/stale data and never silently substitute fixtures.
 
-Settings persist in browser local storage for the same origin/port. Offline Earth
-is coarse (levels 0–2). Optional OpenStreetMap is an online street map, with visible
-credits, usage restrictions and no availability guarantee. It discloses viewed
-areas to its operator. Failed online imagery falls back to Natural Earth. No online
-tiles are bundled, prefetched or available for offline download. A saved online
-selection can make network requests on the next browser session; select Offline
-Earth for a wholly local session.
+Choose **Demo** to load explicitly synthetic fixtures with no external provider
+requests, including without Internet. Choose **Offline** for retained local actual
+data, local satellite calculations and Natural Earth imagery. Local HTTP still
+serves the application. Actual observations/weather are process-local, so Offline
+after restart may be empty. Use **Synthetic timeline demo** for the bounded shared
+historical scenario. Coordinate, bookmark and available-intelligence search work
+locally. Timeline **Live/current** chooses time, independently of the data mode.
 
-`"Start ATLAS.cmd" --live` uses explicitly configured shell environment variables.
-It does not load `.env` files. Read `.env.example` and the repository README before
-enabling any provider. Missing configuration leaves sources unavailable; failures
-never silently substitute demo data. This release build contains no ion token.
-Ion requires a separate rebuild with an appropriately restricted browser-public
-token; the reproducible release packaging command intentionally excludes tokens.
-Never put private credentials in `VITE_*` variables or frontend code.
+Mode/layer preferences persist per browser origin/port. Offline Earth is coarse
+(levels 0-2). Optional OpenStreetMap is a street map and discloses viewed areas to
+its operator. Online imagery is not bundled or downloadable. Offline mode forces
+local imagery even if an online basemap was saved. No Esri/Google imagery was added.
+
+[docs/LIVE-DATA.md](LIVE-DATA.md) explains provider access, quotas, limitations and
+secure shell configuration. The launcher does not load `.env` files. `--live` is
+accepted for backward compatibility; the selector now controls data modes. Restart
+after changing server credentials. Release builds contain no ion token or private
+configuration. Never put private credentials in `VITE_*` variables or frontend code.
 
 ## Data and export limits
 
@@ -72,6 +74,11 @@ validation do not replace independent review of exported data.
 ## Troubleshooting and security
 
 - Missing Python/dependencies: run setup with Windows x64 CPython 3.12 installed.
+- Setup `ensurepip` failure in a deeply nested folder: this Windows installation
+  may enforce the legacy path-length limit. Extract to a short writable location
+  (for example a short folder under your user profile), then rerun setup. Spaces
+  are supported; excessive total path length is a separate limitation. ATLAS does
+  not change system-wide long-path settings.
 - Missing requirements/wheelhouse: re-extract the complete corrected ZIP into a
   fresh writable folder, then run its Setup ATLAS.cmd. The bundled filename is
   `backend\requirements-preview.txt`; `backend\requirements-preview\.txt` is a
@@ -81,7 +88,7 @@ validation do not replace independent review of exported data.
   interpreter is generated during setup, rather than shipped inside the ZIP.
 - Port occupied: close your earlier ATLAS window or choose another port. No other
   processes are stopped. A live server already running is reused regardless of the
-  second launch's requested demo/live mode; stop it first to change configuration.
+  second launch's shell configuration; stop it first to change server credentials.
 - Missing build/assets: extract the full ZIP again; preserve `frontend/dist/cesium`.
 - Globe failure: check browser WebGL support, use Retry globe, and select Offline
   Earth. Missing local tiles leave an explicitly labelled ellipsoid.
@@ -97,4 +104,4 @@ user; it is not hardened for public hosting or hostile local software. Do not bi
 it publicly, proxy it to the Internet or treat it as a multi-user service.
 
 See `docs/NOTICES.md` for licensing and provider restrictions and
-`docs/RELEASE-v0.1.0.md` for verification and limitations.
+`docs/RELEASE-v0.2.0.md` for verification and limitations.

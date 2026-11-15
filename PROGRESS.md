@@ -1588,3 +1588,129 @@ Actual verification:
 Public licensing and other Step 15 limitations remain unchanged. A single focused
 repair commit records these changes; no release tag, GitHub release, push or next
 milestone is created. Working-tree status is reported at completion.
+
+## Step 16 - v0.2.0 live data local preview (2026-11-15)
+
+Started on clean `main` at `e04e922`. Preserved history and existing provider,
+timeline, search, Inspector, analytics, bookmarks, filtering and export boundaries.
+No push, tag, public release, project-license grant or next milestone was started.
+
+Implemented:
+
+- Persisted Live/Demo/Offline selector, independent of timeline Live/current, and
+  separate backend live/demo caches selected per local request. Live is the online
+  default; browser disconnect temporarily selects Offline. No silent synthetic
+  fallback. Legacy API callers retain their original environment-selected behavior.
+- Automatic independent startup for aircraft, CelesTrak Stations, past-24-hour USGS
+  earthquakes and appropriately configured camera weather. Ships are initially off
+  and explicitly require configuration. Persisted one-click switches, object
+  counts, source/update status and optional refresh in one compact manager; advanced
+  controls remain under a disclosure. Valid empty results are LIVE, not failures.
+- OpenSky-first regional aircraft when authorized/configured, with keyless adsb.lol
+  fallback. Four-degree camera-focus cells, 180 nautical-mile upstream radius and
+  clipping, 500-contact cap, three-minute minimum, 480/day local budget, bounded
+  Retry-After/exponential backoff and primary authentication hold. Correct metres,
+  m/s, heading, position time, registration/type and observation age. No military
+  classification, global coverage or invented flight paths. ODbL credit is visible.
+- CelesTrak's persisted two-hour guard and non-200 review halt remain; local SGP4
+  calculations and timeline predictions preserve element epochs/age. Only Stations
+  is currently supported. USGS refreshes every five minutes with its shared
+  one-minute upstream guard; 1/7/30-day windows, depth/magnitude filters and clustering
+  remain. No synthetic event is labelled USGS.
+- Camera focus debounces outside high-frequency React state. Weather uses cached
+  geographic cells and a ten-minute bounded cache, preserves the non-commercial
+  confirmation requirement, model-current provenance and controls. Explicit selected
+  coordinates remain pinned until Follow camera focus is chosen.
+- Optional server-side AISStream WebSocket with bounded region, frame/queue/contact
+  limits, MMSI/name/navigation normalization, deduplication, ten-minute expiry and
+  leased lifecycle. Reconnection backs off; rejected keys halt. Other service errors
+  reconnect without incorrectly declaring an invalid key. Disable/hide/history/mode
+  changes and backend shutdown close the owned connection. Existing AISHub remains.
+- Closer 15,000 km home view facing central Europe. Natural Earth, OSM and ion remain.
+  Esri reviewed and deferred: no unrestricted standalone authorization established.
+  No paid Google dependency, restricted tile download or online imagery bundling.
+- v0.2.0 launcher identity/default startup, pinned BSD `websockets==16.0` runtime
+  dependency and 19-wheel offline Windows bundle. All unrelated frontend dependency
+  lock entries exactly match the pre-Step-16 versions/metadata. Updated README,
+  LIVE-DATA, LOCAL-PREVIEW, NOTICES and release notes; two attributed review images.
+
+Verification actually executed (Node 22.19.0, Windows CPython 3.12.16):
+
+- Final frontend lint, strict typecheck, formatting, **179 tests / 32 files** and
+  production build passed. Meaningful new mode/automatic-loading/weather-debounce/
+  stale-response/pinned-selection regressions plus existing timeline/Inspector/
+  exports/camera/resource suites. Unit provider responses are mocked. Final shell
+  JS **356.81 kB / 108.42 kB gzip**; lazy Cesium **4253.18 kB / 1143.03 kB gzip**.
+  Existing >500 kB warning remains, without claiming a benchmarked speedup.
+- Backend full Ruff lint/format and **251 passed, 2 skipped**. Twenty live activation
+  cases cover regional fallback, bounds, quota/backoff, normalization, isolated modes,
+  cached Offline weather, AIS authentication/reconnection and shutdown. Skips are
+  existing Windows symlink privileges and opt-in native release execution; the latter
+  ran separately and passed. Two existing upstream deprecation warnings remain.
+- **15 final native release tests passed** against the rebuilt actual ZIP, extracted
+  outside the checkout into a short path containing spaces. Setup installed all
+  **19 pinned wheels with no downloads**, `pip check` passed, Start served production
+  HTML/JS/Natural Earth, and Ctrl+Break produced application-complete/process-finished
+  logs with the port free afterward. One earlier excessively deep QA path exceeded
+  Windows' legacy limit during ensurepip; documented short-path recovery without
+  changing system settings. An initial test-root-inside-repo assertion was corrected
+  by using an outside-repository path, as the existing native test requires.
+- Real production-preview HTTP/provider results, separately from unit mocks:
+  keyless adsb.lol yielded **154 regional aircraft** (later 155 and 150), CelesTrak
+  yielded **17 Stations predictions**, USGS yielded **185 earthquakes** (later 187),
+  and configured Open-Meteo yielded **one real model-current sample**. Initial Sahara
+  aircraft response legitimately contained zero records and was labelled LIVE/zero.
+  No initial manual layer refresh was needed. The packaged globe/manager screenshots
+  show real data, not fixtures. Weather confirmation was enabled only for QA.
+- CelesTrak was downloaded once during live checkout verification. The extracted
+  live checks carried that verified local cache/guard forward outside the ZIP to
+  honor the two-hour cooldown. No second download or guard bypass was claimed for
+  those packaged checks. Archive contains no orbital cache or raw live observations.
+- Installed Chrome against the launcher-served extraction: real aircraft focus and
+  canvas click reopened the Inspector with sourced details and age; missing maritime
+  key showed KEY REQUIRED. Explicit Demo loaded five synthetic layers and shared UTC
+  playback; Offline selection persisted across refresh. Real desktop/laptop/mobile
+  **1440x900, 1366x768, 390x844**, keyboard Escape/focus restoration, manager controls
+  and document overflow checks passed; screenshots inspected. Normal flows produced
+  zero console/page errors. No physical-mobile/cross-browser/screen-reader or CI claim.
+- Final packaged weather regression used explicitly labelled Demo with external
+  browser HTTPS blocked: 47.4/8.5 stayed pinned after the actual camera flight, and
+  Follow camera focus restored automatic sampling. Zero external requests and
+  console/page errors. First browser assertion had reached an older owned preview
+  reused on port 8002; verified its ancestry, stopped it, and verified exact final
+  served assets before the successful rerun. Playback-label/preference-init harness
+  assumptions were also corrected; no unresolved application failure remains.
+- Timers/controllers, camera-response discard, caches, counts and stream buffers are
+  bounded; no per-frame provider requests or extra viewers. No measured GPU/FPS/heap
+  or high-density performance claim. Existing real-data export restrictions remain.
+
+Limits: aircraft coverage/quotas vary; satellite positions are calculated, not direct
+observations; long USGS windows can truncate; weather is sparse model data with a
+retained non-commercial-use gate. AISStream/OpenSky/AISHub/ion authenticated success
+remains unverified without credentials. Offline observations/weather are process-local
+and may be empty after restart. Esri and public redistribution remain authorization/
+licensing decisions. Use a short writable Windows extraction path.
+
+Implementation commits: `2a4314f` (mode-isolated live services/providers), `61799ec`
+(automatic loading/manager) and `91e10c6` (pinned selected-weather locations). The final
+packaging/documentation commit records the service-error classification regression,
+lockfile metadata correction and verified release; its hash is in the completion report.
+Archive/checksum and final cleanup are recorded below after the documentation refresh.
+
+Final archive: `dist/ATLAS-v0.2.0-Windows-Local-Preview.zip`, **10,396,738 bytes**,
+**481 members**, 19 wheels. CRC, all manifest SHA256 entries and byte-identical
+repeat serialization passed. All **405 runtime files** exactly match the final
+native-tested extraction; only documentation/review images were refreshed afterward.
+Credential/private-key/cache exclusions passed. SHA256:
+`99fdb8354e42725247068f0e6d014f67d3fb6b774fc0e5c15ba29bb41ebed460`.
+
+Owned Chrome QA browsers closed in `finally`. Final owned server [31092] logged
+application-shutdown-complete/process-finished after Ctrl+Break; the 8002 listener
+was absent afterward. Earlier owned QA servers were stopped by verified ancestry;
+unrelated processes were not terminated. No new native default-browser tab was
+opened by these checks (`--no-browser` plus installed Chrome automation); readiness
+dispatch remains covered by existing launcher tests. Final documentation refresh
+also passed 14 package regressions and diff/whitespace review. Full suites were not
+repeated for documentation-only changes. Step 16 is complete in the documented
+provider-access scope; the next milestone remains unstarted. Final Git cleanliness
+and packaging commit hash are reported in the completion response.

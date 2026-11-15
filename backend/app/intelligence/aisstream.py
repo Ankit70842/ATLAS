@@ -150,11 +150,21 @@ class AISStreamProvider:
                         try:
                             data = json.loads(raw)
                             if data.get("error") or data.get("Error"):
-                                self.error, self.halted = (
-                                    "aisstream_authentication",
-                                    True,
+                                reason = str(
+                                    data.get("error") or data.get("Error")
+                                ).lower()
+                                if any(
+                                    word in reason
+                                    for word in ("key", "auth", "token", "unauthorized")
+                                ):
+                                    self.error, self.halted = (
+                                        "aisstream_authentication",
+                                        True,
+                                    )
+                                    return  # Never retry rejected credentials.
+                                raise ConnectionError(
+                                    "Stream service rejected subscription"
                                 )
-                                return  # Never retry rejected credentials.
                             if data.get("MessageType") == "SubscriptionConfirmation":
                                 self.confirmed, self.error, failures = True, None, 0
                                 continue

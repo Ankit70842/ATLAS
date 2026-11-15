@@ -1,33 +1,32 @@
 # ATLAS
 
-## v0.1.0 Windows Local Preview (Step 15)
+## v0.2.0 Windows Local Preview (Step 16)
 
 The production local preview is built with
 `backend\.venv\Scripts\python.exe scripts/package-preview.py` and written to
-`dist/ATLAS-v0.1.0-Windows-Local-Preview.zip`. Extract it, install Windows x64
+`dist/ATLAS-v0.2.0-Windows-Local-Preview.zip`. Extract it, install Windows x64
 CPython 3.12, run **Setup ATLAS.cmd** once (bundled wheels, no network download),
 then **Start ATLAS.cmd**. Node 22.17+ is needed only to build, not to run the ZIP.
 FastAPI serves the built frontend, Cesium assets and APIs together on loopback
-`127.0.0.1:8001`; no Vite server or second terminal is needed. Default startup uses
-explicit synthetic fixtures and offline imagery. Stop with Ctrl+C (or Ctrl+Break)
-in the launcher window. `--port 8002`, `--no-browser` and explicit `--live` shell
-configuration are supported. No private configuration is bundled.
+`127.0.0.1:8001`; no Vite server or second terminal is needed. Default startup selects Live data with automatic keyless aircraft, satellite
+and earthquake loading, and locally bundled imagery. Stop with Ctrl+C (or Ctrl+Break)
+in the launcher window. `--port 8002`, `--no-browser` and legacy `--live` compatibility are supported; modes are now selected in the UI. No private configuration is bundled.
 
 Setup and startup resolve quoted paths from their own extracted location, even
 when invoked from another working directory. Use the complete ZIP extraction;
 the requirements filename is `backend\requirements-preview.txt` (no separator
 before `.txt`). Missing setup files now produce an explicit extraction error.
 
-ATLAS v0.1.0 is a local preview, not an official monitoring, emergency warning or
+ATLAS v0.2.0 is a local preview, not an official monitoring, emergency warning or
 production intelligence service. It does not provide real-time global coverage.
 It is dependency-aware, not a self-contained desktop app. **Public redistribution
 needs an owner decision on the absent project license.** Nothing is published.
 
 See the [quick-start and troubleshooting](docs/LOCAL-PREVIEW.md),
-[release notes and verified limits](docs/RELEASE-v0.1.0.md),
+[release notes and verified limits](docs/RELEASE-v0.2.0.md),
 [security/performance review](docs/STEP15-REVIEW.md) and
 [provider/licensing notices](docs/NOTICES.md). Existing detailed provider setup
-below applies to optional `--live` operation; `.env` is not a backend config loader.
+below describes legacy APIs; [Live data](docs/LIVE-DATA.md) documents the current UI and per-request modes; `.env` is not a backend config loader.
 
 ATLAS is a global intelligence and geospatial monitoring platform in development.
 Steps 1–4 establish the engineering foundation, responsive dashboard and real
@@ -43,6 +42,33 @@ Step 14 adds opt-in detailed map imagery, offline fallback and globe/layer polis
 AI, databases and authentication remain future work. The default globe uses locally served imagery;
 the existing FastAPI endpoint reports backend health separately.
 
+## Live data and modes (Step 16)
+
+The top toolbar **Data** selector chooses Live, Demo or Offline, independently of
+UTC timeline Live/current. Aircraft, satellites, earthquakes and camera weather
+start automatically; ships remain off until configured. Mode and layer switches
+persist per browser origin. Failed Live providers never silently substitute fixtures.
+A valid empty response is LIVE with zero objects. Offline forces local imagery and
+uses retained local data; Demo uses separate explicitly synthetic fixtures.
+
+- Keyless: regional adsb.lol aircraft (OpenSky first when authorized/configured),
+  CelesTrak Stations predictions and USGS past-24-hour earthquakes.
+- Weather: Open-Meteo needs the existing non-commercial-use confirmation in the
+  backend shell. Camera updates are debounced and cached; manual locations remain.
+- Ships: configure `ATLAS_AISSTREAM_API_KEY` server-side, or retain authorized
+  AISHub configuration. Without configuration the UI states **API key required**.
+- See [provider access, rates, provenance and secure setup](docs/LIVE-DATA.md).
+  Esri imagery was reviewed and deferred pending suitable authorization.
+
+[Verified live globe](docs/screenshots/step16-live-globe.png) ·
+[Live layer manager](docs/screenshots/step16-live-layers.png)
+
+Earlier numbered provider sections below retain their original development
+context and legacy environment/API contracts. The mode-aware UI overrides legacy
+`off`/`demo` provider choices for its separate Live/Demo caches; original API calls
+without the mode header retain their behavior. Step 16 automatic loading supersedes
+those sections' manual-only UI descriptions. No backend `.env` loader was added.
+
 ## Current interface
 
 - Dark dashboard with an interactive 3D Earth, top toolbar and status bar.
@@ -52,7 +78,7 @@ the existing FastAPI endpoint reports backend health separately.
   Activity shows an honest informational empty state; Timeline opens the existing globe with shared playback controls.
 - Docked inspector on desktop; modal inspector drawer on tablet/mobile, with
   aircraft metadata, source attribution, observation timestamps and freshness.
-- Layer management with aircraft visibility, local filters and manual source status/refresh;
+- One five-layer manager with automatic loading, switches, counts, source status and optional refresh;
   all five intelligence layer controls are implemented with optional sources. Satellite predictions and maritime observations have independent filters and optional tracks/trails. Demo data are always labelled synthetic.
 - Geographic and available-intelligence search with offline coordinates, optional backend place search,
   `Ctrl+K` / `⌘K`, recents and saved locations.
@@ -61,7 +87,7 @@ the existing FastAPI endpoint reports backend health separately.
 - Backend checking/connected/disconnected states with a five-second timeout and
   manual retry. Status reflects the last health check, not continuous availability.
   The frontend remains usable without the backend. Aircraft source status reflects
-  manual checks and distinguishes demo, configured, stale and unavailable states.
+  real provider results and distinguishes Live, Demo, Offline, loading, stale and unavailable states.
 
 Desktop uses expanded navigation from 1440px; laptops use a compact rail by default.
 Below 1024px navigation and the inspector use keyboard-accessible dialogs. Mobile
@@ -112,7 +138,7 @@ not available for verification; the no-token path is fully browser-verified.
 | Mouse wheel / pinch where supported | Zoom |
 | Ctrl + drag / middle drag | Tilt and change orientation |
 | Zoom in / out buttons | Brief 0.28-second flights; bounded zoom, 1.5 km to 60,000 km camera limits |
-| Home view | Deterministic 25° E, 20° N, 20,000 km altitude, north-up |
+| Home view | Deterministic 8° E, 47° N, 15,000 km altitude, north-up |
 | Reset view over current location | Global altitude and down-facing orientation over the picked center |
 | North-up orientation | Preserve camera position/altitude/pitch and orient north |
 

@@ -1,0 +1,102 @@
+# ATLAS v0.2.0 — Live data local preview
+
+Step 16 adds persisted Live/Demo/Offline modes, independent automatic layer startup,
+a compact five-layer manager, regional aircraft fallback, camera-focused weather
+and optional server-side AISStream. The home globe now faces central Europe at
+15,000 km. Existing search, timeline, Inspector, analytics, exports, clustering,
+filters, bookmarks and offline Natural Earth remain.
+
+No tag, public release, push, new project license, Google map dependency or bundled
+live dataset is part of this delivery. The absent project-wide license remains an
+owner decision before public redistribution. Provider terms remain independent.
+
+Read [LIVE-DATA.md](LIVE-DATA.md) for access/coverage/quota details and secure
+weather/AISStream configuration. Read [LOCAL-PREVIEW.md](LOCAL-PREVIEW.md) for
+Windows setup/start/stop instructions. Setup installs 19 pinned runtime wheels
+offline; Windows x64 CPython 3.12 is still required. Node 22.17+ is build-only.
+
+Live aircraft (adsb.lol), CelesTrak stations and USGS need no key within provider
+limits. Weather needs the retained non-commercial-use confirmation; no key is
+needed for that eligible free API. Ships need a free AISStream key or authorized
+AISHub account. OpenSky needs its existing license/OAuth configuration. No
+authenticated OpenSky, AISStream, AISHub or ion success is claimed without access.
+Esri was investigated and deferred because unrestricted authorization was not
+established. All real-data export holds remain except the existing USGS allowance.
+
+## Verification evidence
+
+- Frontend: final lint, strict TypeScript, formatting, **179 tests / 32 files**,
+  and production build. Unit providers are mocked. The selected-weather-location
+  regression also passed in the actual packaged browser: explicit coordinates
+  remained pinned after the camera flight; Follow camera focus restored sampling.
+- Backend: final full **251 passed / 2 skipped**, including **20 live-activation
+  cases** and the service-error reconnect regression. Ruff lint/format and `pip check`
+  passed. Existing Starlette/httpx and AnyIO deprecation warnings remain visible.
+- Actual production ZIP extracted to a new path containing spaces. Setup installed
+  all **19 wheels offline**, manifest SHA256/ZIP CRC checks passed, and the actual
+  extracted Start launcher served the production frontend and Cesium assets.
+  The final rebuilt ZIP passed **15 native release tests**, including actual
+  offline setup, `pip check`, production assets, graceful shutdown and a free port.
+- Installed Chrome against that extraction, without manually refreshing layers:
+  **154 regional aircraft, 17 satellite predictions, 185 earthquakes and one
+  Open-Meteo model sample**. Counts naturally vary; a later aircraft check returned
+  155. These were actual provider responses, not intercepted fixtures. Weather was
+  enabled only in the non-commercial QA process. The initial Sahara test returned
+  a legitimate empty aircraft result and correctly showed LIVE/zero.
+  The later final visual snapshot showed **150 aircraft / 17 satellites / 187
+  earthquakes / one model sample**, with source attribution visible.
+- CelesTrak was downloaded once into the checkout (17 real Stations predictions).
+  The extracted-package check carried that local cache/guard forward, outside the
+  ZIP, to honor the two-hour upstream cooldown. Packaged predictions used those
+  real elements; no second download or guard bypass is claimed.
+- Real aircraft focus and **canvas click** reopened its Inspector with identifier,
+  callsign, source, observation age, altitude, speed, heading and vertical rate.
+  Missing ship key displayed KEY REQUIRED. Explicit Demo loaded all five synthetic
+  layers; shared UTC playback worked. Offline selection persisted across reload.
+- Desktop/laptop/mobile **1440x900, 1366x768, 390x844**: compact manager, one-click
+  switches, disabled Offline refresh, keyboard Escape/focus return and no document
+  overflow. Screenshots were inspected. No normal-flow page/console errors.
+  Two harness assumptions were corrected (Pause playback label and an init script
+  resetting preferences on reload); these were not application failures.
+  Final weather verification blocked external browser HTTPS and used explicitly
+  labelled Demo data, with zero external requests or console/page errors. Its
+  first assertion reached an older owned preview because the launcher reused the
+  occupied port; stopping that server and checking the exact served build resolved
+  the harness error. No weather-pin failure remains in the rebuilt application.
+- Resource bounds are implemented: camera-cell debounce, shared provider
+  cooldowns/locks, periodic refresh cancellation, 32 weather cache cells, bounded
+  aircraft/satellite/event/contact counts, WebSocket frame/queue caps and leased
+  shutdown. No measured speedup or GPU/FPS/heap benchmark is claimed.
+- Shell bundle **356.81 kB / 108.42 kB gzip**, lazy Cesium **4253.18 kB /
+  1143 kB gzip**; the existing >500 kB warning remains unsuppressed.
+
+[Verified live globe](screenshots/step16-live-globe.png) ·
+[Compact live layer manager](screenshots/step16-live-layers.png)
+
+See the repository's PROGRESS.md for final archive/shutdown and commit details. No
+remote CI, authenticated ship/OpenSky/ion or public-release verification is implied.
+
+## Remaining limits
+
+- Aircraft are regional observations refreshed conservatively, not worldwide
+  radar coverage or smooth invented flight paths. IP quotas are shared by other
+  applications; multiple backend processes must respect the same allowance.
+- Only CelesTrak Stations is currently supported. Predictions depend on orbital
+  element age; the persisted guard and non-200 review halt remain in force.
+- Earthquakes are latest catalog revisions, capped at 1000 events. A successful
+  empty result is valid; long windows can truncate.
+- Weather is a small set of model-current estimates. No live weather historical
+  archive, forecast animation or continuous global weather raster is provided.
+- AISStream was implemented against official documentation and tested with mock
+  streams. Real ships/authentication/reconnect require a user-provided key.
+  Metadata unavailable in position reports remains unknown.
+- Offline retained observations/weather are process-local and can be empty after
+  restart. Demo remains an explicit synthetic choice; no service worker is added.
+- Production Cesium remains a large lazy chunk; its existing build-size warning
+  remains visible. No GPU/FPS/memory benchmark or high-density stress claim.
+- This is a loopback-only personal preview, not a production monitoring, emergency
+  warning or navigation service. No cross-browser/physical-mobile/screen-reader
+  verification or remote-CI result is claimed.
+- Deep extraction paths can exceed this Windows machine's legacy path-length
+  limit during Python ensurepip. Use a short writable extraction path; spaces are
+  supported. System settings are unchanged.
