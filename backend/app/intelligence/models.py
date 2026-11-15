@@ -40,6 +40,7 @@ class IntelligenceObject(BaseModel):
     metadata: dict[str, JsonValue] = Field(default_factory=dict, max_length=32)
     aircraft: "AircraftDetails | None" = None
     satellite: "SatelliteDetails | None" = None
+    maritime: "MaritimeDetails | None" = None
 
     @model_validator(mode="after")
     def aircraft_category(self):
@@ -47,6 +48,9 @@ class IntelligenceObject(BaseModel):
             raise ValueError("Aircraft details require aircraft category")
         if self.satellite is not None and self.category != Category.satellite:
             raise ValueError("Satellite details require satellite category")
+        if self.maritime is not None:
+            if self.category != Category.maritime or self.id != self.maritime.mmsi:
+                raise ValueError("Maritime identity must match MMSI and category")
         return self
 
     @field_validator("longitude")
@@ -98,6 +102,48 @@ class SatelliteDetails(BaseModel):
     @classmethod
     def utc(cls, value: datetime) -> datetime:
         return value.astimezone(UTC)
+
+
+class MaritimeDetails(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    # Accept the nine-digit AIS identity space, including leading-zero identities;
+    # individual AIS MMSI classes and claimed registry allocation are not verified.
+    mmsi: str = Field(pattern=r"^[0-9]{9}$")
+    vessel_name: str | None = Field(default=None, min_length=1, max_length=200)
+    imo: str | None = Field(default=None, pattern=r"^[0-9]{7}$")
+    callsign: str | None = Field(default=None, max_length=32)
+    vessel_type: int | None = Field(default=None, strict=True, ge=1, le=99)
+    course_deg: Number | None = Field(default=None, ge=0, lt=360)
+    true_heading_deg: Number | None = Field(default=None, ge=0, lt=360)
+    navigation_status: int | None = Field(default=None, strict=True, ge=0, le=14)
+    destination: str | None = Field(default=None, max_length=200)
+    # AIS ETA has no year; do not manufacture a complete date.
+    eta_utc: str | None = Field(
+        default=None, pattern=r"^[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$"
+    )
+
+    @field_validator("mmsi")
+    @classmethod
+    def nonzero_mmsi(cls, value):
+        if value == "000000000":
+            raise ValueError("MMSI is unavailable")
+        return value
+
+    @field_validator("imo")
+    @classmethod
+    def imo_checksum(cls, value):
+        if value and sum(
+            int(n) * w for n, w in zip(value[:6], range(7, 1, -1), strict=True)
+        ) % 10 != int(value[-1]):
+            raise ValueError("Invalid IMO checksum")
+        return value
+
+    @field_validator("eta_utc")
+    @classmethod
+    def eta(cls, value):
+        if value:
+            datetime.strptime("2000-" + value, "%Y-%m-%d %H:%M")
+        return value
 
 
 class SourceStatus(BaseModel):
