@@ -1,0 +1,81 @@
+.regional-panel {
+  display: grid;
+  padding: var(--s5);
+  gap: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.regional-panel fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: var(--s3);
+  margin: 0;
+}
+.region-bounds input,
+.search-panel select {
+  min-height: var(--control);
+  padding: var(--s2);
+  color: inherit;
+  background: var(--elevated);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.regional-panel p {
+  color: var(--secondary);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin: 0.25rem 0;
+}
+.region-bounds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.region-bounds label {
+  display: grid;
+  gap: 0.3rem;
+  text-transform: capitalize;
+}
+.region-bounds input {
+  width: 100%;
+  min-width: 0;
+}
+.region-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.region-summary {
+  display: grid;
+  gap: 0.5rem;
+}
+.region-summary section {
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.region-summary h4 {
+  margin: 0;
+  text-transform: capitalize;
+}
+.search-panel select {
+  width: 100%;
+  margin: 0.5rem 0;
+}
+.location-result span {
+  overflow-wrap: anywhere;
+}
+.region-drawing {
+  pointer-events: none;
+  position: absolute;
+  top: 3.5rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  z-index: 3;
+  background: #101b29;
+  padding: 0.75rem;
+  border: 1px solid #4dd9ed;
+}
+.region-drawing button {
+  pointer-events: auto;
+}

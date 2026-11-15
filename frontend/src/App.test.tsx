@@ -11,9 +11,9 @@ describe('foundation page', () => {
     expect(html).toContain('Interactive 3D Earth')
   })
 
-  it('clearly states that future functionality is unavailable', () => {
+  it('clearly states source requirements and the available investigation scope', () => {
     expect(renderToStaticMarkup(<App />)).toContain(
-      'Aircraft observations require an enabled layer and configured source. Investigations remain unavailable.',
+      'Aircraft observations require an enabled layer and configured source. Regional investigations use available retained data only.',
     )
   })
 })

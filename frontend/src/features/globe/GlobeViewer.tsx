@@ -12,16 +12,36 @@ import type { Location } from '../search/locations'
 import { useMaritime } from '../intelligence/useMaritime'
 import { useSatellites } from '../intelligence/useSatellites'
 import { useAircraft } from '../intelligence/useAircraft'
+import type { Region } from '../search/investigation'
 
 export function GlobeViewer({
   reducedMotion,
   location,
   onAircraftSelect,
+  region,
+  regionFocus,
+  selectingRegion,
+  onRegion,
+  onCancelRegion,
 }: {
   reducedMotion: boolean
   location?: Location | null
   onAircraftSelect?: () => void
+  region?: Region | null
+  regionFocus?: number
+  selectingRegion?: boolean
+  onRegion?: (region: Region) => void
+  onCancelRegion?: () => void
 }) {
+  const regionState = useRef({
+    region,
+    selectingRegion,
+    onRegion,
+    onCancelRegion,
+  })
+  useEffect(() => {
+    regionState.current = { region, selectingRegion, onRegion, onCancelRegion }
+  }, [region, selectingRegion, onRegion, onCancelRegion])
   const seismic = useSeismic()
   const seismicRef = useRef(seismic)
   useEffect(() => {
@@ -75,6 +95,35 @@ export function GlobeViewer({
   const systemMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const pendingLocation = useRef(location)
   const motion = useRef(reducedMotion || systemMotion)
+  useEffect(() => {
+    handle.current?.region?.(region ?? null, false, motion.current)
+  }, [region])
+  useEffect(() => {
+    if (regionFocus)
+      handle.current?.region?.(
+        regionState.current.region ?? null,
+        true,
+        motion.current,
+      )
+  }, [regionFocus])
+  useEffect(() => {
+    handle.current?.selectRegion?.(
+      selectingRegion ? (value) => regionState.current.onRegion?.(value) : null,
+    )
+    if (!selectingRegion) return
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        regionState.current.onCancelRegion?.()
+      }
+    }
+    window.addEventListener('keydown', escape)
+    return () => {
+      window.removeEventListener('keydown', escape)
+      handle.current?.selectRegion?.(null)
+    }
+  }, [selectingRegion])
   useEffect(() => {
     motion.current = reducedMotion || systemMotion
   }, [reducedMotion, systemMotion])
@@ -150,6 +199,16 @@ export function GlobeViewer({
         if (controller.signal.aborted) globe?.destroy()
         else {
           handle.current = globe ?? null
+          globe?.region?.(
+            regionState.current.region ?? null,
+            false,
+            motion.current,
+          )
+          globe?.selectRegion?.(
+            regionState.current.selectingRegion
+              ? (value) => regionState.current.onRegion?.(value)
+              : null,
+          )
           globe?.seismic?.(
             seismicRef.current?.visible ?? [],
             seismicRef.current?.selected ?? null,
@@ -206,11 +265,23 @@ export function GlobeViewer({
     setAttempt((value) => value + 1)
   }
   function command(value: CameraCommand) {
+    if (selectingRegion) return
     handle.current?.command(value, reducedMotion || systemMotion)
   }
   return (
     <div className="globe-root" aria-label="Interactive 3D Earth">
       <div ref={container} className="cesium-host" />
+      {selectingRegion && (
+        <div className="region-drawing" role="status">
+          Select two opposite corners on the Earth. The shorter longitude span
+          is used; use manual bounds for spans over 180°. Camera controls are
+          paused.{' '}
+          <button className="button secondary" onClick={onCancelRegion}>
+            Cancel region selection
+          </button>{' '}
+          Escape cancels.
+        </div>
+      )}
       {status.kind === 'loading' && (
         <div className="globe-message">
           <StateMessage

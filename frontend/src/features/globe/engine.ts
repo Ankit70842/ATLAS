@@ -1,5 +1,6 @@
 import { createSeismicLayer, preferredSeismicPick } from './seismicLayer'
 import { createWeatherLayer } from './weatherLayer'
+import { createRegionLayer } from './regionLayer'
 import {
   Viewer,
   UrlTemplateImageryProvider,
@@ -199,6 +200,8 @@ export async function createGlobe(
     cleanups.push(() => clearTimeout(telemetryTimer))
     cleanups.push(camera.changed.addEventListener(schedule))
     const handler = new ScreenSpaceEventHandler(scene.canvas)
+    const region = createRegionLayer(active)
+    cleanups.push(() => region.destroy())
     const aircraft = createAircraftLayer(active.entities, () =>
       scene.requestRender(),
     )
@@ -218,6 +221,7 @@ export async function createGlobe(
     )
     cleanups.push(() => vessels.destroy())
     handler.setInputAction((event: { position: Cartesian2 }) => {
+      if (region.pick(event.position)) return
       const picks = scene.drillPick(event.position, 8)
       const cluster = preferredSeismicPick(
         picks.map((picked) => seismic?.pick(picked?.id) ?? null),
@@ -362,6 +366,8 @@ export async function createGlobe(
     cleanups.push(() => signal.removeEventListener('abort', destroy))
     return {
       destroy,
+      region: region.update,
+      selectRegion: region.select,
       seismic: (events, selected) => {
         if (destroyed || failed) return
         if (events.length === 0) {

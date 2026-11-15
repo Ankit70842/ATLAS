@@ -11,6 +11,7 @@ export function useWeatherState() {
   const [regional, setRegional] = useState(false)
   const [opacity, setOpacity] = useState(0.7)
   const [location, setLocation] = useState<Location | null>(null)
+  const [inspectionLocation, inspectLocation] = useState<Location | null>(null)
   const [data, setData] = useState<WeatherResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -111,7 +112,10 @@ export function useWeatherState() {
                 : 'Weather source unavailable/unchecked'
       : null,
     enabled,
+    inspectionLocation,
+    inspectLocation,
     setEnabled: (next: boolean) => {
+      inspectLocation(null)
       setNow(Date.now())
       setData(null)
       setError('')
@@ -126,6 +130,7 @@ export function useWeatherState() {
     setOpacity,
     location,
     setLocation: (next: Location) => {
+      inspectLocation(null)
       setRegional(overlay)
       setData(null)
       setError('')

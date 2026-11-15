@@ -7,6 +7,8 @@ import App from '../App'
 import { preferenceKey } from '../lib/preferences'
 import { InspectorContent } from '../features/inspector/Inspector'
 import { SearchPanel } from '../features/search/SearchPanel'
+import { aircraftFixture } from '../features/intelligence/aircraftFixture'
+import { createGlobe } from '../features/globe/engine'
 
 let container: HTMLDivElement
 let root: Root
@@ -50,6 +52,93 @@ async function cancel() {
       .dispatchEvent(new Event('cancel', { bubbles: false, cancelable: true })),
   )
 }
+
+it('selects a hidden local search result into its Inspector and camera without leaving history, then reports a time gap', async () => {
+  const at = Date.parse(aircraftFixture.observed_at)
+  const locate = vi.fn()
+  vi.mocked(createGlobe).mockImplementation(async (_container, options) => {
+    options.onStatus({ kind: 'ready' })
+    return { command: vi.fn(), destroy: vi.fn(), locate }
+  })
+  vi.mocked(fetch).mockImplementation(
+    async (url) =>
+      ({
+        ok: true,
+        json: async () =>
+          String(url).includes('/timeline/history')
+            ? {
+                observations: [
+                  {
+                    kind: 'synthetic',
+                    object: aircraftFixture,
+                    ingested_at: null,
+                  },
+                ],
+                events: [],
+                weather: null,
+                sources: [],
+                demo: true,
+                truncated: false,
+                catalog_note: 'Latest revisions',
+                retrieved_at: aircraftFixture.observed_at,
+                start: aircraftFixture.observed_at,
+                end: new Date(at + 900000).toISOString(),
+              }
+            : { status: 'ok' },
+      }) as Response,
+  )
+  await mount()
+  await click('Synthetic timeline demo')
+  await click('Open global search')
+  await act(async () => {
+    const scope = container.querySelector<HTMLSelectElement>(
+      '[aria-label="Search scope"]',
+    )!
+    scope.value = 'intelligence'
+    scope.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  await act(async () => {
+    const input = container.querySelector<HTMLInputElement>(
+      'input[type="search"]',
+    )!
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value',
+    )!.set!.call(input, 'demo101')
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await act(async () =>
+    container
+      .querySelector('.search-panel form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })),
+  )
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('.location-result')!.click(),
+  )
+  expect(container.querySelector('.inspector h3')?.textContent).toBe('DEMO101')
+  expect(container.textContent).toContain('DEMO historical')
+  expect(container.textContent).toContain('hidden by layer visibility')
+  expect(locate).toHaveBeenCalledWith(
+    expect.objectContaining({
+      latitude: aircraftFixture.latitude,
+      longitude: aircraftFixture.longitude,
+    }),
+    false,
+  )
+  await act(async () => {
+    const slider = container.querySelector<HTMLInputElement>(
+      'input[type="range"]',
+    )!
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value',
+    )!.set!.call(slider, String(at + 300000))
+    slider.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  expect(container.textContent).toContain(
+    'Selected entity has no data at the selected time',
+  )
+})
 
 it('expands and collapses navigation and persists the preference', async () => {
   await mount()

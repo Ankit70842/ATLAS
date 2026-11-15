@@ -2,8 +2,14 @@
 import { weatherCondition, weatherFreshness } from '../intelligence/weather'
 export function WeatherInspector() {
   const weather = useWeather()
-  if (!weather?.enabled || !weather.location) return null
-  const { data, location } = weather
+  const location = weather?.inspectionLocation ?? weather?.location
+  if (
+    !weather ||
+    (!weather.enabled && !weather.inspectionLocation) ||
+    !location
+  )
+    return null
+  const { data } = weather
   const distance = (p: { latitude: number; longitude: number }) =>
     (p.latitude - location.latitude) ** 2 +
     Math.min(

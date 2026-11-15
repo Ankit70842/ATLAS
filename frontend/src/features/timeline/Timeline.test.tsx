@@ -23,6 +23,8 @@ import { vesselFixture } from '../intelligence/vesselFixture'
 import { satelliteFixture } from '../intelligence/satelliteFixture'
 import { seismicFixture } from '../intelligence/seismicFixture'
 import { aircraftKey } from '../intelligence/aircraft'
+import { useInvestigation } from '../search/useInvestigation'
+import { summarize, searchResults } from '../search/investigation'
 
 const at = Date.parse(aircraftFixture.observed_at)
 const history: History = {
@@ -50,7 +52,9 @@ let maritime: NonNullable<ReturnType<typeof useMaritime>>
 let satellites: NonNullable<ReturnType<typeof useSatellites>>
 let seismic: NonNullable<ReturnType<typeof useSeismic>>
 let weather: NonNullable<ReturnType<typeof useWeather>>
+let investigation: ReturnType<typeof useInvestigation>
 function Probe() {
+  const investigationValue = useInvestigation()
   const timelineValue = useTimeline()!
   const aircraftValue = useAircraft()!
   const maritimeValue = useMaritime()!
@@ -64,6 +68,7 @@ function Probe() {
     satellites = satellitesValue
     seismic = seismicValue
     weather = weatherValue
+    investigation = investigationValue
   })
   return (
     <>
@@ -132,6 +137,132 @@ afterEach(async () => {
 async function enter() {
   await act(async () => timeline.load(true))
 }
+
+it('derives cross-layer regional counts, filters and search from the shared clock without filling historical gaps', async () => {
+  const world = { south: -90, north: 90, west: -180, east: 180 }
+  await enter()
+  await act(async () => {
+    aircraft.toggle(true)
+    maritime.toggle(true)
+    satellites.toggle(true)
+    seismic.toggle(true)
+  })
+  await act(async () => vi.advanceTimersByTime(200))
+  expect(summarize(investigation.rows, world, 'aircraft')).toEqual({
+    total: 1,
+    filtered: 1,
+    visible: 1,
+  })
+  expect(searchResults(investigation.rows, 'demo101')[0]?.demo).toBe(true)
+  expect(
+    investigation.rows.find((r) => r.category === 'satellite'),
+  ).toMatchObject({
+    timeKind: 'prediction',
+    timestamp: new Date(at).toISOString(),
+    elementEpoch: satelliteFixture.satellite!.element_epoch,
+  })
+  await act(async () => {
+    aircraft.setFilters({ ...aircraft.filters, callsign: 'absent' })
+    maritime.toggle(false)
+  })
+  expect(summarize(investigation.rows, world, 'aircraft')).toEqual({
+    total: 1,
+    filtered: 0,
+    visible: 0,
+  })
+  expect(summarize(investigation.rows, world, 'maritime')).toEqual({
+    total: 1,
+    filtered: 1,
+    visible: 0,
+  })
+  await act(async () => timeline.seek(at + 5 * 60000))
+  expect(
+    investigation.rows.filter(
+      (r) => r.category === 'aircraft' || r.category === 'maritime',
+    ),
+  ).toHaveLength(0)
+  expect(
+    investigation.rows.find((r) => r.category === 'seismic')?.timestamp,
+  ).toBe(aircraftFixture.observed_at)
+  expect(
+    investigation.layers.find((l) => l.category === 'weather')?.status,
+  ).toBe('Unavailable')
+  expect(
+    vi
+      .mocked(fetch)
+      .mock.calls.every(
+        ([url]) =>
+          !String(url).includes('refresh') &&
+          !String(url).includes('weather/query'),
+      ),
+  ).toBe(true)
+})
+
+it('includes genuine synthetic weather validity only within its timestamped interval', async () => {
+  const weatherHistory = {
+    ...history,
+    weather: {
+      demo: true,
+      status: 'ready',
+      error: null,
+      cache_expires_at: null,
+      methodology: 'Synthetic model samples',
+      attribution: 'Synthetic fixture',
+      points: [
+        {
+          latitude: 47,
+          longitude: 8,
+          valid_at: history.start!,
+          retrieved_at: history.start!,
+          interval_seconds: 120,
+          kind: 'model_current',
+          source: 'synthetic-demo',
+          temperature_c: 10,
+          apparent_temperature_c: null,
+          humidity_percent: null,
+          wind_mps: null,
+          wind_direction_deg: null,
+          gust_mps: null,
+          pressure_hpa: null,
+          precipitation_mm: null,
+          cloud_percent: null,
+          condition_code: null,
+        },
+      ],
+    },
+  }
+  vi.mocked(fetch).mockResolvedValue({
+    ok: true,
+    json: async () => weatherHistory,
+  } as Response)
+  await enter()
+  await act(async () => {
+    weather.setEnabled(true)
+    weather.setOverlay(true)
+  })
+  expect(
+    investigation.rows.find((r) => r.category === 'weather'),
+  ).toMatchObject({
+    timeKind: 'model validity',
+    visible: true,
+    intervalSeconds: 120,
+    demo: true,
+  })
+  await act(async () =>
+    weather.inspectLocation({
+      name: 'Retained sample',
+      latitude: 47,
+      longitude: 8,
+    }),
+  )
+  expect(host.textContent).toContain('Weather · Retained sample')
+  expect(host.textContent).toContain('10.0 °C')
+  expect(fetch).toHaveBeenCalledTimes(1)
+  await act(async () => timeline.seek(at + 120000))
+  expect(investigation.rows.some((r) => r.category === 'weather')).toBe(false)
+  expect(host.textContent).toContain('Weather unavailable')
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
 
 it('loads labelled history, preserves layer controls, selected-time values and gaps', async () => {
   await enter()

@@ -8,7 +8,7 @@ export type Region = {
   east: number
 }
 export function regionError(r: Region) {
-  if (!Object.values(r).every(Number.isFinite))
+  if (![r.south, r.north, r.west, r.east].every(Number.isFinite))
     return 'All bounds must be finite numbers.'
   if (r.south < -90 || r.north > 90 || r.south >= r.north)
     return 'Latitude bounds must be ordered within -90 to 90.'
@@ -25,6 +25,10 @@ export function inside(r: Region, p: { latitude: number; longitude: number }) {
   const lon = p.longitude === 180 ? -180 : p.longitude
   return (
     !regionError(r) &&
+    Number.isFinite(p.latitude) &&
+    Number.isFinite(p.longitude) &&
+    Math.abs(p.latitude) <= 90 &&
+    Math.abs(p.longitude) <= 180 &&
     p.latitude >= r.south &&
     p.latitude <= r.north &&
     (r.west <= r.east

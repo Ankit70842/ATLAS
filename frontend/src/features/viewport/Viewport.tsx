@@ -8,6 +8,7 @@ import type { Location } from '../search/locations'
 import { useMaritime } from '../intelligence/useMaritime'
 import { useSatellites } from '../intelligence/useSatellites'
 import { useAircraft } from '../intelligence/useAircraft'
+import type { Region } from '../search/investigation'
 
 export function Viewport({
   section,
@@ -19,6 +20,11 @@ export function Viewport({
   onSelectLocation,
   onRemoveBookmark,
   onAircraftSelect,
+  region,
+  regionFocus,
+  selectingRegion,
+  onRegion,
+  onCancelRegion,
 }: {
   section: Section
   onLayers: () => void
@@ -29,6 +35,11 @@ export function Viewport({
   onSelectLocation: (location: Location) => void
   onRemoveBookmark: (location: Location) => void
   onAircraftSelect?: () => void
+  region?: Region | null
+  regionFocus?: number
+  selectingRegion?: boolean
+  onRegion?: (region: Region) => void
+  onCancelRegion?: () => void
 }) {
   const seismic = useSeismic()
   const weather = useWeather()
@@ -67,6 +78,11 @@ export function Viewport({
         }}
       >
         <GlobeViewer
+          region={region}
+          regionFocus={regionFocus}
+          selectingRegion={selectingRegion}
+          onRegion={onRegion}
+          onCancelRegion={onCancelRegion}
           reducedMotion={reducedMotion}
           location={location}
           onAircraftSelect={onAircraftSelect}

@@ -19,6 +19,9 @@ import { Viewport } from './features/viewport/Viewport'
 import { Inspector, InspectorContent } from './features/inspector/Inspector'
 import { LayerPanel } from './features/layers/LayerPanel'
 import { SearchPanel } from './features/search/SearchPanel'
+import { useInvestigation } from './features/search/useInvestigation'
+import { RegionalPanel } from './features/search/RegionalPanel'
+import type { Region, Result } from './features/search/investigation'
 import { SettingsPanel } from './features/settings/SettingsPanel'
 import { usePreferences } from './hooks/usePreferences'
 import { useMediaQuery } from './hooks/useMediaQuery'
@@ -32,7 +35,7 @@ import {
   type Location,
 } from './features/search/locations'
 
-type Overlay = 'search' | 'settings' | 'layers' | 'navigation' | null
+type Overlay = 'search' | 'settings' | 'layers' | 'navigation' | 'region' | null
 
 export default function App() {
   return (
@@ -53,6 +56,11 @@ export default function App() {
 }
 
 function Dashboard() {
+  const investigation = useInvestigation()
+  const [region, setRegion] = useState<Region | null>(null)
+  const [regionFocus, setRegionFocus] = useState(0)
+  const [selectingRegion, setSelectingRegion] = useState(false)
+  const [resultNotice, setResultNotice] = useState('')
   const timeline = useTimeline()
   const aircraft = useAircraft()
   const satellites = useSatellites()
@@ -73,6 +81,7 @@ function Dashboard() {
     (preferences.sidebar === 'auto' && !wide)
   const [section, setSectionState] = useState<Section>('Global View')
   function setSection(next: Section) {
+    setSelectingRegion(false)
     setSectionState(next)
     if (next !== 'Global View' && next !== 'Timeline') timeline?.pause()
     seismic?.setWorkspaceVisible(next === 'Global View' || next === 'Timeline')
@@ -106,6 +115,48 @@ function Dashboard() {
     setLocation({ ...item })
     setSection('Global View')
     setOverlay(null)
+  }
+  function selectResult(result: Result) {
+    const current = investigation.rows.find((row) => row.id === result.id)
+    if (!current) {
+      setResultNotice(
+        'Result no longer available at the selected time. Search again.',
+      )
+      return
+    }
+    aircraft?.select(null)
+    satellites?.select(null)
+    maritime?.select(null)
+    seismic?.select(null)
+    if (current.category === 'aircraft') aircraft?.select(current.target)
+    else if (current.category === 'satellite') {
+      satellites?.select(current.target)
+      const object = satellites?.total.find(
+        (o) => o.id === current.target && o.source === current.source,
+      )
+      if (object) satellites?.focus(object)
+    } else if (current.category === 'maritime') maritime?.select(current.target)
+    else if (current.category === 'seismic') seismic?.select(current.target)
+    else
+      weather?.inspectLocation({
+        name: current.label,
+        latitude: current.latitude,
+        longitude: current.longitude,
+      })
+    if (current.category !== 'satellite')
+      setLocation({
+        name: current.label,
+        latitude: current.latitude,
+        longitude: current.longitude,
+      })
+    setResultNotice(
+      current.visible
+        ? ''
+        : 'Selected record is hidden by layer visibility or filters; Inspector retains available details.',
+    )
+    setSection('Global View')
+    setOverlay(null)
+    setInspectorOpen(true)
   }
   function saveBookmark() {
     if (!location) return
@@ -256,6 +307,13 @@ function Dashboard() {
               <button
                 type="button"
                 className="tool-button"
+                onClick={() => openOverlay('region')}
+              >
+                Region analytics
+              </button>
+              <button
+                type="button"
+                className="tool-button"
                 onClick={() => openOverlay('layers')}
               >
                 <Icon name="layers" />
@@ -285,6 +343,18 @@ function Dashboard() {
             </div>
           </div>
           <Viewport
+            region={region}
+            regionFocus={regionFocus}
+            selectingRegion={selectingRegion}
+            onRegion={(next) => {
+              setRegion(next)
+              setSelectingRegion(false)
+              setOverlay('region')
+            }}
+            onCancelRegion={() => {
+              setSelectingRegion(false)
+              setOverlay('region')
+            }}
             onAircraftSelect={() => setInspectorOpen(true)}
             location={location}
             bookmarks={bookmarks}
@@ -296,6 +366,7 @@ function Dashboard() {
             onSearch={() => openOverlay('search')}
           />
           <TimelinePanel reducedMotion={preferences.motion === 'reduce'} />
+          {resultNotice && <p role="status">{resultNotice}</p>}
           {location && (
             <div className="selection-bar">
               <span>Selected: {location.name}</span>
@@ -315,7 +386,7 @@ function Dashboard() {
           )}
           <p className="sr-only">
             Aircraft observations require an enabled layer and configured
-            source. Investigations remain unavailable.
+            source. Regional investigations use available retained data only.
           </p>
         </main>
         {desktop && inspectorOpen && (
@@ -330,11 +401,38 @@ function Dashboard() {
           className="search-dialog"
         >
           <SearchPanel
+            intelligence={investigation.rows}
+            onResultSelect={selectResult}
             onSelect={selectLocation}
             recents={recents}
             onClearRecents={() => {
               setRecents([])
               setStorageError(!saveLocations('atlas.recents.v1', []))
+            }}
+          />
+        </Modal>
+      )}
+      {overlay === 'region' && (
+        <Modal
+          title="Regional intelligence"
+          onClose={() => setOverlay(null)}
+          className="search-dialog"
+        >
+          <RegionalPanel
+            region={region}
+            onRegion={setRegion}
+            data={investigation}
+            onSelect={selectResult}
+            onDraw={() => {
+              setSection('Global View')
+              setInspectorOpen(false)
+              setOverlay(null)
+              setSelectingRegion(true)
+            }}
+            onFocus={() => {
+              setSection('Global View')
+              setRegionFocus((value) => value + 1)
+              setOverlay(null)
             }}
           />
         </Modal>

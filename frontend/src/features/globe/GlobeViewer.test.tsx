@@ -45,6 +45,39 @@ async function click(label: string) {
   )
 }
 
+it('cancels rectangle drawing with Escape without forwarding its default action to the reopened dialog', async () => {
+  const selectRegion = vi.fn(),
+    cancel = vi.fn()
+  handle.selectRegion = selectRegion
+  await act(async () =>
+    root.render(
+      <GlobeViewer
+        reducedMotion={false}
+        selectingRegion
+        onCancelRegion={cancel}
+      />,
+    ),
+  )
+  expect(selectRegion).toHaveBeenCalledWith(expect.any(Function))
+  const escape = new KeyboardEvent('keydown', {
+    key: 'Escape',
+    cancelable: true,
+  })
+  await act(async () => window.dispatchEvent(escape))
+  expect(escape.defaultPrevented).toBe(true)
+  expect(cancel).toHaveBeenCalledOnce()
+  await act(async () =>
+    root.render(
+      <GlobeViewer
+        reducedMotion={false}
+        selectingRegion={false}
+        onCancelRegion={cancel}
+      />,
+    ),
+  )
+  expect(selectRegion).toHaveBeenLastCalledWith(null)
+})
+
 it('initializes without a mandatory token and mounts through the engine boundary', async () => {
   vi.stubEnv('VITE_CESIUM_ION_TOKEN', '')
   await mount()

@@ -102,7 +102,8 @@ function InspectorDetails({
       </div>
     )
   }
-  if (weather?.enabled && weather.location) return <WeatherInspector />
+  if (weather?.inspectionLocation || (weather?.enabled && weather.location))
+    return <WeatherInspector />
   return (
     <div className="inspector-content">
       {state.kind === 'loading' ? (
