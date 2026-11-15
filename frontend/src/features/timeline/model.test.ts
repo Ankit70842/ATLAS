@@ -42,6 +42,15 @@ it('advances using elapsed time and speeds; stops at boundary', () => {
   expect(advance({ ...clock, playing: false }, 1000).at).toBe(at)
   expect(advance(clock, -1).at).toBe(at)
 })
+it('preserves ISO timestamp round trips during fractional playback and scrubbing', () => {
+  for (const speed of [0.5, 1, 2]) {
+    const next = advance({ ...clock, speed }, 1000.317)
+    expect(utc(new Date(next.at).toISOString())).toBe(next.at)
+    expect(next.at).toBeGreaterThan(clock.at)
+  }
+  const scrubbed = seek(clock, at + 1250.75)
+  expect(utc(new Date(scrubbed.at).toISOString())).toBe(scrubbed.at)
+})
 it('keeps observation gaps, source identity and out-of-order samples', () => {
   const history = {
     observations: [

@@ -109,7 +109,10 @@ def test_demo_overrides_live_without_leaking_credentials(monkeypatch):
 def test_port_conflict_and_duplicate_detection(capsys):
     import socket
 
-    with socket.socket() as occupied:
+    with (
+        patch("app.launch.Path.is_file", return_value=True),
+        socket.socket() as occupied,
+    ):
         occupied.bind(("127.0.0.1", 0))
         occupied.listen()
         port = occupied.getsockname()[1]
@@ -125,6 +128,46 @@ def test_identity_does_not_accept_another_service():
     with patch("app.launch.build_opener") as opener:
         opener.return_value.open.return_value.__enter__.return_value.read.return_value = b'{"status":"ok"}'
         assert not identity(8001)
+
+
+def test_browser_waits_for_server_readiness_and_failure_releases_port():
+    import socket
+    import time
+
+    with socket.socket() as reservation:
+        reservation.bind(("127.0.0.1", 0))
+        port = reservation.getsockname()[1]
+
+    class ReadyServer:
+        started = False
+
+        def __init__(self, config):
+            pass
+
+        def run(self, sockets):
+            assert browser.call_count == 0
+            self.started = True
+            time.sleep(0.25)
+
+    with (
+        patch("app.launch.Path.is_file", return_value=True),
+        patch("app.preview.configure_preview"),
+        patch("app.launch.uvicorn.Server", ReadyServer),
+        patch("app.launch.webbrowser.open") as browser,
+    ):
+        assert main(["--port", str(port)]) == 0
+        browser.assert_called_once_with(f"http://127.0.0.1:{port}")
+
+    with (
+        patch("app.launch.Path.is_file", return_value=True),
+        patch(
+            "app.preview.configure_preview", side_effect=ValueError("fixture failure")
+        ),
+        pytest.raises(ValueError, match="fixture failure"),
+    ):
+        main(["--port", str(port), "--no-browser"])
+    with socket.socket() as freed:
+        freed.bind(("127.0.0.1", port))
 
 
 @pytest.mark.parametrize("port", ["0", "65536", "invalid"])

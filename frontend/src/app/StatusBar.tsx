@@ -92,7 +92,9 @@ export function StatusBar({
         <span className="camera-altitude" aria-label="Camera altitude">
           CAM ALT {formatAltitude(telemetry.camera?.altitude)}
         </span>
-        <span className="development-tag">DEV</span>
+        <span className="development-tag">
+          {import.meta.env.PROD ? 'PREVIEW' : 'DEV'}
+        </span>
         <span>v0.1.0</span>
       </div>
     </footer>

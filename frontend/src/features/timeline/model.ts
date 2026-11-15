@@ -75,7 +75,7 @@ export function seek(clock: Clock, at: number): Clock {
   return {
     ...clock,
     mode: 'historical',
-    at: Math.max(clock.start, Math.min(clock.end, at)),
+    at: Math.max(clock.start, Math.min(clock.end, Math.trunc(at))),
     playing: false,
   }
 }
@@ -83,7 +83,9 @@ export function advance(clock: Clock, elapsed: number): Clock {
   if (!clock.playing || clock.mode === 'live') return clock
   const at = Math.min(
     clock.end,
-    clock.at + Math.max(0, Math.min(elapsed, 2000)) * clock.speed,
+    // ISO/Date timestamps carry whole milliseconds. Keep the shared clock at
+    // that precision so valid satellite responses survive round-trip checks.
+    Math.trunc(clock.at + Math.max(0, Math.min(elapsed, 2000)) * clock.speed),
   )
   return { ...clock, at, playing: at < clock.end }
 }

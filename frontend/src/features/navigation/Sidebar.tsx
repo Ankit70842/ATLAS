@@ -34,7 +34,11 @@ export function Sidebar({
         <span className="workspace-symbol">A</span>
         <span className="nav-label">
           <strong>Personal workspace</strong>
-          <small>Local development</small>
+          <small>
+            {import.meta.env.PROD
+              ? 'Windows local preview'
+              : 'Local development'}
+          </small>
         </span>
       </div>
       <nav aria-label="Main navigation">
@@ -165,7 +169,10 @@ export function Sidebar({
       </nav>
       <div className="sidebar-bottom">
         <span className="nav-label">
-          <span className="small-dot" /> Development workspace
+          <span className="small-dot" />{' '}
+          {import.meta.env.PROD
+            ? 'Local preview workspace'
+            : 'Development workspace'}
         </span>
         {!mobile && (
           <IconButton
