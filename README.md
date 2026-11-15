@@ -8,6 +8,7 @@ Step 8 adds bounded CelesTrak orbital elements and calculated SGP4 satellite pre
 Step 9 adds optional AISHub vessel observations and bounded historical trails with a synthetic demo.
 Step 10 adds optional Open-Meteo model-current weather and bounded regional temperature samples.
 Step 11 adds optional USGS earthquake catalog events, filters and Cesium clustering.
+Step 12 adds a shared UTC timeline for retained observations, occurrence windows and selected-time SGP4 predictions.
 AI, databases and authentication remain future work. The default globe uses locally served imagery;
 the existing FastAPI endpoint reports backend health separately.
 
@@ -17,7 +18,7 @@ the existing FastAPI endpoint reports backend health separately.
 - Mouse/touch navigation, zoom, home, reset and north-up camera controls, with actual
   cursor coordinates and camera altitude in the status bar.
 - Collapsible navigation with active sections and clearly disabled future layers.
-  Activity and Timeline show honest informational empty states.
+  Activity shows an honest informational empty state; Timeline opens the existing globe with shared playback controls.
 - Docked inspector on desktop; modal inspector drawer on tablet/mobile, with
   aircraft metadata, source attribution, observation timestamps and freshness.
 - Layer management with aircraft visibility, local filters and manual source status/refresh;
@@ -851,5 +852,86 @@ Tests mock external HTTP and require no network or credentials. One bounded live
 with exceptions for third-party material. Linked USGS credit accompanies the data;
 no logo or endorsement is implied. Completeness, initial locations/depths and
 magnitudes can vary; revised/deleted IDs and bounded response truncation affect the
-visible catalog. No earthquake prediction, impact estimates or cross-layer timeline
-are implemented.
+visible catalog. No earthquake prediction or impact estimates are implemented.
+Selected-time occurrence exploration is available through the Step 12 timeline below.
+
+
+## Intelligence timeline and historical playback (Step 12)
+
+The timeline below the globe is shared by Layers and Inspector. **Live/current**
+restores the existing source behavior. To explore collected data, enable and
+refresh the desired sources in live mode, then choose **Load retained history**.
+This reads local caches once; it does not download historical coverage. Reload
+explicitly to include observations collected since the last read. The Timeline
+navigation item keeps the same globe and camera.
+
+Use the keyboard-operable time slider, Play/Pause, one-minute backward/forward
+steps and 0.5x/1x/2x speeds. Range and data availability exposes UTC range endpoints,
+the available envelope and limitations. Endpoints must stay inside that envelope;
+its interior can contain gaps. Playback stops at the selected upper bound and
+pauses when the tab is hidden, the workspace is left, or reduced motion is enabled.
+Reduced motion still allows deliberate playback. Playback uses monotonic elapsed
+time, updates at most once per second, and does not follow system-clock jumps.
+
+| Layer | Historical behavior |
+| --- | --- |
+| Aircraft | Last retained source observation at/before selection, held at its actual position for at most 60 seconds; older gaps are empty. Stable source/ICAO identity; no invented paths or interpolation. |
+| Maritime | Reads the existing AIS history store, with a 120-second sample hold. Selected-time trails exclude future samples and retain existing gap/speed/dateline segmentation. Lines connect samples, not verified traveled routes or predictions. |
+| Earthquakes | Occurrence within `(selected UTC - window, selected UTC]`; choose 15 minutes, 1 hour or 24 hours. Magnitude/depth/place/region filters still apply. Latest retained revisions are used, including removals from newer cached windows; this does not reconstruct the catalog as known at an earlier date. |
+| Satellites | Local SGP4 calculations at exactly the selected UTC using cached elements. Supported from one hour before through 14 days after element epoch, including synthetic mode. Epoch, signed age and prediction time remain visible; uncertainty increases after three days. Failures/out-of-window positions are unavailable. Existing 90-minute ground tracks remain a live-mode feature and are explicitly disabled during historical playback. |
+| Weather | No recorded historical series from the current adapter, so real weather is unavailable. Current weather is never replayed as historical weather. Only the explicit synthetic timeline fixture supplies a timestamped model sample with a bounded validity interval. |
+
+Inspector identifies live/historical mode, selected UTC, original source times,
+source, observation/event/model/prediction semantics and unavailable selections.
+Aircraft ingestion time is retained separately. Individual AIS ingestion time is
+unknown and remains unavailable. Source cache freshness and history-read time are
+separate metadata; neither is an event occurrence time or a prediction epoch.
+Selection survives missing intervals. Source refresh buttons are disabled in
+historical mode; local filters and visibility controls remain available.
+
+Aircraft history is **process-local and non-durable**: two hours, 60 samples per
+source/ICAO identity, 5000 records total and an 8 MiB serialized-payload budget.
+Out-of-order samples are sorted; duplicates/conflicts resolve deterministically.
+AIS retains its two-hour/500-vessel/60-samples-per-vessel limits, now also capped at
+8 MiB of serialized payload and 16 KiB per record. Python/browser heap overhead is
+additional; these are payload budgets, not exact measured heap sizes. No database,
+Redis, new aviation provider or new dependency was introduced.
+
+**Synthetic timeline demo** works with every external provider off. Enable the
+wanted layers in Layers after loading it. Its reproducible 15-minute range starts
+at the existing reference orbit's October 2020 epoch; the orbit is never re-epoched.
+All aircraft, vessel and earthquake records in this dedicated fixture are synthetic
+and newly assigned demonstration timestamps. Aircraft samples occur at minutes
+0/1/2 and 10/11/12, vessels at 0/3/9/12, and earthquakes just after 0/5/10. Gaps
+remain visible. A synthetic weather point near 47 N, 8 E is available only in the
+first two minutes. The demo is separate from recorded observations and is never
+an automatic fallback after an error.
+
+Local-access-only, typed, read-only endpoints:
+
+- `GET /api/v1/timeline/history?demo=false`: cached observations/events, original
+  source fields, ingestion times where known, source status/freshness, UTC bounds,
+  read time and truncation indicator. Optional paired timezone-aware `start`/`end`
+  accept at most 30 days; `limit` is 1-5000. Defaults use the retained envelope,
+  bounded to 30 days. Results cap observations at 5000/8 MiB and events at 1000;
+  cap warnings also reflect cached seismic catalog truncation. Empty bounds mean
+  no available history/elements. `demo=true` selects the dedicated fixture.
+- `GET /api/v1/timeline/satellites?at=<timezone-aware timestamp>&demo=false`:
+  selected-time predictions, calculation time and failed/unavailable count. At
+  most 100 cached satellites; no element downloads. Demo elements are parsed once
+  and reused. Prediction requests coalesce over 180 ms during scrubbing, cancel
+  superseded work and run at most once per playback tick while the layer is active.
+
+Both endpoints retain the existing localhost/cross-site restriction and FastAPI
+`detail` errors/422 validation. Frontend requests have bounded deadlines and abort
+on relevant transitions/unmount; cancellation cannot recall server work already
+accepted. Pending satellite entities are hidden, then reused on completion, so an
+old-time position is never shown as a new-time prediction. No provider requests
+occur on playback ticks. Camera/viewer resources remain independent of the clock.
+
+Limitations: history can only contain collected samples; retention, source quotas,
+provider coverage and catalog caps can leave large gaps. No precise orbital
+reconstruction, historical catalog versions, historical weather provider, forecast
+series, analytics or durable archive is supplied. Existing source licensing and
+attribution requirements still apply. This is not operational navigation or a
+warning system.

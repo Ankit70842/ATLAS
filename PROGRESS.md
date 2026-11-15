@@ -1096,3 +1096,110 @@ regressions and honest empty-catalog handling). A final documentation commit rec
 setup and actual verification. Step 11 is complete in the bounded catalog scope.
 Step 12 is ready for separate scoping only; no cross-layer timeline was started and
 nothing was pushed.
+
+
+## Step 12 - Intelligence timeline and historical playback (2026-11-15)
+
+Started on clean `main` at `b0e5811`. Preserved Steps 1-11, dashboard structure,
+Cesium viewer/camera, development defaults and Git history. No dependencies,
+database, Redis, extra data provider, Step 13 work or GitHub push.
+
+Implemented:
+
+- One shared React timeline context: live/historical mode, UTC selection/range,
+  available envelope, playback/speed and a monotonic one-second playback clock.
+  Accessible slider, pause/play, one-minute steps, 0.5x/1x/2x speeds, bounded UTC
+  range editing and selected/trailing earthquake windows. Boundary stop,
+  hidden-tab/workspace and reduced-motion pause; listeners/intervals/deadlines and
+  superseded requests clean up. Timeline navigation preserves the existing globe.
+- Bounded aircraft history hooks into successful existing ingestion, retaining
+  original source timestamps, stable source/ICAO identity and separate ingestion
+  UTC. Two hours/60 samples per identity/5000 records/8 MiB serialized payload;
+  duplicate/out-of-order handling and deterministic conflicts. Existing AIS store
+  is reused with no duplicate history, plus a total 8 MiB payload bound.
+- Versioned local-only typed history/prediction APIs. Paired aware timestamps,
+  ordered ranges at most 30 days, result/byte caps, truncation, source provenance
+  and cache freshness/read-time separation. Read-only; never refreshes providers.
+  No durable observation archive. See README for exact contracts and semantics.
+- All existing layer hooks consume the same selected time. Aircraft/vessels hold
+  actual samples for 60/120 seconds, then disappear; no interpolation. AIS trails
+  exclude future samples and preserve existing segmentation. Earthquakes use
+  occurrence windows and retained latest catalog revisions, with newer snapshot
+  removals; no claim about the earlier catalog's contents. Existing filters remain.
+- Satellite selected-time SGP4 uses cached elements and explicit epoch/age/prediction
+  fields; finite -1 hour/+14 day limits apply even in demo, with elevated-age warning
+  after three days. Scrubs debounce 180 ms; no provider download or live poll per
+  tick. Pending positions hide while preserving entity allocation, then update in
+  place. Failed predictions disappear honestly. Existing ground tracks remain
+  live-only and controls explicitly say so in historical mode.
+- Weather has no real historical series and is unavailable during playback; never
+  reuses current model values. Separate deterministic synthetic timeline contains
+  multiple aircraft/vessel observations with gaps, three earthquakes, the unchanged
+  reference orbital epoch and a two-minute weather availability example. It works
+  with providers off; each enabled layer and Inspector labels synthetic data.
+- Inspector shows selected UTC, temporal classification, original timestamps,
+  provenance and aircraft ingestion where known. Missing-time selections persist
+  with a clear unavailable message. Layer controls disable source refresh in
+  history, preserve filters/visibility, and correctly label historical quake windows.
+  Mobile camera controls remain scrollable/keyboard-reachable in the shorter globe.
+
+Verification actually executed (Node 22.19.0, Windows CPython 3.12.16):
+
+- Full frontend lint, typecheck, formatting, **145 tests in 27 files**, and production
+  build passed. Earlier complete suite exposed a missing server-render guard for
+  `document`; fixed it and reran the complete required frontend suite successfully.
+  Eleven new timeline/marker tests cover UTC, transitions, bounds/speed/scrubbing,
+  source identity, gaps, occurrence windows, Inspector consistency, coalescing,
+  cancellation/hidden pause, missing history and marker reuse/cleanup. Existing
+  layer suites and all-layer regression tests remain green. Providers are mocked.
+- Full backend Ruff lint/format and **200 pytest tests** passed, including 13 new
+  timeline/retention/API/demo tests. Existing intelligence/maritime/seismic tests
+  also passed during development. Final reference-element caching change passed
+  affected Ruff checks and all 13 timeline tests afterward; the full backend suite
+  was not repeated for that two-line cache-only change. No live providers contacted.
+  Two upstream Starlette/AnyIO deprecation warnings remain unsuppressed.
+- Installed Chromium via the existing Playwright runtime at **1440x900, 1366x768,
+  390x844** verified panel, scrubbing/steps, play/pause/speed, keyboard slider, live
+  restoration, earthquake appearance, aircraft/vessel gaps, satellite movement,
+  synthetic weather availability then unavailability, Inspector time/missing-state,
+  existing toggles, and no document overflow. Four aircraft, one satellite, six
+  vessels and one weather sample initially coexisted; the gap had zero aircraft,
+  vessels and weather, then later samples restored aircraft/vessels and three quakes.
+  Aircraft and satellite entities reused; camera displacement during scrubbing was
+  zero after the explicit locate flight completed. No viewer recreation.
+- Focused real-browser playback smoke completed with **zero console/page errors**
+  and **zero provider refresh/weather-query calls during historical interaction**.
+  The 13 API requests included health/history and bounded local calculations. This
+  demonstrates request behavior and resource reuse, not measured GPU/FPS performance
+  or a heap/memory-leak benchmark. No GPU-performance claim is made.
+- Desktop/mobile screenshots inspected; subsequent focused mobile pass verified
+  all camera controls can be reached by focus/scroll, range details open, and a
+  reduced-motion change pauses playback, with zero page errors. Final quake-window
+  label and mobile sizing changes have automated checks and focused mobile evidence;
+  the complete earlier browser flow was not repeated. Final explicit pending-versus-
+  unavailable satellite wording passed the full frontend suite afterward, without
+  another browser run. Cached demo element reuse is
+  covered by the later backend tests, not another browser run.
+- Final production shell JS 327.40 kB / 98.99 kB gzip, lazy Cesium 4248.68 kB /
+  1141.62 kB gzip. Existing >500 kB chunk warning remains. No production-preview,
+  remote CI, cross-browser, physical-mobile or screen-reader verification claimed.
+- Diff/whitespace review passed. Generated Cesium/build output, local environments,
+  caches and QA artifacts remain ignored. Browser scripts close owned Chromium in
+  `finally`; owned Vite/backend QA servers were stopped; unrelated processes untouched.
+  Scoped execution approvals and command-only Git ownership exception were used.
+
+Limits: process-local, manually collected observations are incomplete/non-durable;
+serialized payload budgets do not measure actual heap overhead. Source occurrence,
+observation, retrieval/ingestion, validity and prediction times remain distinct.
+Available range is an envelope with gaps, not continuous coverage. Current catalog
+revisions cannot reconstruct earlier USGS reporting. Satellites are visualization
+predictions, not precise reconstruction; ground tracks remain live-only. Real
+historical weather and cross-layer analytics remain outside this milestone.
+
+Implementation commits: `91188bb` (bounded observations/API and backend tests),
+`12e2d33` (shared clock, controls, globe/Inspector integration and frontend tests),
+`11fc5ca` (reuse parsed reference orbital elements), `dc90c1d` (explicit pending
+calculation state). A final documentation commit
+records usage, actual verification and limits. Step 12 is complete in this bounded,
+credential-independent historical-playback scope. Ready for separate Step 13
+scoping; Step 13 has not started and nothing was pushed.
