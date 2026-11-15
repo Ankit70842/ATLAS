@@ -57,13 +57,20 @@ class RefreshLimited(Exception):
 
 
 class IngestionService:
-    def __init__(self, settings: Settings, provider: Provider | None = None):
+    def __init__(
+        self,
+        settings: Settings,
+        provider: Provider | None = None,
+        *,
+        snapshot_type=Snapshot,
+    ):
+        self.snapshot_type = snapshot_type
         self.settings = settings
         self.provider = provider
         self._lock = asyncio.Lock()
         self._next_request = 0.0
         self._expires = 0.0
-        self._snapshot = Snapshot(
+        self._snapshot = self.snapshot_type(
             source=SourceStatus(
                 id=provider.id if provider else "none",
                 demo=provider.demo if provider else False,
@@ -100,31 +107,13 @@ class IngestionService:
                     or len(records) > self.settings.max_objects
                 ):
                     raise ProviderError("batch_limit")
-                objects = {}
-                rejected = 0
-                for record in records:
-                    try:
-                        obj = IntelligenceObject.model_validate(record)
-                        if obj.source != self.provider.id:
-                            raise ValueError("Source mismatch")
-                        # Bound arbitrary metadata before retaining it in memory.
-                        if len(obj.model_dump_json()) > 16384:
-                            raise ValueError("Record too large")
-                        key = (obj.source, obj.category, obj.id)
-                        old = objects.get(key)
-                        if old is None or (obj.observed_at, obj.model_dump_json()) > (
-                            old.observed_at,
-                            old.model_dump_json(),
-                        ):
-                            objects[key] = obj
-                    except (ValidationError, ValueError, TypeError):
-                        rejected += 1
+                objects, rejected = self._normalize_records(records)
                 if records and not objects:
                     raise ProviderError("invalid_batch")
                 now = datetime.now(UTC)
                 self._expires = time.monotonic() + self.settings.ttl
-                self._snapshot = Snapshot(
-                    objects=[objects[key] for key in sorted(objects)],
+                self._snapshot = self.snapshot_type(
+                    objects=objects,
                     source=SourceStatus(
                         id=self.provider.id,
                         demo=self.provider.demo,
@@ -148,6 +137,28 @@ class IngestionService:
                 self._snapshot.source.status = "error"
                 self._snapshot.source.error = "provider_failure"
             return self.snapshot()
+
+    def _normalize_records(self, records):
+        objects = {}
+        rejected = 0
+        for record in records:
+            try:
+                obj = IntelligenceObject.model_validate(record)
+                if obj.source != self.provider.id:
+                    raise ValueError("Source mismatch")
+                # Bound arbitrary metadata before retaining it in memory.
+                if len(obj.model_dump_json()) > 16384:
+                    raise ValueError("Record too large")
+                key = (obj.source, obj.category, obj.id)
+                old = objects.get(key)
+                if old is None or (obj.observed_at, obj.model_dump_json()) > (
+                    old.observed_at,
+                    old.model_dump_json(),
+                ):
+                    objects[key] = obj
+            except (ValidationError, ValueError, TypeError):
+                rejected += 1
+        return [objects[key] for key in sorted(objects)], rejected
 
     async def _fetch(self):
         assert self.provider is not None
