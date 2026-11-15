@@ -18,3 +18,4 @@ Thumbs.db
 .ruff_cache/
 .playwright-cli/
 frontend/public/cesium/
+backend/.satellite-cache.*

@@ -39,11 +39,14 @@ class IntelligenceObject(BaseModel):
     speed: Annotated[Number, Field(ge=0)] | None = None
     metadata: dict[str, JsonValue] = Field(default_factory=dict, max_length=32)
     aircraft: "AircraftDetails | None" = None
+    satellite: "SatelliteDetails | None" = None
 
     @model_validator(mode="after")
     def aircraft_category(self):
         if self.aircraft is not None and self.category != Category.aircraft:
             raise ValueError("Aircraft details require aircraft category")
+        if self.satellite is not None and self.category != Category.satellite:
+            raise ValueError("Satellite details require satellite category")
         return self
 
     @field_validator("longitude")
@@ -75,6 +78,26 @@ class AircraftDetails(BaseModel):
     barometric_altitude_m: Number | None = None
     geometric_altitude_m: Number | None = None
     vertical_rate_mps: Number | None = None
+
+
+class SatelliteDetails(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    norad_id: str = Field(pattern=r"^[1-9][0-9]{0,8}$")
+    element_epoch: AwareDatetime
+    propagated_at: AwareDatetime
+    element_age_seconds: Number = Field(ge=0)
+    inclination_deg: Number = Field(ge=0, le=180)
+    eccentricity: Number = Field(ge=0, lt=1)
+    period_minutes: Number = Field(gt=0)
+    category: str | None = None
+    element_source: str
+    position_kind: str = "SGP4 prediction"
+    element_stale: bool
+
+    @field_validator("element_epoch", "propagated_at")
+    @classmethod
+    def utc(cls, value: datetime) -> datetime:
+        return value.astimezone(UTC)
 
 
 class SourceStatus(BaseModel):
