@@ -52,6 +52,7 @@ export function useAircraftState() {
   }, [enabled])
   useEffect(() => () => request.current?.abort(), [])
   function toggle(value: boolean) {
+    setNow(Date.now())
     request.current?.abort()
     request.current = null
     setLoading(false)

@@ -28,6 +28,41 @@ const snapshot = (name = 'DEMO101', demo = true) => ({
     error: null,
   },
 })
+it('expires live observations immediately when reenabled after being disabled', async () => {
+  const clock = vi
+    .spyOn(Date, 'now')
+    .mockReturnValue(Date.parse(aircraftFixture.observed_at))
+  vi.mocked(fetch).mockResolvedValue({
+    ok: true,
+    json: async () => snapshot('ACTUAL', false),
+  } as Response)
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  try {
+    await act(async () =>
+      root.render(
+        <AircraftProvider>
+          <AircraftControls />
+        </AircraftProvider>,
+      ),
+    )
+    const toggle = () =>
+      host.querySelector<HTMLInputElement>('[role="switch"]')!.click()
+    await act(async () => toggle())
+    const refresh = Array.from(host.querySelectorAll('button')).find(
+      (item) => item.textContent === 'Refresh aircraft',
+    )!
+    await act(async () => refresh.click())
+    expect(host.textContent).toContain('1 visible / 1 retained')
+    await act(async () => toggle())
+    clock.mockReturnValue(Date.parse(aircraftFixture.observed_at) + 301000)
+    await act(async () => toggle())
+    expect(host.textContent).toContain('0 visible / 0 retained')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  } finally {
+    await act(async () => root.unmount())
+  }
+})
 it('refreshes manually, labels demo, preserves selection with updated details, filters locally and disables cleanly', async () => {
   const host = document.createElement('div')
   const root = createRoot(host)
