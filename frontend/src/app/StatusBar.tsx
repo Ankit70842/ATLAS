@@ -2,6 +2,7 @@ import { Icon } from '../components/Icon'
 import { IconButton } from '../components/ui'
 import type { BackendHealth } from '../hooks/useBackendHealth'
 import { useSyncExternalStore } from 'react'
+import { useAircraft } from '../features/intelligence/useAircraft'
 import {
   formatAltitude,
   formatCoordinate,
@@ -15,6 +16,7 @@ export function StatusBar({
   health: BackendHealth
   onRetry: () => void
 }) {
+  const aircraft = useAircraft()
   const telemetry = useSyncExternalStore(
     telemetryStore.subscribe,
     telemetryStore.getSnapshot,
@@ -58,7 +60,14 @@ export function StatusBar({
           />
         </div>
         <span className="feed-status">
-          <Icon name="layers" /> Feeds not connected
+          <Icon name="layers" />{' '}
+          {aircraft?.enabled
+            ? aircraft.snapshot?.source.demo
+              ? 'DEMO aircraft'
+              : aircraft.snapshot?.source.id === 'opensky'
+                ? 'OpenSky snapshot'
+                : 'Aircraft source unchecked'
+            : 'Feeds not connected'}
         </span>
       </div>
       <div className="status-right">

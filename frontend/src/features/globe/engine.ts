@@ -18,6 +18,7 @@ import {
 import 'cesium/Build/Cesium/Widgets/widgets.css'
 import { HOME, MAX_ALTITUDE, MIN_ALTITUDE, planCamera } from './camera'
 import { validPoint } from './telemetry'
+import { createAircraftLayer } from './aircraftLayer'
 import type { GeoPoint, GlobeHandle, GlobeOptions, Telemetry } from './types'
 
 export async function createGlobe(
@@ -188,6 +189,19 @@ export async function createGlobe(
     cleanups.push(() => clearTimeout(telemetryTimer))
     cleanups.push(camera.changed.addEventListener(schedule))
     const handler = new ScreenSpaceEventHandler(scene.canvas)
+    const aircraft = createAircraftLayer(active.entities, () =>
+      scene.requestRender(),
+    )
+    cleanups.push(() => aircraft.destroy())
+    handler.setInputAction((event: { position: Cartesian2 }) => {
+      for (const picked of scene.drillPick(event.position, 8)) {
+        const key = picked?.id?.id ? aircraft.pick(picked.id.id) : null
+        if (key) {
+          options.onAircraftSelect?.(key)
+          break
+        }
+      }
+    }, ScreenSpaceEventType.LEFT_CLICK)
     cleanups.push(() => {
       if (!handler.isDestroyed()) handler.destroy()
     })
@@ -300,6 +314,9 @@ export async function createGlobe(
     cleanups.push(() => signal.removeEventListener('abort', destroy))
     return {
       destroy,
+      aircraft: (objects, selected, now) => {
+        if (!destroyed && !failed) aircraft.update(objects, selected, now)
+      },
       locate: (location, reducedMotion) => {
         if (destroyed || failed || !validPoint(location)) return
         camera.cancelFlight()

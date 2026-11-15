@@ -1548,3 +1548,42 @@ summary {
   overflow-y: auto;
   justify-content: flex-start;
 }
+
+.aircraft-controls {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.aircraft-controls fieldset {
+  display: grid;
+  gap: var(--s3);
+  min-width: 0;
+  margin-top: var(--s3);
+  border: 1px solid var(--border);
+}
+.aircraft-controls label {
+  display: block;
+}
+.aircraft-controls input:not([type='checkbox']),
+.aircraft-controls select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: var(--s2);
+  color: inherit;
+  background: #111c28;
+  border: 1px solid #45546a;
+}
+.aircraft-controls button {
+  margin: var(--s2);
+}
+.aircraft-details {
+  padding: var(--s5);
+  overflow-wrap: anywhere;
+}
+.aircraft-details .metadata > div {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.aircraft-details .metadata dd {
+  text-align: right;
+}

@@ -3,6 +3,7 @@ import { StateMessage } from '../../components/ui'
 import { GlobeViewer } from '../globe/GlobeViewer'
 import type { Section } from '../navigation/Sidebar'
 import type { Location } from '../search/locations'
+import { useAircraft } from '../intelligence/useAircraft'
 
 export function Viewport({
   section,
@@ -13,6 +14,7 @@ export function Viewport({
   bookmarks,
   onSelectLocation,
   onRemoveBookmark,
+  onAircraftSelect,
 }: {
   section: Section
   onLayers: () => void
@@ -22,7 +24,16 @@ export function Viewport({
   bookmarks: Location[]
   onSelectLocation: (location: Location) => void
   onRemoveBookmark: (location: Location) => void
+  onAircraftSelect?: () => void
 }) {
+  const aircraft = useAircraft()
+  const aircraftLabel = aircraft?.enabled
+    ? aircraft.snapshot?.source.demo
+      ? `DEMO · ${aircraft.visible.length} aircraft`
+      : aircraft.snapshot?.source.id === 'opensky'
+        ? `OpenSky · ${aircraft.visible.length} aircraft`
+        : 'Aircraft source unchecked'
+    : '3D Earth · no live feeds'
   return (
     <section className="viewport" aria-label="Visualization viewport">
       <header className="viewport-heading">
@@ -32,9 +43,7 @@ export function Viewport({
         </div>
         <span className="view-mode">
           <span className="small-dot" />
-          {section === 'Global View'
-            ? '3D Earth · no live feeds'
-            : 'Not connected'}
+          {section === 'Global View' ? aircraftLabel : 'Not connected'}
         </span>
       </header>
       <div
@@ -42,7 +51,11 @@ export function Viewport({
         hidden={section !== 'Global View'}
         style={{ display: section === 'Global View' ? undefined : 'none' }}
       >
-        <GlobeViewer reducedMotion={reducedMotion} location={location} />
+        <GlobeViewer
+          reducedMotion={reducedMotion}
+          location={location}
+          onAircraftSelect={onAircraftSelect}
+        />
       </div>
       {section === 'Global View' ? null : section === 'Bookmarks' ? (
         <div className="section-empty bookmarks-list">
@@ -101,7 +114,9 @@ export function Viewport({
         <span>
           <Icon name="info" />
           {section === 'Global View'
-            ? 'Reference basemap only. Live data layers are not connected.'
+            ? aircraft?.enabled
+              ? 'Aircraft observations may be stale or incomplete. No automatic refresh.'
+              : 'Reference basemap only. Live data layers are not connected.'
             : 'Data integrations follow in future milestones.'}
         </span>
         <button type="button" className="text-button" onClick={onSearch}>

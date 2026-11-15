@@ -1,49 +1,54 @@
-import { SourceStatusView } from '../intelligence/SourceStatusView'
+import { AircraftControls } from '../intelligence/AircraftControls'
+import type { IntelligenceObject } from '../intelligence/api'
 import { Icon } from '../../components/Icon'
 import { layers } from './catalog'
 
-export function LayerPanel() {
+export function LayerPanel({
+  onLocate,
+}: {
+  onLocate?: (obj: IntelligenceObject) => void
+}) {
   return (
     <div className="layer-panel">
       <p className="panel-intro">
-        Choose what appears in your global view. Data integrations will be added
-        in future milestones.
+        Choose what appears in your global view. Aircraft supports optional
+        OpenSky or synthetic demonstration data.
       </p>
       <div className="notice">
         <Icon name="info" />
-        <span>
-          No data sources connected. All layers are currently unavailable.
-        </span>
+        <span>Other intelligence layers remain unavailable.</span>
       </div>
-      <SourceStatusView />
+      <AircraftControls onLocate={onLocate} />
       <div className="layer-list">
-        {layers.map(({ name, description, icon }) => (
-          <section key={name} className="layer-row">
-            <span className="layer-icon">
-              <Icon name={icon} />
-            </span>
-            <div className="layer-copy">
-              <h3>{name}</h3>
-              <p>{description}</p>
-              <span className="unavailable-label">
-                Unavailable · integration not implemented
+        {layers
+          .filter(({ name }) => name !== 'Aviation')
+          .map(({ name, description, icon }) => (
+            <section key={name} className="layer-row">
+              <span className="layer-icon">
+                <Icon name={icon} />
               </span>
-              <div className="layer-actions">
-                <button type="button" disabled>
-                  Filters unavailable
-                </button>
-                <span>Source not connected</span>
+              <div className="layer-copy">
+                <h3>{name}</h3>
+                <p>{description}</p>
+                <span className="unavailable-label">
+                  Unavailable · integration not implemented
+                </span>
+                <div className="layer-actions">
+                  <button type="button" disabled>
+                    Filters unavailable
+                  </button>
+                  <span>Source not connected</span>
+                </div>
               </div>
-            </div>
-            <input
-              type="checkbox"
-              role="switch"
-              disabled
-              checked={false}
-              aria-label={`Show ${name.toLowerCase()} layer`}
-            />
-          </section>
-        ))}
+              <input
+                type="checkbox"
+                role="switch"
+                disabled
+                checked={false}
+                aria-label={`Show ${name.toLowerCase()} layer`}
+              />
+            </section>
+          ))}
       </div>
     </div>
   )

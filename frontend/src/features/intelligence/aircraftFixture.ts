@@ -1,0 +1,25 @@
+import type { IntelligenceObject } from './api'
+export const aircraftFixture: IntelligenceObject = {
+  id: 'demo-1',
+  category: 'aircraft',
+  name: 'DEMO101',
+  latitude: 47.4,
+  longitude: 8.5,
+  altitude: 10000,
+  speed: 230,
+  heading: 90,
+  observed_at: '2026-01-01T00:00:00Z',
+  source: 'demo-fixture',
+  metadata: {},
+  aircraft: {
+    icao24: '000001',
+    callsign: 'DEMO101',
+    registration: null,
+    aircraft_type: null,
+    origin_country: 'Switzerland',
+    on_ground: false,
+    barometric_altitude_m: null,
+    geometric_altitude_m: 10000,
+    vertical_rate_mps: 2.5,
+  },
+}

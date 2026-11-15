@@ -1,3 +1,4 @@
+import { useAircraft } from './features/intelligence/useAircraft'
 import { useEffect, useState } from 'react'
 import { Icon } from './components/Icon'
 import { IconButton } from './components/ui'
@@ -12,6 +13,7 @@ import { usePreferences } from './hooks/usePreferences'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { useBackendHealth } from './hooks/useBackendHealth'
 import { StatusBar } from './app/StatusBar'
+import { AircraftProvider } from './features/intelligence/AircraftContext'
 import {
   insertLocation,
   readLocations,
@@ -22,6 +24,15 @@ import {
 type Overlay = 'search' | 'settings' | 'layers' | 'navigation' | null
 
 export default function App() {
+  return (
+    <AircraftProvider>
+      <Dashboard />
+    </AircraftProvider>
+  )
+}
+
+function Dashboard() {
+  const aircraft = useAircraft()
   const { preferences, storageAvailable, update, reset } = usePreferences()
   const { health, retry } = useBackendHealth()
   const wide = useMediaQuery('(min-width: 1440px)')
@@ -147,7 +158,13 @@ export default function App() {
         <div className="toolbar-actions">
           <span className="feed-badge">
             <span className="small-dot" />
-            Data feeds not connected
+            {aircraft?.enabled
+              ? aircraft.snapshot?.source.demo
+                ? 'DEMO aircraft'
+                : aircraft.snapshot?.source.id === 'opensky'
+                  ? 'OpenSky observations'
+                  : 'Aircraft source unchecked'
+              : 'Data feeds not connected'}
           </span>
           <IconButton
             className="mobile-search"
@@ -191,7 +208,11 @@ export default function App() {
               >
                 <Icon name="layers" />
                 <span>Layers</span>
-                <span className="tool-hint">Not connected</span>
+                <span className="tool-hint">
+                  {aircraft?.enabled
+                    ? `${aircraft.visible.length} aircraft`
+                    : 'Not connected'}
+                </span>
               </button>
               <span className="tool-separator" />
               <IconButton
@@ -206,6 +227,7 @@ export default function App() {
             </div>
           </div>
           <Viewport
+            onAircraftSelect={() => setInspectorOpen(true)}
             location={location}
             bookmarks={bookmarks}
             onSelectLocation={selectLocation}
@@ -233,8 +255,8 @@ export default function App() {
             </div>
           )}
           <p className="sr-only">
-            Reference globe only. Live data, tracking and investigations are not
-            enabled.
+            Aircraft observations require an enabled layer and configured
+            source. Investigations remain unavailable.
           </p>
         </main>
         {desktop && inspectorOpen && (
@@ -270,7 +292,18 @@ export default function App() {
       )}
       {overlay === 'layers' && (
         <Modal title="Intelligence layers" onClose={() => setOverlay(null)}>
-          <LayerPanel />
+          <LayerPanel
+            onLocate={(obj) => {
+              setLocation({
+                name: obj.name,
+                latitude: obj.latitude,
+                longitude: obj.longitude,
+              })
+              setSection('Global View')
+              setOverlay(null)
+              setInspectorOpen(true)
+            }}
+          />
         </Modal>
       )}
       {overlay === 'navigation' && (

@@ -71,9 +71,14 @@ export function Sidebar({
             >
               <button
                 type="button"
-                disabled
+                disabled={name !== 'Aviation'}
+                onClick={name === 'Aviation' ? onLayers : undefined}
                 className="nav-item"
-                aria-label={`${name === 'Earthquakes' ? 'Seismic Activity' : name} unavailable`}
+                aria-label={
+                  name === 'Aviation'
+                    ? 'Aviation layer controls'
+                    : `${name === 'Earthquakes' ? 'Seismic Activity' : name} unavailable`
+                }
               >
                 <Icon name={icon} />
                 <span className="nav-label">

@@ -13,7 +13,7 @@ describe('foundation page', () => {
 
   it('clearly states that future functionality is unavailable', () => {
     expect(renderToStaticMarkup(<App />)).toContain(
-      'Reference globe only. Live data, tracking and investigations are not enabled.',
+      'Aircraft observations require an enabled layer and configured source. Investigations remain unavailable.',
     )
   })
 })

@@ -12,6 +12,17 @@ export interface IntelligenceObject {
   heading: number | null
   speed: number | null
   metadata: Record<string, unknown>
+  aircraft?: {
+    icao24: string
+    callsign: string | null
+    registration: string | null
+    aircraft_type: string | null
+    origin_country: string | null
+    on_ground: boolean | null
+    barometric_altitude_m: number | null
+    geometric_altitude_m: number | null
+    vertical_rate_mps: number | null
+  } | null
 }
 export interface SourceStatus {
   id: string
@@ -19,6 +30,7 @@ export interface SourceStatus {
   status: 'unconfigured' | 'not_refreshed' | 'ready' | 'error'
   error: string | null
   rejected_records: number
+  coverage?: string | null
 }
 export interface Snapshot {
   objects: IntelligenceObject[]
@@ -34,7 +46,7 @@ export async function intelligenceRequest(
   refresh = false,
 ): Promise<Snapshot> {
   const response = await fetch(
-    `/api/v1/intelligence/${refresh ? 'refresh' : 'objects'}`,
+    `/api/v1/intelligence/${refresh ? 'refresh' : 'objects?limit=1000'}`,
     {
       method: refresh ? 'POST' : 'GET',
       signal: AbortSignal.any([signal, AbortSignal.timeout(25000)]),
@@ -54,6 +66,22 @@ export async function intelligenceRequest(
   const data = body as Snapshot
   if (
     !Array.isArray(data.objects) ||
+    data.objects.length > 1000 ||
+    data.objects.some(
+      (obj) =>
+        !obj ||
+        typeof obj.id !== 'string' ||
+        typeof obj.source !== 'string' ||
+        typeof obj.name !== 'string' ||
+        !Number.isFinite(obj.latitude) ||
+        Math.abs(obj.latitude) > 90 ||
+        !Number.isFinite(obj.longitude) ||
+        Math.abs(obj.longitude) > 180 ||
+        !Number.isFinite(Date.parse(obj.observed_at)) ||
+        [obj.altitude, obj.speed, obj.heading].some(
+          (value) => value !== null && !Number.isFinite(value),
+        ),
+    ) ||
     typeof data.stale !== 'boolean' ||
     !Number.isInteger(data.total) ||
     !data.source ||

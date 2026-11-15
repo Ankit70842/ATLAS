@@ -123,7 +123,7 @@ it('opens search via keyboard, accepts and clears input, then restores focus', a
 
 it('keeps future layers and filters visibly disabled', async () => {
   await mount()
-  expect(button('Aviation unavailable').disabled).toBe(true)
+  expect(button('Aviation layer controls').disabled).toBe(false)
   await click('Manage layers')
   expect(
     container.querySelector('.dialog-body')?.getAttribute('tabindex'),
@@ -132,9 +132,11 @@ it('keeps future layers and filters visibly disabled', async () => {
     container.querySelectorAll<HTMLInputElement>('[role="switch"]'),
   )
   expect(switches).toHaveLength(5)
-  expect(switches.every((input) => input.disabled && !input.checked)).toBe(true)
+  expect(
+    switches.filter((input) => input.disabled && !input.checked),
+  ).toHaveLength(4)
   expect(container.textContent).toContain(
-    'All layers are currently unavailable',
+    'Other intelligence layers remain unavailable',
   )
 })
 

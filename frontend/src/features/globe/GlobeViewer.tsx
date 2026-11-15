@@ -5,14 +5,29 @@ import { telemetryStore } from './telemetry'
 import type { CameraCommand, GlobeHandle, GlobeStatus } from './types'
 import './globe.css'
 import type { Location } from '../search/locations'
+import { useAircraft } from '../intelligence/useAircraft'
 
 export function GlobeViewer({
   reducedMotion,
   location,
+  onAircraftSelect,
 }: {
   reducedMotion: boolean
   location?: Location | null
+  onAircraftSelect?: () => void
 }) {
+  const aircraft = useAircraft()
+  const aircraftRef = useRef(aircraft)
+  const selectRef = useRef(onAircraftSelect)
+  useEffect(() => {
+    aircraftRef.current = aircraft
+    selectRef.current = onAircraftSelect
+    handle.current?.aircraft?.(
+      aircraft?.visible ?? [],
+      aircraft?.selected ?? null,
+      aircraft?.now ?? Date.now(),
+    )
+  }, [aircraft, onAircraftSelect])
   const container = useRef<HTMLDivElement>(null)
   const handle = useRef<GlobeHandle | null>(null)
   const [status, setStatus] = useState<GlobeStatus>({ kind: 'loading' })
@@ -42,6 +57,10 @@ export function GlobeViewer({
         if (controller.signal.aborted || !container.current) return null
         return createGlobe(container.current, {
           signal: controller.signal,
+          onAircraftSelect: (key) => {
+            aircraftRef.current?.select(key)
+            selectRef.current?.()
+          },
           onStatus: (next) => {
             if (!controller.signal.aborted) {
               if (next.kind === 'error') telemetryStore.clear()
@@ -61,6 +80,11 @@ export function GlobeViewer({
         if (controller.signal.aborted) globe?.destroy()
         else {
           handle.current = globe ?? null
+          globe?.aircraft?.(
+            aircraftRef.current?.visible ?? [],
+            aircraftRef.current?.selected ?? null,
+            aircraftRef.current?.now ?? Date.now(),
+          )
           if (globe && pendingLocation.current)
             globe.locate?.(pendingLocation.current, motion.current)
         }

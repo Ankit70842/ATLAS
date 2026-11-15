@@ -1,5 +1,7 @@
 import { Icon } from '../../components/Icon'
 import { IconButton, StateMessage } from '../../components/ui'
+import { useAircraft } from '../intelligence/useAircraft'
+import { aircraftKey, observationStale } from '../intelligence/aircraft'
 
 export type InspectorState =
   { kind: 'empty' } | { kind: 'loading' } | { kind: 'error'; message: string }
@@ -9,6 +11,81 @@ export function InspectorContent({
 }: {
   state?: InspectorState
 }) {
+  const data = useAircraft()
+  if (data?.selected) {
+    const obj = data.selection
+    if (!obj)
+      return (
+        <div className="inspector-content">
+          <p role="status">
+            Aircraft no longer present or its observation expired. Select
+            another marker.
+          </p>
+        </div>
+      )
+    const details = obj.aircraft
+    const value = (number: number | null | undefined, unit: string) =>
+      number == null
+        ? 'Not available'
+        : `${number.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${unit}`
+    const rows = {
+      Identifier: obj.id,
+      Callsign: details?.callsign ?? 'Not available',
+      Registration: details?.registration ?? 'Not available',
+      'Aircraft type': details?.aircraft_type ?? 'Not available',
+      'Origin country (ICAO allocation)':
+        details?.origin_country ?? 'Not available',
+      Position: `${obj.latitude.toFixed(4)}°, ${obj.longitude.toFixed(4)}°`,
+      'Geometric altitude': value(details?.geometric_altitude_m, 'm'),
+      'Barometric altitude': value(details?.barometric_altitude_m, 'm'),
+      'Ground speed': value(obj.speed, 'm/s'),
+      'True track': value(obj.heading, '°'),
+      'Vertical rate': value(details?.vertical_rate_mps, 'm/s'),
+      'On ground':
+        details?.on_ground == null
+          ? 'Not available'
+          : details.on_ground
+            ? 'Yes'
+            : 'No',
+      'Position observation (UTC)': obj.observed_at,
+      Source: data.snapshot?.source.demo
+        ? 'DEMO — synthetic fixture, never live'
+        : 'The OpenSky Network',
+      Freshness:
+        observationStale(obj, data.now) ||
+        data.snapshot?.stale ||
+        data.snapshot?.source.status === 'error'
+          ? 'Stale observation'
+          : 'Recent observation (may be delayed)',
+    }
+    return (
+      <div className="inspector-content aircraft-details">
+        <h3>{obj.name}</h3>
+        <p role="status">
+          {data.visible.some((item) => aircraftKey(item) === data.selected)
+            ? 'Selected aircraft'
+            : 'Hidden by current filters'}
+        </p>
+        <dl className="metadata">
+          {Object.entries(rows).map(([label, text]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
+        </dl>
+        {!data.snapshot?.source.demo && (
+          <a
+            href="https://opensky-network.org/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Data: The OpenSky Network
+          </a>
+        )}
+      </div>
+    )
+  }
   return (
     <div className="inspector-content">
       {state.kind === 'loading' ? (
