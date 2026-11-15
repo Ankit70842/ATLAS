@@ -1512,3 +1512,39 @@ summary {
   transition: none !important;
   scroll-behavior: auto !important;
 }
+.location-list {
+  padding: var(--s4) var(--s6);
+}
+.location-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.location-result {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: var(--s3);
+  border-bottom: 1px solid var(--line);
+  gap: var(--s1);
+}
+.location-result span {
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+.selection-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) var(--s6);
+  overflow: auto;
+}
+.selection-bar span {
+  overflow-wrap: anywhere;
+}
+.bookmarks-list {
+  overflow-y: auto;
+  justify-content: flex-start;
+}

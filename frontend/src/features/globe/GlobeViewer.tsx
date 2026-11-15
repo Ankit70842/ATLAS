@@ -4,13 +4,29 @@ import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { telemetryStore } from './telemetry'
 import type { CameraCommand, GlobeHandle, GlobeStatus } from './types'
 import './globe.css'
+import type { Location } from '../search/locations'
 
-export function GlobeViewer({ reducedMotion }: { reducedMotion: boolean }) {
+export function GlobeViewer({
+  reducedMotion,
+  location,
+}: {
+  reducedMotion: boolean
+  location?: Location | null
+}) {
   const container = useRef<HTMLDivElement>(null)
   const handle = useRef<GlobeHandle | null>(null)
   const [status, setStatus] = useState<GlobeStatus>({ kind: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const systemMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const pendingLocation = useRef(location)
+  const motion = useRef(reducedMotion || systemMotion)
+  useEffect(() => {
+    motion.current = reducedMotion || systemMotion
+  }, [reducedMotion, systemMotion])
+  useEffect(() => {
+    pendingLocation.current = location
+    if (location) handle.current?.locate?.(location, motion.current)
+  }, [location])
   useEffect(() => {
     const controller = new AbortController()
     const deadline = setTimeout(() => {
@@ -43,7 +59,11 @@ export function GlobeViewer({ reducedMotion }: { reducedMotion: boolean }) {
       .then((globe) => {
         clearTimeout(deadline)
         if (controller.signal.aborted) globe?.destroy()
-        else handle.current = globe ?? null
+        else {
+          handle.current = globe ?? null
+          if (globe && pendingLocation.current)
+            globe.locate?.(pendingLocation.current, motion.current)
+        }
       })
       .catch(() => {
         clearTimeout(deadline)

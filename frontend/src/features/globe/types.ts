@@ -8,6 +8,10 @@ export type GlobeStatus =
 export type CameraCommand = 'zoom-in' | 'zoom-out' | 'home' | 'reset' | 'north'
 export type GlobeHandle = {
   command: (command: CameraCommand, reducedMotion: boolean) => void
+  locate?: (
+    location: import('../search/locations').Location,
+    reducedMotion: boolean,
+  ) => void
   destroy: () => void
 }
 export type GlobeOptions = {

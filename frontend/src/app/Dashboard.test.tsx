@@ -113,7 +113,7 @@ it('opens search via keyboard, accepts and clears input, then restores focus', a
     )!.set!.call(input, 'London')
     input.dispatchEvent(new Event('input', { bubbles: true }))
   })
-  expect(container.textContent).toContain('Step 5')
+  expect(container.textContent).toContain('offline navigation')
   await click('Clear search')
   expect(input.value).toBe('')
   await cancel()

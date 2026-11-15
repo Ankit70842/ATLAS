@@ -12,6 +12,12 @@ import { usePreferences } from './hooks/usePreferences'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { useBackendHealth } from './hooks/useBackendHealth'
 import { StatusBar } from './app/StatusBar'
+import {
+  insertLocation,
+  readLocations,
+  saveLocations,
+  type Location,
+} from './features/search/locations'
 
 type Overlay = 'search' | 'settings' | 'layers' | 'navigation' | null
 
@@ -25,6 +31,36 @@ export default function App() {
     (preferences.sidebar === 'auto' && !wide)
   const [section, setSection] = useState<Section>('Global View')
   const [overlay, setOverlay] = useState<Overlay>(null)
+  const [location, setLocation] = useState<Location | null>(null)
+  const [recents, setRecents] = useState<Location[]>(() =>
+    typeof window === 'undefined' ? [] : readLocations('atlas.recents.v1'),
+  )
+  const [bookmarks, setBookmarks] = useState<Location[]>(() =>
+    typeof window === 'undefined' ? [] : readLocations('atlas.bookmarks.v1'),
+  )
+  const [storageError, setStorageError] = useState(false)
+  function selectLocation(item: Location) {
+    const next = insertLocation(recents, item)
+    setRecents(next)
+    setStorageError(!saveLocations('atlas.recents.v1', next))
+    setLocation({ ...item })
+    setSection('Global View')
+    setOverlay(null)
+  }
+  function saveBookmark() {
+    if (!location) return
+    const next = insertLocation(bookmarks, location)
+    setBookmarks(next)
+    setStorageError(!saveLocations('atlas.bookmarks.v1', next))
+  }
+  function removeBookmark(item: Location) {
+    const next = bookmarks.filter(
+      (entry) =>
+        entry.latitude !== item.latitude || entry.longitude !== item.longitude,
+    )
+    setBookmarks(next)
+    setStorageError(!saveLocations('atlas.bookmarks.v1', next))
+  }
   const [inspectorOpen, setInspectorOpen] = useState(
     () => typeof window !== 'undefined' && window.innerWidth >= 1440,
   )
@@ -170,11 +206,32 @@ export default function App() {
             </div>
           </div>
           <Viewport
+            location={location}
+            bookmarks={bookmarks}
+            onSelectLocation={selectLocation}
+            onRemoveBookmark={removeBookmark}
             reducedMotion={preferences.motion === 'reduce'}
             section={section}
             onLayers={() => openOverlay('layers')}
             onSearch={() => openOverlay('search')}
           />
+          {location && (
+            <div className="selection-bar">
+              <span>Selected: {location.name}</span>
+              <button
+                type="button"
+                className="button secondary"
+                onClick={saveBookmark}
+              >
+                Save location
+              </button>
+              {storageError && (
+                <span role="status">
+                  Browser storage unavailable; changes are session-only.
+                </span>
+              )}
+            </div>
+          )}
           <p className="sr-only">
             Reference globe only. Live data, tracking and investigations are not
             enabled.
@@ -191,7 +248,14 @@ export default function App() {
           onClose={() => setOverlay(null)}
           className="search-dialog"
         >
-          <SearchPanel />
+          <SearchPanel
+            onSelect={selectLocation}
+            recents={recents}
+            onClearRecents={() => {
+              setRecents([])
+              setStorageError(!saveLocations('atlas.recents.v1', []))
+            }}
+          />
         </Modal>
       )}
       {overlay === 'settings' && (

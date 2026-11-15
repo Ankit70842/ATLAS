@@ -16,7 +16,7 @@ beforeEach(() => {
   container = document.createElement('div')
   document.body.append(container)
   root = createRoot(container)
-  handle = { command: vi.fn(), destroy: vi.fn() }
+  handle = { command: vi.fn(), locate: vi.fn(), destroy: vi.fn() }
   vi.mocked(createGlobe).mockImplementation(async (_element, next) => {
     options = next
     next.onStatus({ kind: 'ready' })
@@ -129,6 +129,14 @@ it('shows recoverable imagery warnings while keeping camera controls available',
     container.querySelector<HTMLButtonElement>('[aria-label="Zoom in"]')
       ?.disabled,
   ).toBe(false)
+})
+it('navigates to a selected location and preserves reduced motion', async () => {
+  await mount(true)
+  const location = { name: 'Pune', latitude: 18.5204, longitude: 73.8567 }
+  await act(async () =>
+    root.render(<GlobeViewer reducedMotion={true} location={location} />),
+  )
+  expect(handle.locate).toHaveBeenCalledWith(location, true)
 })
 it('aborts the lifecycle, destroys the renderer and clears telemetry on unmount', async () => {
   await mount()

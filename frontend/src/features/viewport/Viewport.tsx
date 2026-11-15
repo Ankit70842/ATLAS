@@ -2,17 +2,26 @@ import { Icon } from '../../components/Icon'
 import { StateMessage } from '../../components/ui'
 import { GlobeViewer } from '../globe/GlobeViewer'
 import type { Section } from '../navigation/Sidebar'
+import type { Location } from '../search/locations'
 
 export function Viewport({
   section,
   onLayers,
   onSearch,
   reducedMotion,
+  location,
+  bookmarks,
+  onSelectLocation,
+  onRemoveBookmark,
 }: {
   section: Section
   onLayers: () => void
   onSearch: () => void
   reducedMotion: boolean
+  location: Location | null
+  bookmarks: Location[]
+  onSelectLocation: (location: Location) => void
+  onRemoveBookmark: (location: Location) => void
 }) {
   return (
     <section className="viewport" aria-label="Visualization viewport">
@@ -28,9 +37,39 @@ export function Viewport({
             : 'Not connected'}
         </span>
       </header>
-      {section === 'Global View' ? (
-        <div className="viewport-stage globe-stage">
-          <GlobeViewer reducedMotion={reducedMotion} />
+      <div
+        className="viewport-stage globe-stage"
+        hidden={section !== 'Global View'}
+        style={{ display: section === 'Global View' ? undefined : 'none' }}
+      >
+        <GlobeViewer reducedMotion={reducedMotion} location={location} />
+      </div>
+      {section === 'Global View' ? null : section === 'Bookmarks' ? (
+        <div className="section-empty bookmarks-list">
+          <h2>Saved locations</h2>
+          {bookmarks.length === 0 ? (
+            <p>Nothing has been saved.</p>
+          ) : (
+            bookmarks.map((item) => (
+              <div key={`${item.latitude},${item.longitude}`}>
+                <button
+                  className="button secondary"
+                  type="button"
+                  onClick={() => onSelectLocation(item)}
+                >
+                  {item.name}
+                </button>
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={() => onRemoveBookmark(item)}
+                  aria-label={`Remove ${item.name}`}
+                >
+                  Remove
+                </button>
+              </div>
+            ))
+          )}
         </div>
       ) : (
         <div className="section-empty">
@@ -51,9 +90,7 @@ export function Viewport({
                   : 'A place for your saved perspectives'
             }
           >
-            {section === 'Bookmarks'
-              ? 'Bookmarks will be available once locations and objects can be selected. Nothing has been saved.'
-              : `${section} will become available when live data sources are integrated. No events are generated.`}
+            {`${section} will become available when live data sources are integrated. No events are generated.`}
           </StateMessage>
           <button type="button" className="button secondary" onClick={onLayers}>
             View planned layers

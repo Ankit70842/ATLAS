@@ -13,6 +13,7 @@ import {
   ScreenSpaceEventType,
   IonImageryProvider,
   IonWorldImageryStyle,
+  VerticalOrigin,
 } from 'cesium'
 import 'cesium/Build/Cesium/Widgets/widgets.css'
 import { HOME, MAX_ALTITUDE, MIN_ALTITUDE, planCamera } from './camera'
@@ -299,6 +300,45 @@ export async function createGlobe(
     cleanups.push(() => signal.removeEventListener('abort', destroy))
     return {
       destroy,
+      locate: (location, reducedMotion) => {
+        if (destroyed || failed || !validPoint(location)) return
+        camera.cancelFlight()
+        active.entities.removeById('atlas-selected-location')
+        active.entities.add({
+          id: 'atlas-selected-location',
+          position: Cartesian3.fromDegrees(
+            location.longitude,
+            location.latitude,
+          ),
+          point: {
+            pixelSize: 10,
+            color: Color.CYAN,
+            outlineColor: Color.BLACK,
+            outlineWidth: 2,
+            disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          },
+          label: {
+            text: location.name,
+            font: '14px sans-serif',
+            fillColor: Color.WHITE,
+            outlineColor: Color.BLACK,
+            outlineWidth: 3,
+            verticalOrigin: VerticalOrigin.BOTTOM,
+            pixelOffset: new Cartesian2(0, -14),
+            disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          },
+        })
+        camera.flyTo({
+          destination: Cartesian3.fromDegrees(
+            location.longitude,
+            location.latitude,
+            120000,
+          ),
+          orientation: { heading: 0, pitch: -Math.PI / 2, roll: 0 },
+          duration: reducedMotion ? 0 : 1.2,
+        })
+        scene.requestRender()
+      },
       command: (command, reducedMotion) => {
         if (destroyed) return
         camera.cancelFlight()

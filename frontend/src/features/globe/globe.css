@@ -2,6 +2,9 @@
   background: var(--bg);
   overflow: hidden;
 }
+.globe-stage[hidden] {
+  display: none;
+}
 .globe-stage::before {
   display: none;
 }
