@@ -1,3 +1,5 @@
+import { SatelliteInspector } from './SatelliteInspector'
+import { useSatellites } from '../intelligence/useSatellites'
 import { Icon } from '../../components/Icon'
 import { IconButton, StateMessage } from '../../components/ui'
 import { useAircraft } from '../intelligence/useAircraft'
@@ -12,6 +14,8 @@ export function InspectorContent({
   state?: InspectorState
 }) {
   const data = useAircraft()
+  const satellites = useSatellites()
+  if (satellites?.selected) return <SatelliteInspector />
   if (data?.selected) {
     const obj = data.selection
     if (!obj)

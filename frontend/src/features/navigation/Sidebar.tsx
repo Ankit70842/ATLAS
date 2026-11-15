@@ -67,16 +67,24 @@ export function Sidebar({
             <div
               className="unavailable-nav"
               key={name}
-              title={`${name === 'Earthquakes' ? 'Seismic Activity' : name} — not connected`}
+              title={
+                name === 'Aviation' || name === 'Satellites'
+                  ? `${name} layer controls`
+                  : `${name === 'Earthquakes' ? 'Seismic Activity' : name} unavailable`
+              }
             >
               <button
                 type="button"
-                disabled={name !== 'Aviation'}
-                onClick={name === 'Aviation' ? onLayers : undefined}
+                disabled={name !== 'Aviation' && name !== 'Satellites'}
+                onClick={
+                  name === 'Aviation' || name === 'Satellites'
+                    ? onLayers
+                    : undefined
+                }
                 className="nav-item"
                 aria-label={
-                  name === 'Aviation'
-                    ? 'Aviation layer controls'
+                  name === 'Aviation' || name === 'Satellites'
+                    ? `${name} layer controls`
                     : `${name === 'Earthquakes' ? 'Seismic Activity' : name} unavailable`
                 }
               >

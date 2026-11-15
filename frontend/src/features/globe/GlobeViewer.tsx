@@ -5,6 +5,7 @@ import { telemetryStore } from './telemetry'
 import type { CameraCommand, GlobeHandle, GlobeStatus } from './types'
 import './globe.css'
 import type { Location } from '../search/locations'
+import { useSatellites } from '../intelligence/useSatellites'
 import { useAircraft } from '../intelligence/useAircraft'
 
 export function GlobeViewer({
@@ -17,6 +18,16 @@ export function GlobeViewer({
   onAircraftSelect?: () => void
 }) {
   const aircraft = useAircraft()
+  const satellites = useSatellites()
+  const satelliteRef = useRef(satellites)
+  useEffect(() => {
+    satelliteRef.current = satellites
+    handle.current?.satellites?.(
+      satellites?.visible ?? [],
+      satellites?.selected ?? null,
+      satellites?.track ?? null,
+    )
+  }, [satellites])
   const aircraftRef = useRef(aircraft)
   const selectRef = useRef(onAircraftSelect)
   useEffect(() => {
@@ -39,6 +50,10 @@ export function GlobeViewer({
     motion.current = reducedMotion || systemMotion
   }, [reducedMotion, systemMotion])
   useEffect(() => {
+    if (satellites?.focusTarget)
+      handle.current?.focusSatellite?.(satellites.focusTarget, motion.current)
+  }, [satellites?.focusTarget])
+  useEffect(() => {
     pendingLocation.current = location
     if (location) handle.current?.locate?.(location, motion.current)
   }, [location])
@@ -57,7 +72,13 @@ export function GlobeViewer({
         if (controller.signal.aborted || !container.current) return null
         return createGlobe(container.current, {
           signal: controller.signal,
+          onSatelliteSelect: (key) => {
+            aircraftRef.current?.select(null)
+            satelliteRef.current?.select(key)
+            selectRef.current?.()
+          },
           onAircraftSelect: (key) => {
+            satelliteRef.current?.select(null)
             aircraftRef.current?.select(key)
             selectRef.current?.()
           },
@@ -80,6 +101,16 @@ export function GlobeViewer({
         if (controller.signal.aborted) globe?.destroy()
         else {
           handle.current = globe ?? null
+          globe?.satellites?.(
+            satelliteRef.current?.visible ?? [],
+            satelliteRef.current?.selected ?? null,
+            satelliteRef.current?.track ?? null,
+          )
+          if (satelliteRef.current?.focusTarget)
+            globe?.focusSatellite?.(
+              satelliteRef.current.focusTarget,
+              motion.current,
+            )
           globe?.aircraft?.(
             aircraftRef.current?.visible ?? [],
             aircraftRef.current?.selected ?? null,

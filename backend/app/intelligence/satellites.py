@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import math
 import os
 import threading
 import time
@@ -55,14 +56,21 @@ class SatelliteProvider:
                     raise ValueError("Cache too large")
                 state = json.loads(cache_path.read_text(encoding="utf-8"))
                 self.next_attempt = float(state["next_attempt"])
-                self.halted = bool(state["halted"])
+                if (
+                    not math.isfinite(self.next_attempt)
+                    or type(state["halted"]) is not bool
+                ):
+                    raise ValueError("Invalid cache guard")
+                self.halted = state["halted"]
                 self._parse(state["records"])
                 self.loaded_at = (
                     datetime.fromisoformat(state["loaded_at"])
                     if state["loaded_at"]
                     else None
                 )
-            except (ValueError, KeyError, TypeError, OSError):
+                if self.loaded_at and self.loaded_at.tzinfo is None:
+                    raise ValueError("Invalid cache timestamp")
+            except (ProviderError, ValueError, KeyError, TypeError, OSError):
                 # A damaged guard must not silently allow a new upstream request.
                 self.halted = True
 

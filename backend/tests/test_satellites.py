@@ -29,6 +29,8 @@ def record(**changes):
         {"ECCENTRICITY": 1.0},
         {"INCLINATION": -1.0},
         {"NORAD_CAT_ID": 0},
+        {"NORAD_CAT_ID": True},
+        {"EPHEMERIS_TYPE": 1},
         {"REF_FRAME": "GCRF"},
         {"TIME_SYSTEM": "TAI"},
         {"EPOCH": "bad"},
@@ -62,6 +64,12 @@ def test_omm_vallado_reference():
     assert r == pytest.approx((7022.46529266, -1400.08296755, 0.03995155), abs=2e-5)
     assert v == pytest.approx((1.893841015, 6.405893759, 4.534807250), abs=2e-8)
     obj = propagate(e, e.satellite(), e.EPOCH + timedelta(seconds=60), "celestrak")
+    error, r, v = e.satellite().sgp4(*julian(e.EPOCH + timedelta(minutes=360)))
+    assert error == 0
+    assert r == pytest.approx(
+        (-7154.03120202, -3783.17682504, -3536.19412294), abs=2e-5
+    )
+    assert v == pytest.approx((4.741887409, -4.151817765, -2.093935425), abs=2e-8)
     assert obj.satellite.element_age_seconds == 60
     assert obj.satellite.propagated_at != obj.satellite.element_epoch
     assert obj.altitude > 0
@@ -195,3 +203,59 @@ def test_catalog_bound_and_bad_cache(tmp_path):
     path = tmp_path / "cache.json"
     path.write_text("broken")
     assert SatelliteProvider(SatelliteSettings(mode="celestrak"), path).halted
+
+
+@pytest.mark.parametrize("failure", ["timeout", "malformed", "oversized"])
+def test_provider_failure_retains_elements_without_retry(failure, tmp_path):
+    async def run():
+        path = tmp_path / "cache.json"
+        p = SatelliteProvider(SatelliteSettings(mode="celestrak"), path)
+        p._parse([record(EPOCH=datetime.now(UTC).isoformat())])
+        p.loaded_at = datetime.now(UTC)
+        calls = []
+
+        def handler(request):
+            calls.append(request)
+            if failure == "timeout":
+                raise httpx.ReadTimeout("mock timeout")
+            return httpx.Response(
+                200, content=b"not json" if failure == "malformed" else b"x" * 2_000_001
+            )
+
+        real = httpx.AsyncClient
+        with patch(
+            "app.intelligence.satellites.httpx.AsyncClient",
+            side_effect=lambda **kw: real(transport=httpx.MockTransport(handler), **kw),
+        ):
+            service = IngestionService(Settings(retries=0), p)
+            result = await service.refresh()
+            assert result.source.status == "error"
+            assert len(p.positions(datetime.now(UTC))) == 1
+            assert len(calls) == 1
+            # Next cycle can only propagate cache; never retry the failed request.
+            await p.fetch()
+            assert len(calls) == 1
+
+    asyncio.run(run())
+
+
+def test_expired_positions_are_not_returned():
+    p = SatelliteProvider(SatelliteSettings(mode="celestrak"))
+    p._parse([record()])
+    assert p.positions(datetime.now(UTC)) == []
+    assert p.track("5", datetime.now(UTC))["points"] == []
+
+
+def test_full_bounded_synthetic_catalog():
+    p = SatelliteProvider(SatelliteSettings(mode="demo", limit=100))
+    p._parse([record(NORAD_CAT_ID=i) for i in range(1, 101)])
+    assert len(p.positions(datetime(2026, 1, 1, 12, tzinfo=UTC))) == 100
+
+
+def test_off_api(monkeypatch):
+    monkeypatch.setattr(api, "service", IngestionService(Settings()))
+    with TestClient(app) as client:
+        data = client.get("/api/v1/intelligence/satellites/objects").json()
+        assert data["source"]["status"] == "unconfigured"
+        assert data["objects"] == []
+        assert client.get("/api/v1/intelligence/satellites/5/track").status_code == 404

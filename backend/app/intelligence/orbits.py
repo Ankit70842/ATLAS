@@ -5,6 +5,7 @@ No EOP/polar-motion correction: visualization predictions, not precision trackin
 
 import math
 from datetime import UTC, datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sgp4 import omm
@@ -16,7 +17,7 @@ from app.intelligence.models import IntelligenceObject, Number, SatelliteDetails
 
 class Elements(BaseModel):
     model_config = ConfigDict(extra="ignore", allow_inf_nan=False)
-    NORAD_CAT_ID: int = Field(ge=1, le=999999999)
+    NORAD_CAT_ID: int = Field(strict=True, ge=1, le=999999999)
     OBJECT_NAME: str = Field(min_length=1, max_length=200)
     OBJECT_ID: str = Field(default="", max_length=32)
     EPOCH: datetime
@@ -29,10 +30,10 @@ class Elements(BaseModel):
     BSTAR: Number
     MEAN_MOTION_DOT: Number
     MEAN_MOTION_DDOT: Number
-    EPHEMERIS_TYPE: int = Field(default=0, ge=0, le=2)
+    EPHEMERIS_TYPE: Literal[0, 2] = 0
     CLASSIFICATION_TYPE: str = Field(default="U", pattern="^U$")
-    ELEMENT_SET_NO: int = Field(ge=0)
-    REV_AT_EPOCH: int = Field(ge=0)
+    ELEMENT_SET_NO: int = Field(strict=True, ge=0, le=2147483647)
+    REV_AT_EPOCH: int = Field(strict=True, ge=0, le=2147483647)
     CENTER_NAME: str = Field(default="EARTH", pattern="^EARTH$")
     REF_FRAME: str = Field(default="TEME", pattern="^TEME$")
     TIME_SYSTEM: str = Field(default="UTC", pattern="^UTC$")
@@ -124,7 +125,7 @@ def propagate(element, sat, at, source, category=None, demo=False):
             norad_id=str(element.NORAD_CAT_ID),
             element_epoch=element.EPOCH,
             propagated_at=at,
-            element_age_seconds=max(0, age),
+            element_age_seconds=age,
             inclination_deg=element.INCLINATION,
             eccentricity=element.ECCENTRICITY,
             period_minutes=1440 / element.MEAN_MOTION,

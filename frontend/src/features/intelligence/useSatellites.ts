@@ -1,0 +1,170 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import type { IntelligenceObject, Snapshot } from './api'
+import {
+  matchesSatellite,
+  satelliteRequest,
+  trackRequest,
+  type GroundTrack,
+} from './satellites'
+
+function useTabVisible() {
+  const [visible, setVisible] = useState(
+    () => typeof document === 'undefined' || !document.hidden,
+  )
+  useEffect(() => {
+    const change = () => setVisible(!document.hidden)
+    document.addEventListener('visibilitychange', change)
+    return () => document.removeEventListener('visibilitychange', change)
+  }, [])
+  return visible
+}
+export function useSatelliteState() {
+  const [enabled, toggle] = useState(false)
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('all')
+  const [selected, select] = useState<string | null>(null)
+  const [showTrack, setShowTrack] = useState(false)
+  const [track, setTrack] = useState<GroundTrack | null>(null)
+  const [trackError, setTrackError] = useState('')
+  const [focusTarget, setFocusTarget] = useState<IntelligenceObject | null>(
+    null,
+  )
+  const [now, setNow] = useState(Date.now)
+  const [received, setReceived] = useState(0)
+  const tabVisible = useTabVisible()
+  const [workspaceVisible, setWorkspaceVisible] = useState(true)
+  const activeTab = tabVisible && workspaceVisible
+  const request = useRef<AbortController | null>(null)
+  const load = useCallback(
+    async (refresh = false) => {
+      if (!enabled || !activeTab || request.current) return
+      const controller = new AbortController()
+      request.current = controller
+      setLoading(true)
+      setError('')
+      try {
+        const next = await satelliteRequest(controller.signal, refresh)
+        if (!controller.signal.aborted) {
+          setSnapshot(next)
+          setReceived(Date.now())
+        }
+      } catch (cause) {
+        if (!controller.signal.aborted)
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : 'Satellite API unavailable.',
+          )
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+          setNow(Date.now())
+        }
+        if (request.current === controller) request.current = null
+      }
+    },
+    [enabled, activeTab],
+  )
+  useEffect(() => {
+    if (!enabled || !activeTab) return
+    const initial = setTimeout(() => void load(), 0)
+    const timer = setInterval(() => {
+      setNow(Date.now())
+      void load()
+    }, 10000)
+    return () => {
+      clearTimeout(initial)
+      clearInterval(timer)
+      request.current?.abort()
+      request.current = null
+      setLoading(false)
+    }
+  }, [enabled, activeTab, load])
+  const total = snapshot?.objects ?? []
+  // Simulated demo timestamps use a historical date; network age uses receipt time.
+  const positionStale = now - received > 30000 || !!error
+  const visible =
+    enabled && !positionStale
+      ? total.filter((obj) => matchesSatellite(obj, query, category))
+      : []
+  const selection = total.find((obj) => obj.id === selected) ?? null
+  const norad =
+    enabled && showTrack && visible.some((obj) => obj.id === selected)
+      ? selection?.satellite?.norad_id
+      : undefined
+  useEffect(() => {
+    if (!norad || !activeTab) return
+    const controller = new AbortController()
+    let pending = false
+    const loadTrack = async () => {
+      if (pending) return
+      pending = true
+      try {
+        const next = await trackRequest(norad, controller.signal)
+        if (!controller.signal.aborted) {
+          setTrack(next)
+          setTrackError('')
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setTrack(null)
+          setTrackError('Ground-track prediction unavailable.')
+        }
+      } finally {
+        pending = false
+      }
+    }
+    void loadTrack()
+    const timer = setInterval(() => void loadTrack(), 60000)
+    return () => {
+      controller.abort()
+      clearInterval(timer)
+    }
+  }, [norad, activeTab])
+  return {
+    setWorkspaceVisible: (value: boolean) => {
+      setNow(Date.now())
+      setWorkspaceVisible(value)
+    },
+    enabled,
+    toggle: (value: boolean) => {
+      toggle(value)
+      setNow(Date.now())
+      if (!value) select(null)
+    },
+    snapshot,
+    loading,
+    error,
+    load,
+    query,
+    setQuery,
+    category,
+    setCategory,
+    total,
+    visible,
+    selected,
+    select,
+    selection,
+    now,
+    positionStale,
+    showTrack,
+    setShowTrack,
+    trackError,
+    track: norad && activeTab && track?.norad_id === norad ? track : null,
+    focusTarget,
+    focus: (obj: IntelligenceObject) => setFocusTarget({ ...obj }),
+  }
+}
+type SatelliteState = ReturnType<typeof useSatelliteState>
+export const SatelliteContext = createContext<SatelliteState | null>(null)
+export const useSatellites = () => useContext(SatelliteContext)

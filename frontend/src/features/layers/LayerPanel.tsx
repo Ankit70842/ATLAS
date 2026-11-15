@@ -1,3 +1,4 @@
+import { SatelliteControls } from '../intelligence/SatelliteControls'
 import { AircraftControls } from '../intelligence/AircraftControls'
 import type { IntelligenceObject } from '../intelligence/api'
 import { Icon } from '../../components/Icon'
@@ -12,16 +13,18 @@ export function LayerPanel({
     <div className="layer-panel">
       <p className="panel-intro">
         Choose what appears in your global view. Aircraft supports optional
-        OpenSky or synthetic demonstration data.
+        OpenSky or synthetic demonstration data. Satellites use calculated
+        orbital positions.
       </p>
       <div className="notice">
         <Icon name="info" />
         <span>Other intelligence layers remain unavailable.</span>
       </div>
       <AircraftControls onLocate={onLocate} />
+      <SatelliteControls onLocate={onLocate} />
       <div className="layer-list">
         {layers
-          .filter(({ name }) => name !== 'Aviation')
+          .filter(({ name }) => name !== 'Aviation' && name !== 'Satellites')
           .map(({ name, description, icon }) => (
             <section key={name} className="layer-row">
               <span className="layer-icon">

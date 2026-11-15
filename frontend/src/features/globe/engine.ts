@@ -16,8 +16,15 @@ import {
   VerticalOrigin,
 } from 'cesium'
 import 'cesium/Build/Cesium/Widgets/widgets.css'
-import { HOME, MAX_ALTITUDE, MIN_ALTITUDE, planCamera } from './camera'
+import {
+  HOME,
+  MAX_ALTITUDE,
+  MIN_ALTITUDE,
+  planCamera,
+  satelliteCameraPlan,
+} from './camera'
 import { validPoint } from './telemetry'
+import { createSatelliteLayer } from './satelliteLayer'
 import { createAircraftLayer } from './aircraftLayer'
 import type { GeoPoint, GlobeHandle, GlobeOptions, Telemetry } from './types'
 
@@ -193,8 +200,17 @@ export async function createGlobe(
       scene.requestRender(),
     )
     cleanups.push(() => aircraft.destroy())
+    const satellites = createSatelliteLayer(active.entities, () =>
+      scene.requestRender(),
+    )
+    cleanups.push(() => satellites.destroy())
     handler.setInputAction((event: { position: Cartesian2 }) => {
       for (const picked of scene.drillPick(event.position, 8)) {
+        const satellite = picked?.id?.id ? satellites.pick(picked.id.id) : null
+        if (satellite) {
+          options.onSatelliteSelect?.(satellite)
+          break
+        }
         const key = picked?.id?.id ? aircraft.pick(picked.id.id) : null
         if (key) {
           options.onAircraftSelect?.(key)
@@ -314,6 +330,25 @@ export async function createGlobe(
     cleanups.push(() => signal.removeEventListener('abort', destroy))
     return {
       destroy,
+      satellites: (objects, selected, track) => {
+        if (!destroyed && !failed) satellites.update(objects, selected, track)
+      },
+      focusSatellite: (object, reducedMotion) => {
+        if (destroyed || failed) return
+        const plan = satelliteCameraPlan(object, reducedMotion)
+        if (!plan) return
+        camera.cancelFlight()
+        camera.flyTo({
+          destination: Cartesian3.fromDegrees(
+            plan.longitude,
+            plan.latitude,
+            plan.altitude,
+          ),
+          orientation: { heading: 0, pitch: -Math.PI / 2, roll: 0 },
+          duration: plan.duration,
+        })
+        scene.requestRender()
+      },
       aircraft: (objects, selected, now) => {
         if (!destroyed && !failed) aircraft.update(objects, selected, now)
       },

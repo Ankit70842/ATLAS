@@ -1,6 +1,6 @@
 """Read-only local propagation never triggers orbital-data downloads."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from urllib.parse import urlparse
 
@@ -22,14 +22,20 @@ async def objects():
     if provider:
         result.objects = await run_in_threadpool(provider.positions, datetime.now(UTC))
         result.total = len(result.objects)
-        result.source.rejected_records += provider.rejected
+        result.source.rejected_records = (
+            provider.rejected + len(provider.elements) - len(result.objects)
+        )
         if provider.loaded_at and not provider.demo:
             result.last_success_at = provider.loaded_at
+            result.expires_at = provider.loaded_at + timedelta(hours=2)
             result.stale = (
                 datetime.now(UTC) - provider.loaded_at
             ).total_seconds() > 7200
             if result.source.status == "not_refreshed":
                 result.source.status = "ready"
+        if provider.halted:
+            result.source.status = "error"
+            result.source.error = "provider_halted_review_required"
         result.stale = result.stale or result.source.status == "error"
     return result
 

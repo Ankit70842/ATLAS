@@ -85,7 +85,7 @@ class SatelliteDetails(BaseModel):
     norad_id: str = Field(pattern=r"^[1-9][0-9]{0,8}$")
     element_epoch: AwareDatetime
     propagated_at: AwareDatetime
-    element_age_seconds: Number = Field(ge=0)
+    element_age_seconds: Number
     inclination_deg: Number = Field(ge=0, le=180)
     eccentricity: Number = Field(ge=0, lt=1)
     period_minutes: Number = Field(gt=0)

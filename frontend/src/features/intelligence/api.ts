@@ -12,6 +12,19 @@ export interface IntelligenceObject {
   heading: number | null
   speed: number | null
   metadata: Record<string, unknown>
+  satellite?: {
+    norad_id: string
+    element_epoch: string
+    propagated_at: string
+    element_age_seconds: number
+    inclination_deg: number
+    eccentricity: number
+    period_minutes: number
+    category: string | null
+    element_source: string
+    position_kind: string
+    element_stale: boolean
+  } | null
   aircraft?: {
     icao24: string
     callsign: string | null
@@ -44,9 +57,10 @@ export interface Snapshot {
 export async function intelligenceRequest(
   signal: AbortSignal,
   refresh = false,
+  prefix = '',
 ): Promise<Snapshot> {
   const response = await fetch(
-    `/api/v1/intelligence/${refresh ? 'refresh' : 'objects?limit=1000'}`,
+    `/api/v1/intelligence/${prefix}${refresh ? 'refresh' : 'objects?limit=1000'}`,
     {
       method: refresh ? 'POST' : 'GET',
       signal: AbortSignal.any([signal, AbortSignal.timeout(25000)]),

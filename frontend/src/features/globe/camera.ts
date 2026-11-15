@@ -63,3 +63,22 @@ export function planCamera(
     duration,
   }
 }
+
+export function satelliteCameraPlan(
+  object: GeoPoint & { altitude: number | null },
+  reducedMotion: boolean,
+) {
+  if (
+    !validPoint(object) ||
+    object.altitude === null ||
+    !Number.isFinite(object.altitude) ||
+    object.altitude < 0
+  )
+    return null
+  return {
+    longitude: object.longitude,
+    latitude: object.latitude,
+    altitude: Math.min(MAX_ALTITUDE, object.altitude + 2000000),
+    duration: reducedMotion ? 0 : 1.2,
+  }
+}

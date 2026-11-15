@@ -1,0 +1,41 @@
+﻿import type { IntelligenceObject, Snapshot } from './api'
+export const satelliteFixture: IntelligenceObject = {
+  id: 'norad-5',
+  category: 'satellite',
+  name: 'DEMO reference orbit',
+  latitude: 20,
+  longitude: 170,
+  altitude: 500000,
+  speed: 7600,
+  heading: null,
+  observed_at: '2020-10-13T05:00:00Z',
+  source: 'demo-orbits',
+  metadata: { demonstration: true },
+  satellite: {
+    norad_id: '5',
+    element_epoch: '2020-10-13T04:52:48Z',
+    propagated_at: '2020-10-13T05:00:00Z',
+    element_age_seconds: 432,
+    inclination_deg: 34.2,
+    eccentricity: 0.18,
+    period_minutes: 132,
+    category: null,
+    element_source: 'demo-orbits',
+    position_kind: 'SGP4 prediction',
+    element_stale: false,
+  },
+}
+export const satelliteSnapshot: Snapshot = {
+  objects: [satelliteFixture],
+  source: {
+    id: 'demo-orbits',
+    demo: true,
+    status: 'ready',
+    error: null,
+    rejected_records: 0,
+  },
+  total: 1,
+  stale: false,
+  last_success_at: null,
+  expires_at: null,
+}

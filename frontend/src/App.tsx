@@ -1,3 +1,5 @@
+import { SatelliteProvider } from './features/intelligence/SatelliteContext'
+import { useSatellites } from './features/intelligence/useSatellites'
 import { useAircraft } from './features/intelligence/useAircraft'
 import { useEffect, useState } from 'react'
 import { Icon } from './components/Icon'
@@ -26,13 +28,16 @@ type Overlay = 'search' | 'settings' | 'layers' | 'navigation' | null
 export default function App() {
   return (
     <AircraftProvider>
-      <Dashboard />
+      <SatelliteProvider>
+        <Dashboard />
+      </SatelliteProvider>
     </AircraftProvider>
   )
 }
 
 function Dashboard() {
   const aircraft = useAircraft()
+  const satellites = useSatellites()
   const { preferences, storageAvailable, update, reset } = usePreferences()
   const { health, retry } = useBackendHealth()
   const wide = useMediaQuery('(min-width: 1440px)')
@@ -40,7 +45,11 @@ function Dashboard() {
   const compact =
     preferences.sidebar === 'compact' ||
     (preferences.sidebar === 'auto' && !wide)
-  const [section, setSection] = useState<Section>('Global View')
+  const [section, setSectionState] = useState<Section>('Global View')
+  function setSection(next: Section) {
+    setSectionState(next)
+    satellites?.setWorkspaceVisible(next === 'Global View')
+  }
   const [overlay, setOverlay] = useState<Overlay>(null)
   const [location, setLocation] = useState<Location | null>(null)
   const [recents, setRecents] = useState<Location[]>(() =>
@@ -294,11 +303,15 @@ function Dashboard() {
         <Modal title="Intelligence layers" onClose={() => setOverlay(null)}>
           <LayerPanel
             onLocate={(obj) => {
-              setLocation({
-                name: obj.name,
-                latitude: obj.latitude,
-                longitude: obj.longitude,
-              })
+              if (obj.category === 'satellite') aircraft?.select(null)
+              else {
+                satellites?.select(null)
+                setLocation({
+                  name: obj.name,
+                  latitude: obj.latitude,
+                  longitude: obj.longitude,
+                })
+              }
               setSection('Global View')
               setOverlay(null)
               setInspectorOpen(true)
