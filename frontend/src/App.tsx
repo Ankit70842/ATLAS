@@ -43,6 +43,11 @@ function Dashboard() {
   const aircraft = useAircraft()
   const satellites = useSatellites()
   const maritime = useMaritime()
+  const maritimeFeed = maritime?.enabled
+    ? maritime.snapshot?.source.demo
+      ? 'DEMO vessels'
+      : 'Maritime layer enabled'
+    : null
   const { preferences, storageAvailable, update, reset } = usePreferences()
   const { health, retry } = useBackendHealth()
   const wide = useMediaQuery('(min-width: 1440px)')
@@ -173,13 +178,14 @@ function Dashboard() {
         <div className="toolbar-actions">
           <span className="feed-badge">
             <span className="small-dot" />
-            {aircraft?.enabled
-              ? aircraft.snapshot?.source.demo
-                ? 'DEMO aircraft'
-                : aircraft.snapshot?.source.id === 'opensky'
-                  ? 'OpenSky observations'
-                  : 'Aircraft source unchecked'
-              : 'Data feeds not connected'}
+            {maritimeFeed ??
+              (aircraft?.enabled
+                ? aircraft.snapshot?.source.demo
+                  ? 'DEMO aircraft'
+                  : aircraft.snapshot?.source.id === 'opensky'
+                    ? 'OpenSky observations'
+                    : 'Aircraft source unchecked'
+                : 'Data feeds not connected')}
           </span>
           <IconButton
             className="mobile-search"
@@ -224,9 +230,11 @@ function Dashboard() {
                 <Icon name="layers" />
                 <span>Layers</span>
                 <span className="tool-hint">
-                  {aircraft?.enabled
-                    ? `${aircraft.visible.length} aircraft`
-                    : 'Not connected'}
+                  {maritime?.enabled
+                    ? `${maritime.visible.length} vessels`
+                    : aircraft?.enabled
+                      ? `${aircraft.visible.length} aircraft`
+                      : 'Not connected'}
                 </span>
               </button>
               <span className="tool-separator" />

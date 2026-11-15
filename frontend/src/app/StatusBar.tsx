@@ -2,6 +2,7 @@ import { Icon } from '../components/Icon'
 import { IconButton } from '../components/ui'
 import type { BackendHealth } from '../hooks/useBackendHealth'
 import { useSyncExternalStore } from 'react'
+import { useMaritime } from '../features/intelligence/useMaritime'
 import { useAircraft } from '../features/intelligence/useAircraft'
 import {
   formatAltitude,
@@ -17,6 +18,12 @@ export function StatusBar({
   onRetry: () => void
 }) {
   const aircraft = useAircraft()
+  const maritime = useMaritime()
+  const maritimeFeed = maritime?.enabled
+    ? maritime.snapshot?.source.demo
+      ? 'DEMO vessels'
+      : 'Maritime layer enabled'
+    : null
   const telemetry = useSyncExternalStore(
     telemetryStore.subscribe,
     telemetryStore.getSnapshot,
@@ -61,13 +68,14 @@ export function StatusBar({
         </div>
         <span className="feed-status">
           <Icon name="layers" />{' '}
-          {aircraft?.enabled
-            ? aircraft.snapshot?.source.demo
-              ? 'DEMO aircraft'
-              : aircraft.snapshot?.source.id === 'opensky'
-                ? 'OpenSky snapshot'
-                : 'Aircraft source unchecked'
-            : 'Feeds not connected'}
+          {maritimeFeed ??
+            (aircraft?.enabled
+              ? aircraft.snapshot?.source.demo
+                ? 'DEMO aircraft'
+                : aircraft.snapshot?.source.id === 'opensky'
+                  ? 'OpenSky snapshot'
+                  : 'Aircraft source unchecked'
+              : 'Feeds not connected')}
         </span>
       </div>
       <div className="status-right">

@@ -297,3 +297,25 @@ it('renders reusable inspector and search loading/error states without invented 
     'Provider unavailable',
   )
 })
+
+it('reports an enabled maritime layer in global feed badges when aircraft is disabled', async () => {
+  await mount()
+  await click('Maritime layer controls')
+  const toggle = container.querySelector<HTMLInputElement>(
+    '[aria-label="Maritime layer"] input[role="switch"]',
+  )!
+  await act(async () => toggle.click())
+  expect(container.querySelector('.feed-badge')?.textContent).toContain(
+    'Maritime layer enabled',
+  )
+  expect(container.querySelector('.feed-status')?.textContent).toContain(
+    'Maritime layer enabled',
+  )
+  expect(container.querySelector('.tool-hint')?.textContent).toContain(
+    '0 vessels',
+  )
+  await act(async () => toggle.click())
+  expect(container.querySelector('.feed-status')?.textContent).toContain(
+    'Feeds not connected',
+  )
+})
