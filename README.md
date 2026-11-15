@@ -7,6 +7,7 @@ Step 7 adds an opt-in OpenSky aircraft adapter and explicitly synthetic aircraft
 Step 8 adds bounded CelesTrak orbital elements and calculated SGP4 satellite predictions.
 Step 9 adds optional AISHub vessel observations and bounded historical trails with a synthetic demo.
 Step 10 adds optional Open-Meteo model-current weather and bounded regional temperature samples.
+Step 11 adds optional USGS earthquake catalog events, filters and Cesium clustering.
 AI, databases and authentication remain future work. The default globe uses locally served imagery;
 the existing FastAPI endpoint reports backend health separately.
 
@@ -20,7 +21,7 @@ the existing FastAPI endpoint reports backend health separately.
 - Docked inspector on desktop; modal inspector drawer on tablet/mobile, with
   aircraft metadata, source attribution, observation timestamps and freshness.
 - Layer management with aircraft visibility, local filters and manual source status/refresh;
-  earthquake integration remains disabled; satellite predictions and maritime observations have independent filters and optional tracks/trails. Demo aircraft are always labelled synthetic.
+  all five intelligence layer controls are implemented with optional sources. Satellite predictions and maritime observations have independent filters and optional tracks/trails. Demo data are always labelled synthetic.
 - Geographic search with offline coordinates, optional backend place search,
   `Ctrl+K` / `⌘K`, recents and saved locations.
 - Functional sidebar mode, density and reduced-motion settings, with local
@@ -769,3 +770,86 @@ external HTTP. One bounded real Open-Meteo location request succeeded during Ste
 live regional batches were not requested. Model uncertainty, variable model resolution
 and provider availability remain limits. This is situational context, not a forecast
 warning, navigation or safety service.
+
+## Earthquake and seismic intelligence (Step 11)
+
+Set backend shell variables before starting the existing launcher (root `.env` is
+not loaded by the backend):
+
+```powershell
+$env:ATLAS_SEISMIC_MODE = 'demo' # off (default) | demo | usgs
+.\scripts\backend-dev.cmd
+```
+
+Enable Earthquakes in Layers and use **Refresh earthquakes**. USGS mode uses the
+fixed [Earthquake Catalog FDSN endpoint](https://earthquake.usgs.gov/fdsnws/event/1/)
+with GeoJSON, earthquake-only events, a selected 1-, 7- or 30-day occurrence window,
+most-recent ordering and a 1,000-record cap. Only the selected window is requested;
+no startup fetch, camera-driven requests or automatic provider polling occur.
+Changing the window explicitly refreshes that window. A cap warning means the
+returned catalog can be incomplete; local filters do not recover excluded events.
+[USGS recommends summary feeds](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php)
+where possible; bounded catalog queries give this implementation a hard result limit.
+Summary feeds update every minute; catalog records can arrive late or be revised.
+
+`GET /api/v1/seismic/events`, `GET /api/v1/seismic/sources` and local-only
+`POST /api/v1/seismic/refresh` use the existing ingestion cache/resilience cycle.
+`days` accepts only 1, 7 or 30. Event reads support bounded `limit`, `search`,
+`min_magnitude`, `max_magnitude`, `min_depth`, `max_depth`, and complete
+`south/north/west/east` bounds. West greater than east crosses the antimeridian.
+Reads never contact USGS. Three fixed window snapshots use a five-minute cache TTL,
+shared one-upstream-request/minute guard, no automatic retries or redirects,
+eight-second HTTP phase timeouts, shared ten-second fetch deadline and 2 MB payload
+limit. Manual refresh is cooldown-controlled; server failures retain the prior
+snapshot and mark it stale, never substitute demo. Cache/guards are per process and
+reset on restart; public/multiple-worker deployments require authenticated refresh
+routing and shared limits. Do not restart to bypass cooldowns.
+
+The dedicated event schema preserves stable IDs, finite coordinates and magnitudes,
+magnitude type, signed depth in km, place, occurrence and revision times in UTC,
+source/status, optional tsunami flag, felt-report count and significance score.
+Missing values remain unavailable. Unsafe detail URLs are removed; links are limited
+to HTTPS USGS event pages. Latest provider revision wins duplicate IDs; explicit
+newest deletions and events absent from a successful full bounded response are
+removed. Failed fetches retain the last successful data. Earlier revisions do not
+replace newer cached event details when the ID still appears.
+
+Inspector distinguishes occurrence and revision times; Layers also shows retrieval
+time. Source generation age over 15 minutes, cache expiry or an error marks the
+catalog stale; an old
+occurrence does not imply a stale catalog. Depth can be negative; magnitude types
+are not assumed interchangeable. Tsunami flags do not confirm a tsunami or give a
+safety clearance. ATLAS is not an official emergency warning system.
+
+Markers show epicenters at ellipsoid height plus a small visibility offset, not
+hypocenters or physical impact footprints. Diameter is `6 + 2 * magnitude` pixels,
+clamped to 6-24 px; unknown is 7 px. Colors are blue below 3, amber from 3 to below 5,
+red at least 5, gray for unknown and yellow for selection (4 px larger). These are
+visual categories, not a hazard assessment. Cesium's supported screen-space
+clustering uses a 35 px range and minimum three events above 80 km camera height.
+Cyan symbols carry member counts, never summed magnitude. Click a cluster to zoom;
+below 80 km, events display individually. Selected events are highlighted separately
+and excluded from cluster counts. Controls list the first 50 filtered events for
+keyboard inspection; search can narrow the bounded catalog further.
+
+Magnitude/depth, place/ID and geographic filters operate locally without requests
+per keystroke. Missing numbers are excluded when a numeric filter is active.
+Selection survives revisions and filters; removed events receive an honest message.
+Disabling or hiding the layer cancels browser requests and removes its data source,
+clustering listeners and selection resources while preserving other layers/camera.
+Hidden tabs/workspaces pause the age clock; returning rechecks the server snapshot.
+Browser cancellation cannot recall work already accepted by the server.
+
+Demo is deterministic **synthetic** January 2026 data with a displayed fixed clock,
+multiple types/magnitudes/depths, missing fields, dateline/regional examples and 36
+dense events. A second refresh revises `demo-main` and removes `demo-retired`.
+`ATLAS_SEISMIC_DEMO_SCENARIO` optionally selects `normal`, `empty`, `stale` or `error`.
+Tests mock external HTTP and require no network or credentials. One bounded live
+24-hour USGS retrieval succeeded during Step 11; browser QA used synthetic fixtures.
+
+[USGS-produced information is generally public domain](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits),
+with exceptions for third-party material. Linked USGS credit accompanies the data;
+no logo or endorsement is implied. Completeness, initial locations/depths and
+magnitudes can vary; revised/deleted IDs and bounded response truncation affect the
+visible catalog. No earthquake prediction, impact estimates or cross-layer timeline
+are implemented.

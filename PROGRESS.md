@@ -979,3 +979,120 @@ A final documentation commit records setup and actual verification. Step 10 is
 complete in the explicitly permitted bounded sampled-visualization scope. Step 11
 is ready for separate scoping only; earthquake monitoring has not started and
 nothing was pushed.
+
+## Step 11 - Earthquake and seismic intelligence (2026-11-15)
+
+Started on clean `main` at `5139a57`. Preserved Steps 1-10, dashboard layout,
+development defaults and Git history. No dependencies added, Step 12 timeline
+implementation, GitHub push or history rewriting.
+
+Implemented:
+
+- Reviewed official USGS catalog API, GeoJSON summaries, minute feed updates,
+  timestamp/magnitude/depth fields and USGS credit policy. Fixed HTTPS catalog
+  queries fetch only the explicitly selected 1-, 7- or 30-day occurrence window,
+  latest 1000 records, earthquake type and deleted-event status. Summary feeds are
+  preferred by USGS where possible; bounded catalog queries provide this milestone's
+  hard result limit. Linked USGS credit is displayed without logo/endorsement claims.
+- Dedicated typed seismic events preserve stable ID, finite coordinates/magnitude,
+  magnitude type, signed km depth, optional place, UTC occurrence and revision times,
+  source/status, constrained official detail URL, tsunami flag, felt count and
+  significance. Unsafe optional URLs are discarded. Latest revisions win duplicates;
+  newest tombstones and IDs absent from a successful bounded snapshot remove events.
+  Older returned revisions do not replace newer cached details for retained IDs.
+- Reused the existing ingestion cache/resilience cycle through a snapshot-type
+  parameter and record-normalization hook; the existing object-feed implementation
+  remains the default. Three fixed seismic window snapshots share a global USGS
+  one-request/minute guard. Five-minute cache TTL, existing coalescing/deadlines,
+  eight-second HTTP phase timeouts, 2 MB/1000-record bounds, no redirects/retries and
+  bounded Retry-After handling. Empty HTTP 204 is an empty catalog with unavailable
+  generation time, not fabricated provider metadata. Failures retain previous data
+  with stale/error status; no demo fallback or startup download.
+- Versioned `/api/v1/seismic/events`, `/sources` and local-only POST `/refresh` expose
+  typed responses, counts, source status, UTC retrieval/generation times, window
+  bounds, stale flag and result-cap warning. Read filters validate magnitude/depth,
+  complete geographic bounds including longitude wrapping, place/ID and result limit.
+  Reads never contact USGS; no arbitrary upstream query or URL is accepted.
+- Existing Layers/sidebar, global status and Inspector support visibility, manual
+  refresh, 24-hour/7-day/30-day controls, local numeric/place/region filters and
+  bounded keyboard event lists. Window changes request only the selected window;
+  keystrokes do not fetch. Selection survives revisions/filters, removed events get
+  an explicit message, and entity/weather inspection remains available. Timestamped
+  earthquake events do not use aircraft-style expiry, motion or extrapolation.
+- Independent Cesium CustomDataSource renders reusable epicenter points: diameter
+  6+2*magnitude clamped to 6-24 px, 7 px unknown, four-pixel selected enlargement.
+  Blue below 3, amber below 5, red at least 5, gray unknown and yellow selection.
+  Symbol size is not physical impact extent; magnitude types remain explicit.
+- Cesium's supported clustering groups screen-near points above 80 km camera height,
+  35 px range, minimum three members. Cyan symbols show actual counts, never summed
+  magnitude; cluster click zooms into members. Selected events stay separate and are
+  excluded from counts. Real-browser overlap testing found an individual could
+  intercept a cluster click: cluster-first drill picking fixes this, with regression
+  coverage. Count labels have separated placement and contrasting outlines.
+- Hidden tabs/workspaces pause the age clock, abort requests and remove seismic
+  resources; disabling clears selection. Source generation age (15 minutes), cache
+  TTL and request errors govern source freshness independently of event occurrence
+  age. Synthetic demo uses a fixed January 31, 2026 clock, varied event fields,
+  signed/missing depth, dateline/region examples, 36 dense events and revision/deletion
+  examples. Empty/stale/error scenarios are explicit, never real earthquakes.
+
+Verification actually executed (Node 22.19.0, standard Windows CPython 3.12.16):
+
+- Full backend Ruff lint/format checks passed (33 files); **187 pytest tests passed**,
+  including **33 seismic cases**. Shared ingestion refactor additionally passed 79
+  affected intelligence/satellite/maritime tests during implementation. Coverage
+  includes schema/GeoJSON/units/timestamps, missing/bad records, revisions/deletions,
+  duplicate order, cache/coalescing/TTL, HTTP failures/timeouts/size/204, quota guards,
+  API filters/windows/wrapped bounds/security, demo configuration and stale retention.
+  All automated external HTTP is mocked; credentials/network are unnecessary.
+- Full frontend lint, strict typecheck, formatting and production build passed;
+  **134 tests in 25 files passed** in the complete suite. Final review added a guard
+  against pending data-source attachment completing after its parent collection is
+  destroyed; all **13 affected globe/renderer tests passed** afterward. Readable
+  numeric error labels then passed all three affected seismic utility tests. Final
+  full lint and production build passed, with affected formatting checks. The full
+  frontend suite was not repeated after these two small final changes. Tests cover
+  filters, missing fields, source/cache freshness, safe links, selected-window API
+  requests, revised/removed Inspector details, cancellation/hidden work, no polling,
+  marker scale/position/reuse, cluster styling/zoom priority and all-layer coexistence.
+- **One bounded live USGS 24-hour retrieval succeeded**: 194 parsed events, zero
+  rejected, no result cap reached, provider generation 2026-11-15 08:17:21 UTC. No
+  second live retrieval, live 7-/30-day catalog or independent seismic accuracy check
+  is claimed. Browser verification used synthetic demo data and mocked error states.
+- Real installed Chromium via existing Playwright runtime, Vite 5173 and demo backend
+  8002 at **1440x900, 1366x768 and 390x844**: rendered points and actual count labels,
+  cluster clicks to below 80 km and individual selection by projected marker click,
+  Inspector magnitude/type/signed depth/times, local magnitude/depth filters, selected
+  7-/30-day requests, visibility/resource cleanup, manual refresh, stale/error state,
+  dialog focus/Escape and no document overflow. Coexistence confirmed four aircraft,
+  one satellite, six vessels and nine weather samples survive seismic cleanup.
+  Zero normal-operation console/page errors. Desktop/mobile screenshots inspected;
+  QA artifacts remain ignored under `.tools`. Final pending-parent cleanup guard and
+  error wording have automated evidence, not another browser run.
+- Bounded browser **1000-event dense smoke**: entity creation about **12.4 ms**,
+  update about **6.0 ms**, all entities reused, 1000 members counted in real Cesium
+  clusters and zero owned data sources after cleanup. These timings measure entity
+  mutation, not clustering/GPU rendering cost, FPS or a hardware/memory-leak benchmark.
+- Final shell JS 312.54 kB / 94.91 kB gzip; lazy Cesium engine 4248.59 kB / 1141.67 kB
+  gzip. Existing large-chunk warning and two upstream Starlette/AnyIO deprecations
+  remain unsuppressed. No remote CI, production-preview, cross-browser, physical
+  mobile or screen-reader verification is claimed.
+- Diff/whitespace review passed. Owned Chromium sessions and QA servers were closed;
+  no listeners remained on 5173/8002. Unrelated applications were untouched. Tool
+  execution sandbox exceptions and Git ownership exceptions were scoped per command.
+  No generated Cesium/build assets, local environments, caches or QA files committed.
+
+Limits: latest-1000 catalog coverage can omit events, especially in long windows.
+Local filters cannot recover omitted records. Initial locations, signed depth,
+magnitude/type and event IDs can be revised or removed; no prediction or fabricated
+impact estimate is supplied. Tsunami flags are not confirmed tsunami occurrence or
+safety clearance. Cache/guards are process-local, not distributed or durable; public
+refresh needs authentication and shared quotas. A different uncached window can hit
+the shared cooldown. Browser cancellation cannot recall accepted server work.
+
+Implementation commits: `8656924` (models/provider, shared ingestion hook, API and
+backend tests), `70ccc8c` (Cesium clustering, selection/Inspector/filters/time controls,
+regressions and honest empty-catalog handling). A final documentation commit records
+setup and actual verification. Step 11 is complete in the bounded catalog scope.
+Step 12 is ready for separate scoping only; no cross-layer timeline was started and
+nothing was pushed.
