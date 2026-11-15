@@ -24,7 +24,7 @@ def identity(port: int) -> bool:
         ) as response:
             return json.load(response) == {
                 "application": "ATLAS",
-                "version": "0.1.0",
+                "version": "0.2.0",
                 "preview": True,
             }
     except (URLError, OSError, ValueError):
@@ -41,7 +41,7 @@ def configure_demo() -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="ATLAS v0.1.0 Windows Local Preview")
+    parser = argparse.ArgumentParser(description="ATLAS v0.2.0 Windows Local Preview")
     parser.add_argument("--port", type=parse_port, default="8001")
     parser.add_argument(
         "--live", action="store_true", help="Use explicit shell provider configuration"
@@ -55,8 +55,6 @@ def main(argv: list[str] | None = None) -> int:
             "ATLAS: Missing production frontend. Build or extract the complete release."
         )
         return 1
-    if not args.live:
-        configure_demo()
     url = f"http://127.0.0.1:{args.port}"
     sock = socket.socket()
     try:

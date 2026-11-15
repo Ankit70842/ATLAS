@@ -137,7 +137,13 @@ class WeatherService:
         self.day = ""
         self.used = 0
 
-    async def query(self, query):
+    async def query(self, query, *, cached_only=False):
+        query = query.model_copy(
+            update={
+                "latitude": round(query.latitude, 1),
+                "longitude": round(query.longitude, 1),
+            }
+        )
         key = (query.latitude, query.longitude, query.regional)
         async with self.lock:
             now = datetime.now(UTC)
@@ -145,6 +151,14 @@ class WeatherService:
             if cached and time.monotonic() < cached[0]:
                 self.cache.move_to_end(key)
                 return cached[1].model_copy(deep=True)
+            if cached_only:
+                return (
+                    cached[1].model_copy(deep=True)
+                    if cached
+                    else WeatherResponse(
+                        status="empty", error="No locally cached weather for this cell."
+                    )
+                )
             if self.mode == "off":
                 return WeatherResponse(status="unconfigured")
             if self.mode == "demo":

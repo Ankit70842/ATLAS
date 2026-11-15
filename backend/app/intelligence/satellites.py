@@ -35,7 +35,8 @@ class SatelliteSettings(BaseModel):
 class SatelliteProvider:
     coverage = "CelesTrak stations group only; bounded subset, not all satellites"
 
-    def __init__(self, settings, cache_path=CACHE_PATH):
+    def __init__(self, settings, cache_path=None):
+        cache_path = CACHE_PATH if cache_path is None else cache_path
         self.settings = settings
         self.demo = settings.mode == "demo"
         self.id = "demo-orbits" if self.demo else "celestrak"

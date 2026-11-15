@@ -41,7 +41,7 @@ def configure_preview(app: FastAPI, directory: Path) -> None:
 
     @app.get("/api/preview", include_in_schema=False)
     def preview_identity():
-        return {"application": "ATLAS", "version": "0.1.0", "preview": True}
+        return {"application": "ATLAS", "version": "0.2.0", "preview": True}
 
     for name in ("assets", "cesium"):
         app.mount(f"/{name}", StaticFiles(directory=root / name), name=name)

@@ -10,6 +10,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.api import intelligence, maritime, satellites, seismic
 from app.api.maritime import local_access
+from app.intelligence.data_modes import resolve
 from app.intelligence.models import IntelligenceObject, SourceStatus
 from app.intelligence.orbits import propagate
 from app.intelligence.seismic import SeismicEvent
@@ -128,11 +129,15 @@ async def demo_history():
 @router.get("/history", response_model=HistoryResponse)
 async def history(request: Request, query: Annotated[HistoryQuery, Query()]):
     local_access(request)
-    if query.demo:
+    aircraft_service = resolve(request, "aircraft", intelligence.service)
+    maritime_service = resolve(request, "maritime", maritime.service)
+    satellite_service = resolve(request, "satellites", satellites.service)
+    seismic_services = resolve(request, "seismic", seismic.services)
+    if query.demo or request.headers.get("x-atlas-data-mode") == "demo":
         result = await demo_history()
     else:
         now = datetime.now(UTC)
-        aircraft = intelligence.service
+        aircraft = aircraft_service
         clock = (
             max(
                 (
@@ -145,7 +150,7 @@ async def history(request: Request, query: Annotated[HistoryQuery, Query()]):
             else now
         )
         aircraft.aircraft_history.prune(clock)
-        snapshots = [service.snapshot() for service in seismic.services.values()]
+        snapshots = [service.snapshot() for service in seismic_services.values()]
         revisions = {}
         # Prefer most recently retrieved snapshot, including removals within its window.
         for snapshot in sorted(
@@ -170,20 +175,20 @@ async def history(request: Request, query: Annotated[HistoryQuery, Query()]):
             + [
                 TemporalObservation(
                     kind="synthetic"
-                    if maritime.service.provider and maritime.service.provider.demo
+                    if maritime_service.provider and maritime_service.provider.demo
                     else "observation",
                     object=obj,
                 )
-                for obj in maritime.service.history.observations(
-                    maritime.service.clock()
+                for obj in maritime_service.history.observations(
+                    maritime_service.clock()
                 )
             ],
             events=list(revisions.values()),
             retrieved_at=now,
             sources=[
                 aircraft.snapshot().source,
-                maritime.service.snapshot().source,
-                satellites.service.snapshot().source,
+                maritime_service.snapshot().source,
+                satellite_service.snapshot().source,
             ]
             + [s.source for s in snapshots],
             freshness=[
@@ -195,8 +200,8 @@ async def history(request: Request, query: Annotated[HistoryQuery, Query()]):
                 )
                 for s in [
                     aircraft.snapshot(),
-                    maritime.service.snapshot(),
-                    satellites.service.snapshot(),
+                    maritime_service.snapshot(),
+                    satellite_service.snapshot(),
                     *snapshots,
                 ]
             ],
@@ -204,8 +209,8 @@ async def history(request: Request, query: Annotated[HistoryQuery, Query()]):
         stamps = [v.object.observed_at for v in result.observations] + [
             e.occurred_at for e in result.events
         ]
-        if satellites.service.provider:
-            for element, _ in satellites.service.provider.elements:
+        if satellite_service.provider:
+            for element, _ in satellite_service.provider.elements:
                 stamps.extend(
                     [
                         element.EPOCH - timedelta(hours=1),
@@ -235,7 +240,7 @@ async def history(request: Request, query: Annotated[HistoryQuery, Query()]):
     result.truncated = (
         len(result.observations) > query.limit
         or len(result.events) > 1000
-        or any(s.snapshot().truncated for s in seismic.services.values())
+        or any(s.snapshot().truncated for s in seismic_services.values())
     )
     result.observations = result.observations[-query.limit :]
     result.events = result.events[-1000:]
@@ -265,7 +270,11 @@ class PredictionResponse(BaseModel):
 async def predictions(request: Request, at: AwareDatetime, demo: bool = False):
     local_access(request)
     at = at.astimezone(UTC)
-    provider = demo_provider() if demo else satellites.service.provider
+    provider = (
+        demo_provider()
+        if demo
+        else resolve(request, "satellites", satellites.service).provider
+    )
     if not provider:
         return PredictionResponse(
             at=at, calculated_at=datetime.now(UTC), objects=[], failed=0, demo=demo

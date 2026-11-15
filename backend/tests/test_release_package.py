@@ -58,7 +58,7 @@ def test_release_allowlist_and_manifest():
         digest, name = line.split("  ", 1)
         assert hashlib.sha256(files[name]).hexdigest() == digest
     wheels = [name for name in files if name.startswith("wheelhouse/")]
-    assert len(wheels) == 18
+    assert len(wheels) == 19
     assert not any("pytest" in name or "ruff" in name for name in wheels)
 
 

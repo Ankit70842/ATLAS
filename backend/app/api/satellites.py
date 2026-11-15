@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 from fastapi import APIRouter, HTTPException, Path, Request
 from starlette.concurrency import run_in_threadpool
 
+from app.intelligence.data_modes import allow_refresh, resolve
 from app.intelligence.models import Snapshot
 from app.intelligence.satellites import create_satellite_service
 from app.intelligence.service import RefreshLimited
@@ -16,9 +17,10 @@ service = create_satellite_service()
 
 
 @router.get("/objects", response_model=Snapshot)
-async def objects():
-    result = service.snapshot()
-    provider = service.provider
+async def objects(request: Request):
+    selected = resolve(request, "satellites", service)
+    result = selected.snapshot()
+    provider = selected.provider
     if provider:
         result.objects = await run_in_threadpool(provider.positions, datetime.now(UTC))
         result.total = len(result.objects)
@@ -42,6 +44,8 @@ async def objects():
 
 @router.post("/refresh", response_model=Snapshot)
 async def refresh(request: Request):
+    allow_refresh(request)
+    selected = resolve(request, "satellites", service)
     # Same localhost/cross-site restriction as the existing live intelligence route.
     origin = request.headers.get("origin")
     if (
@@ -55,18 +59,23 @@ async def refresh(request: Request):
     ):
         raise HTTPException(403, "Orbital refresh is restricted to local access.")
     try:
-        await service.refresh()
+        await selected.refresh()
     except RefreshLimited as exc:
+        if request.headers.get("x-atlas-data-mode"):
+            return await objects(request)
         raise HTTPException(429, "Refresh cooldown active.") from exc
-    return await objects()
+    return await objects(request)
 
 
 @router.get("/{norad_id}/track")
-async def track(norad_id: Annotated[str, Path(pattern=r"^[1-9][0-9]{0,8}$")]):
-    if not service.provider:
+async def track(
+    request: Request, norad_id: Annotated[str, Path(pattern=r"^[1-9][0-9]{0,8}$")]
+):
+    selected = resolve(request, "satellites", service)
+    if not selected.provider:
         raise HTTPException(404, "Satellite source unavailable.")
     result = await run_in_threadpool(
-        service.provider.track, norad_id, datetime.now(UTC)
+        selected.provider.track, norad_id, datetime.now(UTC)
     )
     if not result or len(result["points"]) < 2:
         raise HTTPException(404, "Prediction unavailable for these elements.")

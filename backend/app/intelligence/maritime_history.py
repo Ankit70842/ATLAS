@@ -115,6 +115,16 @@ class MaritimeService(IngestionService):
             for obj in self.history.latest(now)
             if now - obj.observed_at <= timedelta(minutes=30)
         ]
+        if self.provider and self.provider.id == "aisstream":
+            result.objects = [
+                obj
+                for obj in result.objects
+                if now - obj.observed_at < timedelta(minutes=10)
+            ]
+            if self.provider.error:
+                result.source.status = "error"
+                result.source.error = self.provider.error
+                result.stale = bool(result.last_success_at)
         result.total = len(result.objects)
         return result
 
