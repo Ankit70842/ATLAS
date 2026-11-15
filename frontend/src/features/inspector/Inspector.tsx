@@ -1,3 +1,5 @@
+import { WeatherInspector } from './WeatherInspector'
+import { useWeather } from '../intelligence/useWeather'
 import { MaritimeInspector } from './MaritimeInspector'
 import { useMaritime } from '../intelligence/useMaritime'
 import { SatelliteInspector } from './SatelliteInspector'
@@ -15,6 +17,7 @@ export function InspectorContent({
 }: {
   state?: InspectorState
 }) {
+  const weather = useWeather()
   const data = useAircraft()
   const satellites = useSatellites()
   const maritime = useMaritime()
@@ -94,6 +97,7 @@ export function InspectorContent({
       </div>
     )
   }
+  if (weather?.enabled && weather.location) return <WeatherInspector />
   return (
     <div className="inspector-content">
       {state.kind === 'loading' ? (

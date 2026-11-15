@@ -172,3 +172,30 @@
     font-size: 9px;
   }
 }
+
+.weather-legend {
+  position: absolute;
+  left: 12px;
+  bottom: 62px;
+  width: min(290px, calc(100% - 90px));
+  display: grid;
+  gap: 3px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: #0d1724ed;
+  color: #c3d5e5;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.weather-color-scale {
+  height: 8px;
+  background: linear-gradient(to right, rgb(0, 80, 255), rgb(255, 80, 0));
+}
+@media (max-width: 767px) {
+  .weather-legend {
+    bottom: 30px;
+    left: 8px;
+    font-size: 9px;
+  }
+}

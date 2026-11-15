@@ -1,3 +1,4 @@
+import { createWeatherLayer } from './weatherLayer'
 import {
   Viewer,
   UrlTemplateImageryProvider,
@@ -205,6 +206,10 @@ export async function createGlobe(
       scene.requestRender(),
     )
     cleanups.push(() => satellites.destroy())
+    const weather = createWeatherLayer(active.entities, () =>
+      scene.requestRender(),
+    )
+    cleanups.push(() => weather.destroy())
     const vessels = createVesselLayer(active.entities, () =>
       scene.requestRender(),
     )
@@ -340,6 +345,9 @@ export async function createGlobe(
     cleanups.push(() => signal.removeEventListener('abort', destroy))
     return {
       destroy,
+      weather: (points, opacity) => {
+        if (!destroyed && !failed) weather.update(points, opacity)
+      },
       vessels: (objects, selected, trail, now) => {
         if (!destroyed && !failed) vessels.update(objects, selected, trail, now)
       },

@@ -1,3 +1,4 @@
+import { useWeather } from '../features/intelligence/useWeather'
 import { Icon } from '../components/Icon'
 import { IconButton } from '../components/ui'
 import type { BackendHealth } from '../hooks/useBackendHealth'
@@ -17,6 +18,7 @@ export function StatusBar({
   health: BackendHealth
   onRetry: () => void
 }) {
+  const weather = useWeather()
   const aircraft = useAircraft()
   const maritime = useMaritime()
   const maritimeFeed = maritime?.enabled
@@ -68,7 +70,8 @@ export function StatusBar({
         </div>
         <span className="feed-status">
           <Icon name="layers" />{' '}
-          {maritimeFeed ??
+          {weather?.feedLabel ??
+            maritimeFeed ??
             (aircraft?.enabled
               ? aircraft.snapshot?.source.demo
                 ? 'DEMO aircraft'

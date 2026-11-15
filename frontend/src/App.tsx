@@ -1,3 +1,5 @@
+import { WeatherProvider } from './features/intelligence/WeatherContext'
+import { useWeather } from './features/intelligence/useWeather'
 import { MaritimeProvider } from './features/intelligence/MaritimeContext'
 import { useMaritime } from './features/intelligence/useMaritime'
 import { SatelliteProvider } from './features/intelligence/SatelliteContext'
@@ -32,7 +34,9 @@ export default function App() {
     <AircraftProvider>
       <SatelliteProvider>
         <MaritimeProvider>
-          <Dashboard />
+          <WeatherProvider>
+            <Dashboard />
+          </WeatherProvider>
         </MaritimeProvider>
       </SatelliteProvider>
     </AircraftProvider>
@@ -43,6 +47,7 @@ function Dashboard() {
   const aircraft = useAircraft()
   const satellites = useSatellites()
   const maritime = useMaritime()
+  const weather = useWeather()
   const maritimeFeed = maritime?.enabled
     ? maritime.snapshot?.source.demo
       ? 'DEMO vessels'
@@ -58,6 +63,7 @@ function Dashboard() {
   const [section, setSectionState] = useState<Section>('Global View')
   function setSection(next: Section) {
     setSectionState(next)
+    weather?.setWorkspaceVisible(next === 'Global View')
     satellites?.setWorkspaceVisible(next === 'Global View')
     maritime?.setWorkspaceVisible(next === 'Global View')
   }
@@ -71,6 +77,13 @@ function Dashboard() {
   )
   const [storageError, setStorageError] = useState(false)
   function selectLocation(item: Location) {
+    weather?.setLocation(item)
+    if (weather?.enabled) {
+      setInspectorOpen(true)
+      aircraft?.select(null)
+      satellites?.select(null)
+      maritime?.select(null)
+    }
     const next = insertLocation(recents, item)
     setRecents(next)
     setStorageError(!saveLocations('atlas.recents.v1', next))
@@ -178,7 +191,8 @@ function Dashboard() {
         <div className="toolbar-actions">
           <span className="feed-badge">
             <span className="small-dot" />
-            {maritimeFeed ??
+            {weather?.feedLabel ??
+              maritimeFeed ??
               (aircraft?.enabled
                 ? aircraft.snapshot?.source.demo
                   ? 'DEMO aircraft'
@@ -230,11 +244,13 @@ function Dashboard() {
                 <Icon name="layers" />
                 <span>Layers</span>
                 <span className="tool-hint">
-                  {maritime?.enabled
-                    ? `${maritime.visible.length} vessels`
-                    : aircraft?.enabled
-                      ? `${aircraft.visible.length} aircraft`
-                      : 'Not connected'}
+                  {weather?.enabled
+                    ? `${weather.data?.points.length ?? 0} weather samples`
+                    : maritime?.enabled
+                      ? `${maritime.visible.length} vessels`
+                      : aircraft?.enabled
+                        ? `${aircraft.visible.length} aircraft`
+                        : 'Not connected'}
                 </span>
               </button>
               <span className="tool-separator" />
@@ -316,6 +332,7 @@ function Dashboard() {
       {overlay === 'layers' && (
         <Modal title="Intelligence layers" onClose={() => setOverlay(null)}>
           <LayerPanel
+            onWeatherLocate={selectLocation}
             onLocate={(obj) => {
               if (obj.category !== 'maritime') maritime?.select(null)
               if (obj.category === 'maritime') {

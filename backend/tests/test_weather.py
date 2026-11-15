@@ -199,3 +199,72 @@ def test_configuration(monkeypatch):
         ).status
         == "unconfigured"
     )
+
+
+def test_expiry_eviction_and_partial_batch():
+    service = WeatherService("demo")
+    query = WeatherQuery(latitude=47.0, longitude=8.0)
+
+    async def run():
+        await service.query(query)
+        service.cache[(47.0, 8.0, False)] = (0, service.fixture(query))
+        result = await service.query(query)
+        assert result.cache_expires_at is not None
+        for index in range(40):
+            await service.query(WeatherQuery(latitude=float(index), longitude=0.0))
+        assert len(service.cache) == 32
+
+    asyncio.run(run())
+    record = payload()
+    record["current"]["interval"] = 900
+    points = parse_response([record, {"current": None}], 2, NOW)
+    assert len(points) == 1 and points[0].interval_seconds == 900
+    assert points[0].temperature_c == 12.5
+
+
+@pytest.mark.parametrize(
+    "kind", ["timeout", "malformed", "oversized", "invalid_values"]
+)
+def test_bounded_bad_payloads(kind):
+    def handler(request):
+        if kind == "timeout":
+            raise httpx.ReadTimeout("private upstream details")
+        if kind == "malformed":
+            return httpx.Response(200, content=b"{bad")
+        if kind == "oversized":
+            return httpx.Response(200, content=b" " * 100001)
+        record = payload()
+        record["current"]["temperature_2m"] = "unsupported"
+        return httpx.Response(200, json=record)
+
+    result = asyncio.run(
+        WeatherService("live", transport=httpx.MockTransport(handler)).query(
+            WeatherQuery(latitude=0.0, longitude=0.0)
+        )
+    )
+    assert result.status == "error" and not result.demo and not result.points
+    assert "private" not in result.model_dump_json()
+
+
+def test_route_cooldown():
+    service = WeatherService(
+        "live",
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(200, json=payload())
+        ),
+    )
+    with patch.object(api, "service", service), TestClient(app) as client:
+        assert (
+            client.post(
+                "/api/v1/intelligence/weather/query",
+                json={"latitude": 47, "longitude": 8},
+            ).status_code
+            == 200
+        )
+        assert (
+            client.post(
+                "/api/v1/intelligence/weather/query",
+                json={"latitude": 48, "longitude": 8},
+            ).status_code
+            == 429
+        )

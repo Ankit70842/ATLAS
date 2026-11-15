@@ -1,3 +1,5 @@
+import { WeatherLegend } from '../intelligence/WeatherLegend'
+import { useWeather } from '../intelligence/useWeather'
 import { useEffect, useRef, useState } from 'react'
 import { IconButton, StateMessage } from '../../components/ui'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
@@ -18,6 +20,12 @@ export function GlobeViewer({
   location?: Location | null
   onAircraftSelect?: () => void
 }) {
+  const weather = useWeather()
+  const weatherRef = useRef(weather)
+  useEffect(() => {
+    weatherRef.current = weather
+    handle.current?.weather?.(weather?.points ?? [], weather?.opacity ?? 0.7)
+  }, [weather])
   const aircraft = useAircraft()
   const satellites = useSatellites()
   const maritime = useMaritime()
@@ -121,6 +129,10 @@ export function GlobeViewer({
         if (controller.signal.aborted) globe?.destroy()
         else {
           handle.current = globe ?? null
+          globe?.weather?.(
+            weatherRef.current?.points ?? [],
+            weatherRef.current?.opacity ?? 0.7,
+          )
           globe?.vessels?.(
             maritimeRef.current?.visible ?? [],
             maritimeRef.current?.selected ?? null,
@@ -244,6 +256,7 @@ export function GlobeViewer({
           disabled={status.kind === 'loading' || status.kind === 'error'}
         />
       </div>
+      <WeatherLegend />
       <p className="globe-help">
         Drag to rotate · Scroll to zoom · Ctrl + drag to tilt
       </p>

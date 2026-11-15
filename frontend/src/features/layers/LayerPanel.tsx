@@ -1,3 +1,5 @@
+import type { Location } from '../search/locations'
+import { WeatherControls } from '../intelligence/WeatherControls'
 import { MaritimeControls } from '../intelligence/MaritimeControls'
 import { SatelliteControls } from '../intelligence/SatelliteControls'
 import { AircraftControls } from '../intelligence/AircraftControls'
@@ -7,7 +9,9 @@ import { layers } from './catalog'
 
 export function LayerPanel({
   onLocate,
+  onWeatherLocate,
 }: {
+  onWeatherLocate?: (location: Location) => void
   onLocate?: (obj: IntelligenceObject) => void
 }) {
   return (
@@ -24,13 +28,15 @@ export function LayerPanel({
       <AircraftControls onLocate={onLocate} />
       <SatelliteControls onLocate={onLocate} />
       <MaritimeControls onLocate={onLocate} />
+      <WeatherControls onLocate={onWeatherLocate} />
       <div className="layer-list">
         {layers
           .filter(
             ({ name }) =>
               name !== 'Aviation' &&
               name !== 'Satellites' &&
-              name !== 'Maritime',
+              name !== 'Maritime' &&
+              name !== 'Weather',
           )
           .map(({ name, description, icon }) => (
             <section key={name} className="layer-row">

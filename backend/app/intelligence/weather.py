@@ -54,7 +54,15 @@ class WeatherPoint(BaseModel):
     precipitation_mm: Annotated[Numeric, Field(ge=0)] | None = None
     cloud_percent: Annotated[Numeric, Field(ge=0, le=100)] | None = None
     condition_code: Annotated[int, Field(strict=True, ge=0, le=99)] | None = None
+    interval_seconds: Annotated[int, Field(strict=True, ge=1, le=3600)] | None = None
     forecast_lead_seconds: None = None  # Forecast run initialization is not supplied.
+
+    @field_validator("valid_at", "retrieved_at", mode="before")
+    @classmethod
+    def timestamp_input(cls, value):
+        if isinstance(value, bool):
+            raise ValueError("Invalid timestamp")
+        return value
 
     @field_validator("valid_at", "retrieved_at")
     @classmethod
@@ -71,7 +79,7 @@ class WeatherResponse(BaseModel):
     units: dict[str, str] = Field(
         default_factory=lambda: {k: v[1] for k, v in VARIABLES.items()}
     )
-    methodology: str = "Discrete model samples, no interpolation; 2° × 2° around requested location. No coverage between points."
+    methodology: str = "Discrete model samples, no interpolation. Regional requests sample a two-degree region, clipped at poles and wrapped at the antimeridian. Model grid positions may differ. Circles mark samples, not area coverage."
     attribution: str = "Weather data by Open-Meteo.com · CC BY 4.0"
 
 
@@ -106,6 +114,7 @@ def parse_response(payload, count, now):
                 longitude=record["longitude"],
                 valid_at=current["time"],
                 retrieved_at=now,
+                interval_seconds=current.get("interval"),
                 **values,
             )
         )
@@ -223,6 +232,7 @@ class WeatherService:
                 valid_at=stamp,
                 retrieved_at=stamp,
                 source="synthetic-demo",
+                interval_seconds=900,
                 temperature_c=8.0 + i,
                 apparent_temperature_c=6.0 + i,
                 humidity_percent=70.0,

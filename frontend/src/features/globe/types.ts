@@ -7,6 +7,10 @@ export type GlobeStatus =
   { kind: 'loading' | 'ready' } | { kind: 'warning' | 'error'; message: string }
 export type CameraCommand = 'zoom-in' | 'zoom-out' | 'home' | 'reset' | 'north'
 export type GlobeHandle = {
+  weather?: (
+    points: import('../intelligence/weather').WeatherPoint[],
+    opacity: number,
+  ) => void
   vessels?: (
     objects: import('../intelligence/api').IntelligenceObject[],
     selected: string | null,
