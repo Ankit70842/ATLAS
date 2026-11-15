@@ -73,3 +73,27 @@ and buildings add service, account and GPU dependencies, so remain deferred.
 requires billing/API setup and is outside this milestone's no-mandatory-paid-access
 scope. OSM street maps and optional ion aerial imagery remain opt-in with credits;
 no restricted online imagery is bundled, scraped, bulk-downloaded or redistributed.
+# Step 18 imagery and terrain review (2026-11-16)
+
+EOX Sentinel-2 cloudless **2016 only** is optional remote imagery under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Required visible credit:
+EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified
+Copernicus Sentinel data 2016). The [official service capabilities](https://tiles.maps.eox.at/wmts/1.0.0/WMTSCapabilities.xml)
+identify this vintage/license; the [provider FAQ](https://cloudless.eox.at/documentation/faq)
+permits embedding the 2016 public endpoint, including commercial apps, with
+reasonable traffic and no SLA/rate assurance. Fair use applies. Newer vintages
+are not equivalent licenses and are not integrated. No imagery tiles are bundled
+or harvested; screenshots are attributed views within ATLAS. Source images remain
+their providers' work and licenses, separate from the project source code.
+
+Esri World Imagery remains unimplemented: no appropriate standalone anonymous
+authorization established from the [official service access documentation](https://developers.arcgis.com/documentation/mapping-and-location-services/mapping/basemaps/introduction-static-basemap-tiles-service/)
+and [applicable terms](https://developers.arcgis.com/documentation/terms-of-use/).
+No Esri tile caching, prefetching or packaging was introduced.
+
+Optional Cesium World Terrain uses the user's public read-only ion token and
+Cesium's provider credit chain. [Account eligibility/quotas](https://cesium.com/platform/cesium-ion/pricing/)
+and [terms](https://cesium.com/legal/terms-of-service/) apply. Google Photorealistic
+3D through ion is an account-dependent option investigated, not implemented or
+authenticated here. There is no direct Google Maps dependency. See
+[Step 18 review](STEP18-REVIEW.md) for token workflow, screenshots and verification.

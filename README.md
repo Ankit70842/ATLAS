@@ -1,6 +1,14 @@
 # ATLAS
 
-## v0.2.0 Windows Local Preview (Step 17)
+## v0.2.0 Windows Local Preview (Step 18)
+
+Step 18 adds optional **EOX Sentinel-2 2016 satellite imagery** (CC BY 4.0,
+fair-use service), optional token-based **Cesium World Terrain**, and quieter
+camera navigation without hover picking during drags. Search frames locations at
+30 km. NASA and Natural Earth remain bundled; Offline removes online imagery and
+terrain. Esri remains deferred pending suitable authorization. No 3D buildings or
+authenticated ion success is claimed. See the [Step 18 review](docs/STEP18-REVIEW.md)
+for actual before/after imagery, measured performance, account setup and limits.
 
 The production local preview is built with
 `backend\.venv\Scripts\python.exe scripts/package-preview.py` and written to

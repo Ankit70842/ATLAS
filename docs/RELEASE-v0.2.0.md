@@ -1,5 +1,14 @@
 # ATLAS v0.2.0 — Live data local preview
 
+Step 18 adds selectable EOX Sentinel-2 cloudless 2016 satellite imagery, visible
+CC BY 4.0 attribution and fair-use limits, optional ion World Terrain with ellipsoid
+fallback, provider disposal on basemap switches, stationary-only hover picking,
+30 km search framing and visible loading/fallback feedback. Local NASA and Natural
+Earth remain; no restricted online imagery is bundled. No direct Google dependency
+or photorealistic buildings were added. See [Step 18 review](STEP18-REVIEW.md) for
+current evidence, screenshots and honest first-pan limits. Earlier Step 16/17
+verification below remains historical evidence.
+
 Step 17 refreshes this local preview with a globe-first workspace, floating rail,
 compact search, five-layer manager, collapsed Inspector, expandable UTC timeline,
 responsive sheets and bundled NASA Blue Marble. Home now fits the shorter canvas

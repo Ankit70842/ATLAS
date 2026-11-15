@@ -265,7 +265,8 @@
 }
 .app-shell .data-attribution {
   position: absolute;
-  left: 12px;
+  left: auto;
+  right: 12px;
   bottom: 4px;
   margin: 0;
   font-size: 9px;
@@ -664,8 +665,10 @@
     left: 10px;
   }
   .app-shell .data-attribution {
-    bottom: 11px;
+    top: 56px;
+    bottom: auto;
     left: 10px;
+    right: auto;
     max-width: calc(100% - 20px);
   }
   .app-shell .globe-warning {

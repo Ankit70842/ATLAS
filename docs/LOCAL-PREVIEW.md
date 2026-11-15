@@ -1,5 +1,11 @@
 # ATLAS v0.2.0 — Windows Local Preview
 
+Step 18 keeps NASA and Natural Earth fully local. Settings optionally selects EOX
+Sentinel-2 2016 (historical satellite imagery; online, attributed, fair use).
+Offline disables remote imagery and terrain while retaining the camera. The clean
+ZIP has no ion token. To make a personal token-enabled build, follow
+[ion setup and terrain limits](STEP18-REVIEW.md#terrain-and-optional-ion).
+
 ATLAS displays a Cesium Earth with aircraft, calculated satellite predictions,
 vessels, model weather and earthquakes, plus local search, Inspector, a shared
 UTC timeline, regional summaries and bounded CSV/GeoJSON exports.

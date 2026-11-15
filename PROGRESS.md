@@ -1776,3 +1776,78 @@ stops here; no next milestone is started.
 Final provider-label rebuild repeat: all 187 frontend tests, native 16/16 and the
 reusable full packaged browser regression passed. Controls ready 1346 ms; NASA
 response complete 2161 ms; camera scheduling median/p95/max 7.0/7.1/263.8 ms.
+
+## Step 18 - Earth imagery and globe performance (2026-11-16)
+
+Preserved v0.2.0 and the Step 17 UI, starting from clean main. Step 18 only;
+no push, tag, publication, new dependency or next milestone.
+
+- Added explicit opt-in EOX Sentinel-2 cloudless 2016, licensed CC BY 4.0 with
+  visible credit and reasonable-traffic/fair-use limits. Verified official WMTS
+  capabilities and actual browser tiles. Much better city geography than NASA;
+  roughly 10 m historical imagery, still soft at close zoom, no 3D buildings.
+  Esri remains deferred because suitable standalone keyless authorization was not
+  established. Preserved NASA/Natural Earth/OSM/ion; no restricted tile packaging,
+  bulk prefetching, persistent offline tile cache or unlimited-free-access claim.
+- Optional ion World Terrain, independent of imagery, with ellipsoid fallback,
+  initialization deadline, stale-response guards, tile failure handling and cleanup.
+  Offline disables remote terrain and imagery without moving the camera. Aircraft
+  and satellites retain source absolute altitudes; surface weather/quake symbols
+  clamp. No ion token was configured: authenticated imagery/terrain success remains
+  unverified. Documented eligible free ion account/token setup and quotas. Google
+  photorealistic 3D through ion investigated but not implemented or authenticated;
+  no mandatory Google Maps billing dependency.
+- Basemap switching disposes previous optional providers instead of retaining hidden
+  textures/work. CPU profiling confirmed mouse-move picking enters offscreen draw
+  paths; hover now coalesces and cancels during navigation. Click picking remains.
+  Camera commands/reduced motion preserved; search frames at 30 km. Small visible
+  imagery-loading/fallback feedback. Fixed live source/NASA credit overlap caught
+  during QA, with actual rectangle/visual checks at all four required sizes.
+- Matched three-run isolated Chromium first-pan scheduling maxima before
+  13.9/18.0/21.2 ms, after 14.9/15.7/20.8 ms; no long tasks in either. Pick-stack
+  samples fell 27/22/26 to 7/5/6. Earlier 257-305 ms stalls were not reproduced:
+  no measured navigation-latency speedup, eliminated-stall, GPU FPS or leak claim.
+  Final extraction repeat maxima 7.2/27.9/20.8 ms. CPU/heap/tile/console evidence
+  and measurement limits are in docs/STEP18-REVIEW.md and STEP18-MEASUREMENTS.json.
+- Live native-preview run: 165 actual Dallas aircraft, 17 Stations predictions,
+  183 USGS events (184 later), nine real Open-Meteo model samples. A visibly framed
+  165-aircraft regional pan measured median/p95/max 6.9/7.1/10.3 ms, heap 49.4 MB,
+  no long tasks and one canvas. Final credit-corrected repeat: 171 real aircraft,
+  17 predictions, 185 quakes, nine weather samples, 6.9/7.2/21.0 ms, heap 43.8 MB,
+  zero console/page errors. Source freshness/uncertainty remain intact. Ships were
+  off/key-gated. CelesTrak guard/cache carried outside the ZIP, without a repeat
+  download or guard bypass. Weather eligibility confirmation was QA-shell-only.
+- Full frontend checks passed: 192 tests/34 files, then one additional terrain
+  lifecycle regression passed in the affected 13-test viewer suite (193 unique
+  tests overall). Relevant imagery/hover tests passed after final code edits.
+  Final lint/typecheck/format/build passed. Backend Ruff and 252 passed/2 expected
+  skips; initial Temp/cache permission errors resolved with fresh writable test
+  storage. Two existing upstream deprecation warnings remain. Cesium large-chunk
+  warning remains (lazy engine 4257.31 kB / 1144.55 kB gzip).
+- Actual final ZIP native tests 16/16: fresh outside-repository extraction, quoted
+  paths with spaces, unrelated caller directory, all 19 wheels installed offline,
+  production HTML/JS/Natural Earth/NASA, graceful shutdown and free port. Existing
+  packaged browser integration passed all four requested viewports, five synthetic
+  Demo layers, picking/Inspector, keyboard focus, timeline, bookmarks/downloads,
+  reduced motion, camera preservation and Offline persistence. Final EOX tests
+  passed real tile/credit checks at 1920x1080, 1366x768, 1280x800, 390x844, city/
+  continental/close screenshots, no overflow, unchanged Offline camera and no new
+  external Offline imagery requests. Saved-online-preference Offline reload also
+  passed with zero external requests. Blocked tiles fell back to Natural Earth;
+  their expected console errors are separated from zero normal-flow errors.
+- The first live harness switched before the existing focus debounce; corrected
+  timing and inspected request headers established the Dallas run. Early 114/126
+  counts were European observations, never fabricated or claimed as Dallas.
+- Refreshed Windows Local Preview ZIP and checksum at the existing dist path.
+  CRC/all manifest SHA256/determinism and exact runtime equality with the final
+  native-tested extraction verified after documentation refresh. No token,
+  environment, private key, live-data cache, raw observations or source maps packed.
+  Application commit: 17a145f. Final attribution/QA/documentation commit and clean
+  working-tree status are reported on completion. Owned QA browsers and launchers
+  are closed; unrelated processes remain untouched.
+
+Known limits: imagery detail/vintage and public-service availability; no verified
+ion terrain/photorealistic/vessel authentication; no proven fix for all occasional
+first-pan stalls or long-duration high-density/GPU behavior; no physical mobile,
+cross-browser, screen-reader or remote-CI evidence. Project public redistribution
+license remains an owner decision. Step 18 stops here.

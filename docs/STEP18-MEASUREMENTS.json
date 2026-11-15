@@ -1,0 +1,1034 @@
+{
+  "method": "Windows installed Chrome; production builds; scheduling intervals, not GPU draw FPS; three fresh contexts; 1366x768; no cache purge",
+  "before_isolated": [
+    {
+      "run": 0,
+      "scheduling": {
+        "median": 6.900000000000546,
+        "p95": 7.100000000000364,
+        "max": 13.900000000000091,
+        "n": 360
+      },
+      "longTasks": [],
+      "metrics": [
+        {
+          "name": "ScriptDuration",
+          "value": 0.29863
+        },
+        {
+          "name": "TaskDuration",
+          "value": 0.549342
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 21334160
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 32096256
+        }
+      ],
+      "errors": []
+    },
+    {
+      "run": 1,
+      "scheduling": {
+        "median": 6.900000000000546,
+        "p95": 7.099999999999909,
+        "max": 18,
+        "n": 360
+      },
+      "longTasks": [],
+      "metrics": [
+        {
+          "name": "ScriptDuration",
+          "value": 0.303558
+        },
+        {
+          "name": "TaskDuration",
+          "value": 0.586127
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 15964032
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 31047680
+        }
+      ],
+      "errors": []
+    },
+    {
+      "run": 2,
+      "scheduling": {
+        "median": 6.900000000000546,
+        "p95": 7.100000000000364,
+        "max": 21.199999999999818,
+        "n": 359
+      },
+      "longTasks": [],
+      "metrics": [
+        {
+          "name": "ScriptDuration",
+          "value": 0.296515
+        },
+        {
+          "name": "TaskDuration",
+          "value": 0.545787
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 21025680
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 31834112
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "after_isolated": [
+    {
+      "run": 0,
+      "scheduling": {
+        "median": 6.900000000000546,
+        "p95": 7.100000000000364,
+        "max": 14.900000000000091,
+        "n": 361
+      },
+      "longTasks": [],
+      "metrics": [
+        {
+          "name": "ScriptDuration",
+          "value": 0.276277
+        },
+        {
+          "name": "TaskDuration",
+          "value": 0.542971
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 16822776
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 31047680
+        }
+      ],
+      "errors": []
+    },
+    {
+      "run": 1,
+      "scheduling": {
+        "median": 6.900000000000546,
+        "p95": 7.100000000000364,
+        "max": 15.700000000000728,
+        "n": 358
+      },
+      "longTasks": [],
+      "metrics": [
+        {
+          "name": "ScriptDuration",
+          "value": 0.273081
+        },
+        {
+          "name": "TaskDuration",
+          "value": 0.535062
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 16888688
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 31834112
+        }
+      ],
+      "errors": []
+    },
+    {
+      "run": 2,
+      "scheduling": {
+        "median": 7,
+        "p95": 13.900000000000091,
+        "max": 20.800000000000182,
+        "n": 324
+      },
+      "longTasks": [],
+      "metrics": [
+        {
+          "name": "ScriptDuration",
+          "value": 0.126456
+        },
+        {
+          "name": "TaskDuration",
+          "value": 0.332408
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 22368560
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 30785536
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "final_extracted_isolated": [
+    {
+      "run": 0,
+      "scheduling": {
+        "median": 6.900000000000546,
+        "p95": 7.099999999999909,
+        "max": 7.200000000000273,
+        "n": 361
+      },
+      "longTasks": [],
+      "metrics": [
+        {
+          "name": "ScriptDuration",
+          "value": 0.27198
+        },
+        {
+          "name": "TaskDuration",
+          "value": 0.533685
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 21037228
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 31571968
+        }
+      ],
+      "errors": []
+    },
+    {
+      "run": 1,
+      "scheduling": {
+        "median": 6.900000000000546,
+        "p95": 13.900000000000091,
+        "max": 27.90000000000009,
+        "n": 327
+      },
+      "longTasks": [],
+      "metrics": [
+        {
+          "name": "ScriptDuration",
+          "value": 0.139763
+        },
+        {
+          "name": "TaskDuration",
+          "value": 0.36144
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 18811368
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 31834112
+        }
+      ],
+      "errors": []
+    },
+    {
+      "run": 2,
+      "scheduling": {
+        "median": 7,
+        "p95": 13.800000000000182,
+        "max": 20.799999999999727,
+        "n": 336
+      },
+      "longTasks": [],
+      "metrics": [
+        {
+          "name": "ScriptDuration",
+          "value": 0.267286
+        },
+        {
+          "name": "TaskDuration",
+          "value": 0.601977
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 22726776
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 31047680
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "pick_cpu_samples": {
+    "before": [
+      27,
+      22,
+      26
+    ],
+    "after": [
+      7,
+      5,
+      6
+    ]
+  },
+  "populated_region": {
+    "errors": [],
+    "responses": [
+      {
+        "focus": "47/8",
+        "path": "/api/v1/seismic/refresh",
+        "status": 200,
+        "source": "synthetic-seismic",
+        "total": 40
+      },
+      {
+        "focus": "47/8",
+        "path": "/api/v1/intelligence/refresh",
+        "status": 200,
+        "source": "demo-fixture",
+        "total": 5
+      },
+      {
+        "focus": "47/8",
+        "path": "/api/v1/intelligence/satellites/refresh",
+        "status": 200,
+        "source": "demo-orbits",
+        "total": 1
+      },
+      {
+        "focus": "47/8",
+        "path": "/api/v1/intelligence/weather/query",
+        "status": 200,
+        "points": 9,
+        "error": null
+      },
+      {
+        "focus": "33/-97",
+        "path": "/api/v1/intelligence/refresh",
+        "status": 200,
+        "source": "adsblol",
+        "total": 165
+      },
+      {
+        "focus": "33/-97",
+        "path": "/api/v1/intelligence/satellites/refresh",
+        "status": 200,
+        "source": "celestrak",
+        "total": 17
+      },
+      {
+        "focus": "33/-97",
+        "path": "/api/v1/seismic/refresh",
+        "status": 200,
+        "source": "usgs",
+        "total": 184
+      },
+      {
+        "focus": "33/-97",
+        "path": "/api/v1/intelligence/weather/query",
+        "status": 200,
+        "points": 9,
+        "error": null
+      },
+      {
+        "focus": "33/-97",
+        "path": "/api/v1/intelligence/satellites/objects",
+        "status": 200,
+        "source": "celestrak",
+        "total": 17
+      },
+      {
+        "focus": "33/-97",
+        "path": "/api/v1/intelligence/satellites/objects",
+        "status": 200,
+        "source": "celestrak",
+        "total": 17
+      },
+      {
+        "focus": "34/-99",
+        "path": "/api/v1/intelligence/satellites/objects",
+        "status": 200,
+        "source": "celestrak",
+        "total": 17
+      }
+    ],
+    "layers": "Aircraft\n165\nLIVE\nadsblol - bounded camera region\nUpdated 18:41:00 UTC\nSatellites\n17\nLIVE\nCelesTrak \u00c2\u00b7 calculated SGP4 positions \u00c2\u00b7 Stations\nUpdated 17:40:19 UTC\nShips\n0\nOFF\nAISStream \u00c2\u00b7 API key required (or configure AISHub)\nEarthquakes\n184\nLIVE\nUSGS \u00c2\u00b7 occurrence timestamps\nUpdated 18:42:06 UTC\nWeather\n9\nLIVE\nOpen-Meteo \u00c2\u00b7 model estimates \u00c2\u00b7 camera focus only\nValid 2026-11-15T18:30:00Z",
+    "scheduling": {
+      "median": 6.900000000001455,
+      "p95": 7.100000000002183,
+      "max": 10.299999999999272,
+      "n": 361
+    },
+    "longTasks": [],
+    "metrics": [
+      {
+        "name": "ScriptDuration",
+        "value": 0.306994
+      },
+      {
+        "name": "TaskDuration",
+        "value": 0.618079
+      },
+      {
+        "name": "JSHeapUsedSize",
+        "value": 49398364
+      },
+      {
+        "name": "JSHeapTotalSize",
+        "value": 99012608
+      }
+    ],
+    "canvases": 1
+  },
+  "satellite_browser": {
+    "errors": [],
+    "consoleErrors": [],
+    "expectedTileErrors": [
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "tiles": [
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/1/0/0.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/10/357/536.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/10/358/536.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/10/358/535.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/716/1072.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/10/358/537.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/10/357/537.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/10/359/536.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/717/1072.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/1/1/0.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/10/359/535.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/10/357/535.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/10/359/537.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/716/1071.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/717/1071.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/716/1073.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/715/1072.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/717/1073.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/715/1071.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/715/1073.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/718/1071.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/718/1073.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/716/1070.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/717/1070.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/718/1072.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/716/1074.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/715/1070.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/717/1074.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/718/1070.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/715/1074.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/11/718/1074.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/12/1433/2144.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/14/5736/8578.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/14/5734/8579.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/14/5735/8579.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/14/5734/8577.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/14/5736/8579.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/14/5735/8578.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/14/5735/8577.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/14/5736/8577.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/14/5734/8578.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/13/2867/4290.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/13/2868/4290.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/13/2868/4288.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/13/2867/4288.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/13/2867/4289.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/13/2868/4289.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/14/5737/8578.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/14/5737/8579.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/13/2866/4289.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/13/2866/4288.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/12/1433/2145.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/12/1434/2145.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/13/2866/4290.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/12/1432/2145.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/12/1434/2144.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/12/1432/2144.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/12/1435/2145.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/12/1435/2144.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/9/179/268.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/8/89/134.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/7/44/67.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/7/45/67.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/6/21/33.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/6/22/33.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/6/23/33.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/7/46/67.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/5/10/16.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/5/9/16.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/8/90/134.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/5/11/16.jpg",
+        "status": 200
+      }
+    ],
+    "checks": [
+      "Real satellite tiles, visible credit, camera preservation, close/continental views, Offline no online requests, blocked tile fallback"
+    ],
+    "satelliteStatus": "Satellite \u00c2\u00b7 EOX Sentinel-2 (2016)",
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "overflow": false,
+        "credit": {
+          "x": 93.703125,
+          "y": 1031,
+          "width": 603.65625,
+          "height": 15,
+          "top": 1031,
+          "right": 697.359375,
+          "bottom": 1046,
+          "left": 93.703125
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1052,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1052,
+          "left": 0
+        }
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "overflow": false,
+        "credit": {
+          "x": 93.703125,
+          "y": 719,
+          "width": 603.65625,
+          "height": 15,
+          "top": 719,
+          "right": 697.359375,
+          "bottom": 734,
+          "left": 93.703125
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1366,
+          "height": 740,
+          "top": 0,
+          "right": 1366,
+          "bottom": 740,
+          "left": 0
+        }
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false,
+        "credit": {
+          "x": 93.703125,
+          "y": 751,
+          "width": 603.65625,
+          "height": 15,
+          "top": 751,
+          "right": 697.359375,
+          "bottom": 766,
+          "left": 93.703125
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 772,
+          "top": 0,
+          "right": 1280,
+          "bottom": 772,
+          "left": 0
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false,
+        "credit": {
+          "x": 5,
+          "y": 780.5,
+          "width": 354.109375,
+          "height": 32,
+          "top": 780.5,
+          "right": 359.109375,
+          "bottom": 812.5,
+          "left": 5
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 816,
+          "top": 0,
+          "right": 390,
+          "bottom": 816,
+          "left": 0
+        }
+      }
+    ],
+    "offline": {
+      "requests": [],
+      "altitudeBefore": "CAM ALT 3,432.8 km"
+    }
+  },
+  "console_and_offline_reload": {
+    "console": [],
+    "pageErrors": [],
+    "offlineRequests": [],
+    "status": "Satellite \u00c2\u00b7 EOX Sentinel-2 (2016)",
+    "offlineStatus": "Offline Earth \u00c2\u00b7 Natural Earth"
+  },
+  "native_release": "16 passed; fresh extraction, offline wheel install, actual Setup/Start, graceful shutdown",
+  "final_populated_and_attribution": {
+    "errors": [],
+    "responses": [
+      {
+        "focus": "47/8",
+        "path": "/api/v1/seismic/refresh",
+        "status": 200,
+        "source": "synthetic-seismic",
+        "total": 41
+      },
+      {
+        "focus": "47/8",
+        "path": "/api/v1/intelligence/refresh",
+        "status": 200,
+        "source": "demo-fixture",
+        "total": 5
+      },
+      {
+        "focus": "47/8",
+        "path": "/api/v1/intelligence/satellites/refresh",
+        "status": 200,
+        "source": "demo-orbits",
+        "total": 1
+      },
+      {
+        "focus": "47/8",
+        "path": "/api/v1/intelligence/weather/query",
+        "status": 200,
+        "points": 1,
+        "error": null
+      },
+      {
+        "focus": "47/8",
+        "path": "/api/v1/intelligence/weather/query",
+        "status": 200,
+        "points": 9,
+        "error": null
+      },
+      {
+        "focus": "33/-97",
+        "path": "/api/v1/intelligence/satellites/refresh",
+        "status": 200,
+        "source": "celestrak",
+        "total": 17
+      },
+      {
+        "focus": "33/-97",
+        "path": "/api/v1/seismic/refresh",
+        "status": 200,
+        "source": "usgs",
+        "total": 185
+      },
+      {
+        "focus": "33/-97",
+        "path": "/api/v1/intelligence/refresh",
+        "status": 200,
+        "source": "adsblol",
+        "total": 171
+      },
+      {
+        "focus": "33/-97",
+        "path": "/api/v1/intelligence/weather/query",
+        "status": 200,
+        "points": 9,
+        "error": null
+      },
+      {
+        "focus": "33/-97",
+        "path": "/api/v1/intelligence/satellites/objects",
+        "status": 200,
+        "source": "celestrak",
+        "total": 17
+      },
+      {
+        "focus": "33/-97",
+        "path": "/api/v1/intelligence/satellites/objects",
+        "status": 200,
+        "source": "celestrak",
+        "total": 17
+      },
+      {
+        "focus": "33/-97",
+        "path": "/api/v1/intelligence/satellites/objects",
+        "status": 200,
+        "source": "celestrak",
+        "total": 17
+      },
+      {
+        "focus": "34/-99",
+        "path": "/api/v1/intelligence/refresh",
+        "status": 200,
+        "source": "adsblol",
+        "total": 171
+      }
+    ],
+    "layers": "Aircraft\n171\nLIVE\nadsblol - bounded camera region\nUpdated 18:48:03 UTC\nSatellites\n17\nLIVE\nCelesTrak \u00c2\u00b7 calculated SGP4 positions \u00c2\u00b7 Stations\nUpdated 17:40:19 UTC\nShips\n0\nOFF\nAISStream \u00c2\u00b7 API key required (or configure AISHub)\nEarthquakes\n185\nLIVE\nUSGS \u00c2\u00b7 occurrence timestamps\nUpdated 18:48:03 UTC\nWeather\n9\nLIVE\nOpen-Meteo \u00c2\u00b7 model estimates \u00c2\u00b7 camera focus only\nValid 2026-11-15T18:45:00Z",
+    "scheduling": {
+      "median": 6.900000000001455,
+      "p95": 7.200000000000728,
+      "max": 21,
+      "n": 348
+    },
+    "longTasks": [],
+    "metrics": [
+      {
+        "name": "ScriptDuration",
+        "value": 0.71371
+      },
+      {
+        "name": "TaskDuration",
+        "value": 1.173763
+      },
+      {
+        "name": "JSHeapUsedSize",
+        "value": 43844896
+      },
+      {
+        "name": "JSHeapTotalSize",
+        "value": 96129024
+      }
+    ],
+    "canvases": 1,
+    "attributionLayouts": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "data": {
+          "x": 1617.859375,
+          "y": 1034.5,
+          "width": 290.140625,
+          "height": 13.5,
+          "top": 1034.5,
+          "right": 1908,
+          "bottom": 1048,
+          "left": 1617.859375
+        },
+        "imagery": {
+          "x": 93.703125,
+          "y": 1031,
+          "width": 669.96875,
+          "height": 15,
+          "top": 1031,
+          "right": 763.671875,
+          "bottom": 1046,
+          "left": 93.703125
+        },
+        "overlap": false,
+        "overflow": false
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "data": {
+          "x": 1063.859375,
+          "y": 722.5,
+          "width": 290.140625,
+          "height": 13.5,
+          "top": 722.5,
+          "right": 1354,
+          "bottom": 736,
+          "left": 1063.859375
+        },
+        "imagery": {
+          "x": 93.703125,
+          "y": 719,
+          "width": 669.96875,
+          "height": 15,
+          "top": 719,
+          "right": 763.671875,
+          "bottom": 734,
+          "left": 93.703125
+        },
+        "overlap": false,
+        "overflow": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "data": {
+          "x": 977.859375,
+          "y": 754.5,
+          "width": 290.140625,
+          "height": 13.5,
+          "top": 754.5,
+          "right": 1268,
+          "bottom": 768,
+          "left": 977.859375
+        },
+        "imagery": {
+          "x": 93.703125,
+          "y": 751,
+          "width": 669.96875,
+          "height": 15,
+          "top": 751,
+          "right": 763.671875,
+          "bottom": 766,
+          "left": 93.703125
+        },
+        "overlap": false,
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "data": {
+          "x": 10,
+          "y": 56,
+          "width": 290.140625,
+          "height": 13.5,
+          "top": 56,
+          "right": 300.140625,
+          "bottom": 69.5,
+          "left": 10
+        },
+        "imagery": {
+          "x": 5,
+          "y": 780.5,
+          "width": 339.984375,
+          "height": 32,
+          "top": 780.5,
+          "right": 344.984375,
+          "bottom": 812.5,
+          "left": 5
+        },
+        "overlap": false,
+        "overflow": false
+      }
+    ]
+  }
+}
