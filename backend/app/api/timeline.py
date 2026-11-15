@@ -1,6 +1,7 @@
 """Bounded read-only timeline. Never refreshes an external provider."""
 
 from datetime import UTC, datetime, timedelta
+from functools import lru_cache
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -63,6 +64,7 @@ class HistoryResponse(BaseModel):
     )
 
 
+@lru_cache(maxsize=1)
 def demo_provider():
     from app.intelligence.satellites import SatelliteProvider, SatelliteSettings
 
