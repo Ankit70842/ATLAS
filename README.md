@@ -12,7 +12,7 @@ the existing FastAPI endpoint reports backend health separately.
 - Mouse/touch navigation, zoom, home, reset and north-up camera controls, with actual
   cursor coordinates and camera altitude in the status bar.
 - Collapsible navigation with active sections and clearly disabled future layers.
-  Global View, Activity, Timeline and Bookmarks show honest informational empty states.
+  Activity and Timeline show honest informational empty states.
 - Docked inspector on desktop; modal inspector drawer on tablet/mobile. Metadata,
   source attribution and timestamps remain unavailable until real objects exist.
 - Layer management with five planned categories, disabled visibility/filter controls
@@ -78,8 +78,7 @@ not available for verification; the no-token path is fully browser-verified.
 
 Home/reset/orientation transitions take at most 0.55 seconds and become immediate
 under system or workspace reduced motion. New commands cancel previous flights.
-Panel resizing and preference changes preserve the viewer and camera; leaving
-Global View destroys it, and returning initializes the deterministic home again.
+Panel resizing, preference changes and switching sections preserve the viewer and camera.
 
 `CURSOR` reports actual ray/ellipsoid intersection coordinates to two decimal places;
 space or pointer exit shows unavailable values. `CAM ALT` is actual camera altitude,
@@ -182,6 +181,7 @@ No settings or credentials are required. Defaults work without `.env`.
 | `ATLAS_BACKEND_PORT` | `8001` | Shell environment, by `app.dev` |
 | `ATLAS_API_TARGET` | `http://127.0.0.1:8001` | Root `.env` or shell environment, by Vite |
 | `VITE_CESIUM_ION_TOKEN` | blank / local imagery | Optional public read-only browser token, root `.env` or shell |
+| `OPENCAGE_API_KEY` | blank / place search unconfigured | Optional private backend shell environment variable |
 
 The backend intentionally does **not** load `.env`. Port precedence is CLI `--port`,
 then shell variable, then default. Invalid values fail clearly; valid ports are
@@ -213,6 +213,43 @@ that routing the dashboard reports disconnected and remains usable.
 `.env` files are ignored. Never commit real credentials or put secrets in `VITE_*`
 variables, which are public browser values. To clear a shell override use
 `Remove-Item Env:ATLAS_BACKEND_PORT` or `Remove-Item Env:ATLAS_API_TARGET`.
+
+## Geographic search (Step 5)
+
+Open search with the toolbar or `Ctrl+K` / `?K`. Enter decimal latitude and
+longitude separated by a comma (for example `18.5204, 73.8567`) and submit;
+choose the result to fly to it and place a labelled marker. Coordinates are
+validated against latitude ?90 and longitude ?180. Reduced motion makes the
+transition immediate. Save the selection and revisit or remove it in Bookmarks.
+Recent successful selections and saved locations persist in this browser's local
+storage; recent history can be cleared. If storage is unavailable, changes only
+last for the current session.
+
+Coordinates, camera navigation, recents and bookmarks require no key, backend or
+internet once the application and Cesium assets have loaded. Uncached imagery tiles
+may be unavailable offline; this does not prevent coordinate navigation.
+
+For optional **development/testing only** place-name search, obtain a free
+[OpenCage API key](https://opencagedata.com/) and set it in the backend terminal
+before starting the server:
+
+```powershell
+$env:OPENCAGE_API_KEY = 'your_private_key'
+.\scripts\backend-dev.cmd
+```
+
+The backend reads its shell environment, not the root `.env`; never put this key
+in a `VITE_*` variable or commit it. Submit place names explicitly; no autocomplete
+requests are made. Without a key, place-name search explains that it is unconfigured.
+The OpenCage trial is for testing, not a production geocoding service. It permits
+2,500 requests per day and one request per second; the adapter spaces requests,
+limits a single running process to 2,500 upstream requests per UTC day and keeps
+up to 128 results for one hour in memory. OpenCage remains authoritative for
+account-wide quota: local counters reset on restart and do not coordinate multiple
+workers, instances or other uses of the same key. Use one development server and
+monitor the provider account. The interface credits OpenCage and OpenStreetMap.
+A separately evaluated production provider and deployment-wide quota controls
+are needed before production use. No live OpenCage request has been verified here.
 
 ## Quality checks, tests and build
 
@@ -253,7 +290,7 @@ The production build typechecks and writes `frontend/dist`. Run
 `npm.cmd --prefix frontend run preview` for a local preview at port 4173.
 Preview is not a production deployment or development API proxy.
 
-The current suite has 66 frontend tests and 12 backend tests. Unit tests mock network
+The automated suites cover frontend and backend behavior without provider credentials. Unit tests mock network
 requests and provide jsdom's missing browser primitives; they do not establish real
 browser focus or layout correctness. Chromium/Playwright visual and keyboard checks
 were performed separately at 1920, 1440, 1366, 1024, 768 and 390px, including real
@@ -327,8 +364,7 @@ the Windows launchers; `.github/workflows` owns CI.
 lifecycle handle, camera planning and coordinate/store helpers. It is isolated from
 navigation, inspector and future object models. No charting, global-state or UI
 wrapper dependency was added. Data tracking layers are not implemented.
-Inspector/search loading and error variants are reusable components covered by tests;
-they are not exposed as invented provider activity. Only the dark theme is supported.
+Search reports actual request and configuration states; no provider results are invented. Only the dark theme is supported.
 Limited Chromium idle metrics and Intel UHD rendering were checked; this is not an
 RTX 4050 or formal graphics benchmark. No screen-reader audit or Firefox/WebKit test
 was performed. Browser QA tools are isolated under ignored `.tools` and are not
@@ -337,4 +373,4 @@ it has still not run remotely.
 
 No empty future-feature modules or deployment infrastructure are introduced.
 See [PROGRESS.md](PROGRESS.md) for actual verification results and remaining notes.
-Next planned milestone: **Step 5, geographic search**, pending explicit approval.
+Step 5 adds coordinate navigation and an optional testing-only geocoding adapter.

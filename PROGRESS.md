@@ -442,3 +442,38 @@ has **not started**. No tracking feeds, search providers or AI were implemented.
 - `9f1ef2b`: verified Cesium integration, local assets, controls, telemetry and tests.
 - A separate documentation commit records these results and the reviewed globe
   screenshots. No earlier history was rewritten and nothing was pushed.
+
+
+## Step 5 ? Geographic search and navigation
+
+Implemented offline decimal coordinate validation and search, Cesium fly-to and
+a labelled selected-location marker, reduced-motion transitions, recent selections,
+persistent saved locations with removal, keyboard-accessible search, and explicit
+loading, empty, error and cancellation states. The globe stays mounted across
+sections so an offline bookmark can navigate without reloading Cesium assets.
+
+The optional FastAPI OpenCage adapter keeps the key server-side, validates queries,
+normalizes responses, uses timeouts, bounds an in-memory cache, spaces upstream
+requests and enforces a per-process daily ceiling. OpenCage's free trial is for
+development/testing only. No key is required for coordinate search. Account-wide
+limits remain enforced by OpenCage; the local counter resets on restart and is not
+shared across workers or other applications. A production provider and shared
+quota controls remain future work. Attribution is shown in search.
+
+Verification on Windows, 2026-11-15:
+
+- Frontend lint, typecheck and formatting check passed; 80 Vitest tests passed.
+- Backend Ruff lint and formatting checks passed; 21 pytest tests passed, including
+  mocked provider configuration, caching, validation and failure paths. Two
+  existing Starlette/AnyIO deprecation warnings remain.
+- Frontend production build passed; the existing large Cesium chunk warning remains.
+- Chromium desktop at 1440px loaded Cesium, went offline, navigated to coordinates,
+  displayed a marker, and used recents and a saved location without reloading the
+  globe. With connectivity restored, unconfigured place search showed its clear
+  error. Chromium at 390px also navigated offline with no document overflow.
+- No live OpenCage request or credentialed provider response was verified; tests
+  mock provider calls. Uncached imagery can be unavailable offline. Browser checks
+  do not establish screen-reader or cross-browser coverage.
+
+Step 5 is complete within the credential-independent development scope. No Step 6
+work or GitHub push was performed.
