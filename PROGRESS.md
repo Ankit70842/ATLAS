@@ -1402,3 +1402,126 @@ legend polish with regressions). A final documentation commit records provider
 terms, usage and actual verification. Step 14 is complete in this compliant detailed
 map/ellipsoid scope. Step 15 is ready for separate scoping only; it has not started
 and nothing was pushed.
+
+## Step 15 - v0.1.0 Windows Local Preview (2026-11-15)
+
+Started on clean `main` at `a69844e`. Preserved history, development defaults,
+five provider layers, architecture and export restrictions. No new provider,
+database, native desktop infrastructure, dependency upgrade, public hosting or push.
+
+Implemented:
+
+- FastAPI serves the production frontend, version-matched Cesium workers/assets
+  and extensionless UI routes alongside existing APIs. `/api/health` and
+  `/api/geocode` match development proxy aliases; `/health` and `/api/v1` remain.
+  Resolved static roots, traversal/missing-file checks, loopback Host/Origin
+  boundary, no added CORS, nosniff/frame/referrer headers, immutable hashed assets
+  and revalidation for remaining resources. No Vite server at runtime.
+- `Start ATLAS.cmd`: Windows Python/dependency/build checks, reserved loopback
+  socket, one foreground Uvicorn process, readiness-gated default-browser opening,
+  existing-preview detection, explicit conflict errors and CLI port/no-browser/live
+  options. Default demo overrides live provider selections and remote geocoding.
+  Ctrl+C/Ctrl+Break stop the server; no child/reload server is spawned.
+- `Setup ATLAS.cmd`: explicit one-time venv setup from 18 bundled pinned wheels,
+  without network downloads/admin privileges. Requires user-installed Windows x64
+  CPython 3.12; `ATLAS_PYTHON` supports installations without `py`. This is a
+  dependency-aware local web bundle, not a self-contained/native app.
+- `scripts/package-preview.py`: production build excluding root `.env` files and
+  `VITE_*` shell values, allowlisted backend/demo/assets/notices/docs/wheels,
+  deterministic ZIP timestamps/order, SHA256 file manifest and archive checksum.
+  No environments, node_modules, metadata, caches, online tiles, restricted data
+  or local credentials. Generated release remains ignored in `dist/`.
+- Necessary preview labels, no redesign. Browser profiling found a real satellite
+  playback bug: fractional elapsed milliseconds disagreed with ISO timestamp
+  precision. Whole-millisecond clock updates and a behavior regression preserve
+  response validation and predictions through playback/scrubbing.
+- README quick-start plus LOCAL-PREVIEW, RELEASE-v0.1.0, NOTICES and STEP15-REVIEW
+  document runtime/build/stop/recovery, provider classification, data integrity,
+  export restrictions, security findings and measured performance limits.
+
+Verification actually executed (Node 22.19.0, Windows CPython 3.12.16):
+
+- Final frontend lint, strict typecheck, formatting, **174 tests / 31 files** and
+  production build passed after the timestamp/preview-label changes. Backend full
+  Ruff lint/format and **219 pytest tests passed, one skipped**. The skipped test
+  needs Windows symlink privileges; traversal/Host/Origin/missing-file checks pass.
+  New launcher tests cover readiness before browser dispatch, startup-failure
+  socket cleanup, conflict/reuse, absent build, invalid ports and demo isolation.
+  Package tests verify real prepared assets/notices/wheels, allowlisting, manifest
+  and deterministic ZIPs; backend-only CI skips prepared-asset coverage when no
+  frontend build/wheelhouse exists. No automated live-provider requests.
+- `npm audit` reported zero known vulnerabilities (439 dependencies); isolated
+  `pip-audit 2.10.1` checked all 24 lock entries with zero known advisories; `pip
+  check` passed. Credential/private-key signature scan of 187 tracked/untracked
+  source/document files found no matches. No secret values/configuration exposed.
+  Scoped source/CI review retained bounded validation/fixed upstream URLs, refresh
+  guards and safe CSV/GeoJSON. No security certification or remote-governance audit.
+- Real production ZIP extracted into a path containing spaces. Setup installed
+  all 18 wheels with `--no-index`. Launcher cold startup, duplicate reuse, missing
+  environment and invalid Python diagnostics executed. Unit tests cover unrelated
+  occupied ports/configuration/startup failure. Existing provider timeout/quota and
+  error-state suites use deterministic mocks, not real provider access.
+- Installed Chrome against the launcher-served extracted release, with external
+  HTTPS blocked: recognizable offline Earth/attribution, all five enabled synthetic
+  layers, search and four category Inspectors, UTC playback, world-region summaries,
+  actual CSV (6029 bytes) and GeoJSON (11950 bytes) downloads with synthetic labels,
+  Settings persistence, browser refresh, corrupt-preference recovery and bounded
+  optional-imagery failure fallback. Desktop/laptop/mobile **1440x900, 1366x768,
+  390x844** checked overflow and keyboard-reachable Settings/exports; screenshots
+  inspected. No critical console/page errors in normal flows. Expected online
+  failure requests were blocked deliberately, not treated as live imagery success.
+- After the fractional-time correction, focused production pass retained one
+  satellite after playback, five prediction HTTP 200s, all-layer globe screenshot,
+  and zero console/page errors. Renderer-controls readiness **415 ms**; first
+  offline tile resource observed **537 ms** in a fresh browser context (not cold
+  disk-cache proof). Three-second browser animation-frame scheduling intervals:
+  camera median **7.0 ms**, p95 **13.8 ms**, max **90.3 ms**; playback median
+  **6.9 ms**, p95 **7.2 ms**, max **13.9 ms**. CPU script/task/layout duration deltas
+  **1.519/2.070/0.023 seconds** across that focused scenario, not per-frame costs.
+- Earlier four complete five-layer toggle cycles: forced-GC JS heap **25,897,504
+  to 26,563,708 bytes** (+666,204 bytes, ~0.64 MiB), one canvas retained. World-region
+  apply/read interaction **49 ms**, with 4 aircraft/1 satellite/6 vessels/1 weather
+  sample/1 quake. These are browser scheduling/CPU/JS-heap samples, not measured
+  Cesium draw FPS, GPU memory/timing, high-density stress or proof of leak freedom.
+  No claimed speed optimization or comparable before/after speedup.
+- Final shell JS **347.95 kB / 105.54 kB gzip**; lazy Cesium **4252.99 kB /
+  1143.00 kB gzip**, 1733 transformed modules. Cesium dominates, is already behind
+  the dynamic engine boundary, and shares substantial renderer/geometry/shader
+  machinery. Warning remains visible rather than raising thresholds or risking
+  worker initialization/offline behavior. Existing ESLint compatibility hold and
+  two upstream Starlette/AnyIO test warnings remain unsuppressed.
+- Graceful Windows Ctrl+Break generated Uvicorn shutdown/application-complete/
+  process-finished logs; restart succeeded. Automation-terminal Ctrl+C injection
+  did not deliver a usable signal; no claim that it directly verified human Ctrl+C.
+  Default-browser launch additionally generated real frontend/worker/local-image
+  requests, but native app access approval timed out before visible UI inspection
+  or tab closure. That tab may remain open. All owned server PIDs (29508, 4548,
+  32700) exited, owned Playwright browsers closed in finally, and port 8002 was
+  verified free. Unrelated applications/processes were not stopped.
+
+Release scope/limits: offline demo and production local-preview candidate delivered;
+no real-time global coverage, durable history, production readiness, authenticated
+ion success, new live-provider verification, cross-browser/physical-device/screen-
+reader or remote-CI claim. Step 14's bounded OSM evidence is separate. OpenSky and
+AISHub remain permission/authentication dependent; Open-Meteo live use requires
+non-commercial confirmation; CelesTrak cooldown persists; USGS attribution and
+all real-source export holds remain. Synthetic fixtures and Natural Earth need no
+paid account. Security review found no scoped critical/high local-preview blocker.
+
+**Not ready for public GitHub release:** the repository has no project license
+grant; the owner must decide before redistribution. Third-party notices are
+included without inventing a license. No tag is created while public-release
+licensing remains unresolved. No commits/tags/releases are pushed or published.
+
+Archive verification: `dist/ATLAS-v0.1.0-Windows-Local-Preview.zip`, **9,694,855
+bytes**, 473 members including manifest and 18 runtime wheels. Full ZIP CRC and
+every manifest SHA256 passed; repeated archive bytes were identical. No machine-
+specific paths, source maps, environments, repository metadata or restricted cache
+files found. Archive SHA256:
+`72693fdf980bce5c26a2a1dd720e6084f09cbc5c7d836b886810fbee3dbce1af`.
+
+Implementation commits: `5a5f532` (production serving/launcher) and `0463996`
+(playback precision, preview labels and launcher regression). The final verified
+packaging/documentation commit completes the candidate. No local tag created.
+Final clean-tree status is recorded in the completion report.
+Step 15 stops here; no next milestone or new features are started.

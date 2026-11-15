@@ -1,0 +1,135 @@
+"""Build an allowlisted, deterministic ZIP; never copy the repository wholesale."""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+NAME = "ATLAS-v0.1.0-Windows-Local-Preview"
+
+
+def collect_files(root: Path) -> dict[str, bytes]:
+    files: dict[str, bytes] = {}
+    for folder in ("frontend/dist", "backend/app", "dist/wheelhouse"):
+        for path in sorted((root / folder).rglob("*")):
+            if not path.is_file() or "__pycache__" in path.parts:
+                continue
+            if folder == "backend/app" and path.suffix not in (".py", ".json"):
+                continue
+            if folder == "dist/wheelhouse" and path.suffix != ".whl":
+                continue
+            target = path.relative_to(root).as_posix()
+            if target.startswith("dist/wheelhouse/"):
+                target = target.removeprefix("dist/")
+            files[target] = path.read_bytes()
+    for name in (
+        "Start ATLAS.cmd",
+        "Setup ATLAS.cmd",
+        "backend/requirements-preview.txt",
+        "docs/LOCAL-PREVIEW.md",
+        "docs/RELEASE-v0.1.0.md",
+        "docs/NOTICES.md",
+        "docs/STEP15-REVIEW.md",
+        ".env.example",
+    ):
+        files[name] = (root / name).read_bytes()
+    # Include actual dependency license texts, with package metadata identifying them.
+    files["README.md"] = files["docs/LOCAL-PREVIEW.md"]
+    files["docs/PROJECT-README.md"] = (root / "README.md").read_bytes()
+    modules = root / "frontend/node_modules"
+    pending = ["cesium", "react", "react-dom"]
+    seen = set()
+    while pending:
+        name = pending.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        package = modules / name
+        meta = json.loads((package / "package.json").read_text(encoding="utf-8"))
+        pending.extend(meta.get("dependencies", {}))
+        files[f"notices/npm/{name}/package.json"] = (
+            package / "package.json"
+        ).read_bytes()
+        for path in package.iterdir():
+            if path.is_file() and path.name.lower().startswith(
+                ("license", "copying", "notice")
+            ):
+                files[f"notices/npm/{name}/{path.name}"] = path.read_bytes()
+    required = [
+        "frontend/dist/index.html",
+        "frontend/dist/cesium/LICENSE.md",
+        "frontend/dist/cesium/ThirdParty.json",
+        "backend/app/intelligence/satellite-demo.json",
+    ]
+    if any(name not in files for name in required):
+        raise ValueError("Release is missing required frontend/demo/license assets")
+    for prefix in (
+        "frontend/dist/assets/",
+        "frontend/dist/cesium/Workers/",
+        "frontend/dist/cesium/Assets/Textures/NaturalEarthII/",
+        "wheelhouse/",
+    ):
+        if not any(name.startswith(prefix) for name in files):
+            raise ValueError(f"Release is missing {prefix}")
+    files["MANIFEST.sha256"] = "".join(
+        f"{hashlib.sha256(data).hexdigest()}  {name}\n"
+        for name, data in sorted(files.items())
+    ).encode()
+    return files
+
+
+def write_zip(files: dict[str, bytes], destination: Path) -> None:
+    with ZipFile(
+        destination, "w", compression=ZIP_DEFLATED, compresslevel=9
+    ) as archive:
+        for name, data in sorted(files.items()):
+            info = ZipInfo(f"{NAME}/{name}", date_time=(2026, 11, 15, 0, 0, 0))
+            info.compress_type = ZIP_DEFLATED
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, data, compresslevel=9)
+
+
+def main() -> None:
+    if sys.platform != "win32" or sys.version_info[:2] != (3, 12):
+        raise SystemExit("Build on Windows x64 CPython 3.12 with Node 22.17+.")
+    env = {
+        key: value for key, value in os.environ.items() if not key.startswith("VITE_")
+    }
+    env["ATLAS_RELEASE_BUILD"] = "true"
+    subprocess.run(
+        ["npm.cmd", "--prefix", "frontend", "run", "build"],
+        cwd=ROOT,
+        env=env,
+        check=True,
+    )
+    wheels = ROOT / "dist/wheelhouse"
+    wheels.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pip",
+            "download",
+            "--only-binary=:all:",
+            "--dest",
+            str(wheels),
+            "-r",
+            "backend/requirements-preview.txt",
+        ],
+        cwd=ROOT,
+        check=True,
+    )
+    files = collect_files(ROOT)
+    destination = ROOT / "dist" / f"{NAME}.zip"
+    write_zip(files, destination)
+    digest = hashlib.sha256(destination.read_bytes()).hexdigest()
+    destination.with_suffix(".zip.sha256").write_text(f"{digest}  {destination.name}\n")
+    print(f"{destination}: {destination.stat().st_size:,} bytes; SHA256 {digest}")
+
+
+if __name__ == "__main__":
+    main()

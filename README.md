@@ -1,5 +1,29 @@
 # ATLAS
 
+## v0.1.0 Windows Local Preview (Step 15)
+
+The production local preview is built with
+`backend\.venv\Scripts\python.exe scripts/package-preview.py` and written to
+`dist/ATLAS-v0.1.0-Windows-Local-Preview.zip`. Extract it, install Windows x64
+CPython 3.12, run **Setup ATLAS.cmd** once (bundled wheels, no network download),
+then **Start ATLAS.cmd**. Node 22.17+ is needed only to build, not to run the ZIP.
+FastAPI serves the built frontend, Cesium assets and APIs together on loopback
+`127.0.0.1:8001`; no Vite server or second terminal is needed. Default startup uses
+explicit synthetic fixtures and offline imagery. Stop with Ctrl+C (or Ctrl+Break)
+in the launcher window. `--port 8002`, `--no-browser` and explicit `--live` shell
+configuration are supported. No private configuration is bundled.
+
+ATLAS v0.1.0 is a local preview, not an official monitoring, emergency warning or
+production intelligence service. It does not provide real-time global coverage.
+It is dependency-aware, not a self-contained desktop app. **Public redistribution
+needs an owner decision on the absent project license.** Nothing is published.
+
+See the [quick-start and troubleshooting](docs/LOCAL-PREVIEW.md),
+[release notes and verified limits](docs/RELEASE-v0.1.0.md),
+[security/performance review](docs/STEP15-REVIEW.md) and
+[provider/licensing notices](docs/NOTICES.md). Existing detailed provider setup
+below applies to optional `--live` operation; `.env` is not a backend config loader.
+
 ATLAS is a global intelligence and geospatial monitoring platform in development.
 Steps 1–4 establish the engineering foundation, responsive dashboard and real
 interactive CesiumJS Earth. Geographic search and a backend intelligence feed foundation are implemented;
