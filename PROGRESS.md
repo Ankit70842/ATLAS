@@ -645,3 +645,109 @@ Local implementation commits: `b9963bb` (backend adapter/schema/API/tests), `df7
 (immediate expiry on layer re-enable and regression). A separate final
 documentation commit records configuration and actual verification. Step 7 is complete
 in the credential-independent scope; Step 8 is ready for planning only and has not begun.
+
+## Step 8 - Satellite tracking and orbital predictions (2026-11-15)
+
+Started on clean `main` at `322831b`. Preserved Steps 1–7, dashboard layout,
+Cesium module boundaries, existing APIs, aircraft behavior and development ports.
+No maritime implementation, GitHub push or history rewriting.
+
+Implemented:
+
+- Independent satellite adapter implements the Step 6 provider contract and uses
+  its ingestion service, validated intelligence model and source-status contracts.
+  Dedicated `/api/v1/intelligence/satellites/objects`, `/refresh` and `/{id}/track`
+  routes keep local propagation separate from manual element retrieval. GET routes
+  never contact CelesTrak. Live refresh uses the existing localhost/cross-site guard.
+- Reviewed current CelesTrak GP formats and usage policy (updated Nov 12). Only the
+  documented STATIONS group JSON query is enabled. Retained catalog defaults to 50,
+  hard maximum 100, stable nine-digit NORAD IDs; group membership supplies Stations
+  category without inferring missions/status. Partial rejection and newest-epoch
+  deduplication, explicit unavailable states and CelesTrak attribution are implemented.
+- Two-hour persistent guard and element cache survive restart. No startup download,
+  redirects or retries; bounded 10-second HTTP timeout and 2 MB payload. Non-200
+  responses persist a halt for human investigation; failures retain usable elements.
+  Corrupt cache guards halt safely. One live process is supported; shared/multiple
+  workers require a shared cache and rate guard. No private credentials involved.
+- Pinned `sgp4==2.27` in requirements/lock; installed its Windows wheel in the existing
+  CPython 3.12 venv. Vallado SGP4 uses WGS72 gravity. UTC split Julian dates and TEME
+  positions convert through GMST-rotated PEF to iterative WGS84 geodetic coordinates.
+  UTC approximates UT1 and polar motion is omitted. Velocity is inertial magnitude.
+  The library's internal identifier ceiling is isolated from external nine-digit IDs.
+- Explicit satellite details distinguish epoch, signed element age and propagation
+  time. The shared `observed_at` field is compatibility-only for these predictions.
+  Elements older than three days are stale; older than 14 days, over one hour ahead,
+  decayed positions and SGP4 errors do not produce markers. Retrieval age is separate.
+- Reusable magenta Cesium point entities, yellow selection, picking, bounded camera
+  focus and reduced-motion handling; no continuous following or viewer recreation.
+  Local name/NORAD/category filters show actual visible/calculated counts. Existing
+  Layers, satellite sidebar entry and Inspector expose fields, UTC times, source,
+  freshness, focus and optional dashed future surface projection.
+- Server propagation runs off the event loop; browser requests positions every ten
+  seconds only while enabled and the globe/tab is visible. Requests/timers abort
+  on disable/unmount. Obsolete/error positions hide; selection survives updates and
+  filters where possible. Aircraft and geographic search remain independent.
+- Selected tracks predict 90 minutes with 60-second samples (91 maximum), refresh
+  once per minute and split at the antimeridian. Tracks clear with changed/hidden
+  selection and disabled layers. One historical Vanguard reference OMM provides an
+  explicitly DEMO simulated 2020 clock; it never substitutes for a live failure.
+
+Actual verification (Windows Node 22.19.0, CPython 3.12.16):
+
+- Final frontend lint, strict typecheck, Prettier check and production build passed;
+  **105 Vitest tests in 17 files passed**. The full first run caught an SSR `document`
+  access in the new visibility hook; it was fixed and the complete suite then passed.
+  Coverage includes real Cesium entity reuse/positions, selection, 100-object batches,
+  antimeridian segmentation, tracks, filters, Inspector updates, API validation,
+  stale/error states, cancellation, hidden tabs, workspace pause and camera planning.
+  Final review additionally guarded the clock before the first resumed-tab response
+  and against backwards clock changes. All 22 affected App/dashboard/satellite tests
+  passed after this fix (106 tests now defined); lint/typecheck, affected Prettier
+  checks and production build passed again. The full suite was not repeated.
+- Final backend Ruff lint and formatting passed (21 files); **97 pytest tests passed**,
+  including 28 new satellite cases. `pip check` passed. Tests mock upstream HTTP and
+  cover invalid OMM/numbers/frames, nine-digit IDs, UTC/age, SGP4 failures/expiry,
+  partial catalogs, caching/restart, HTTP halt statuses, timeouts, malformed/oversized
+  payloads, retained elements, catalog limits, routes, demo and local refresh security.
+- Numerical evidence: Vallado 00005 published TEME reference vectors at t=0 and
+  t=360 minutes agree within 0.00002 km and 0.00000002 km/s. Analytically constructed
+  J2000 GMST/WGS84 ellipsoid and polar cases test rotation and geodetic conversion.
+  This establishes implementation regression evidence, not real-world orbit accuracy.
+- **One real guarded CelesTrak retrieval succeeded**, 17 stations-group elements,
+  zero rejected and 17 propagated positions. No second download was needed. The
+  ignored local cache/guard remains retained. No independent measured ephemeris or
+  live catalog browser run is claimed; Chromium UI checks used the historical demo.
+- Real installed Chromium/Playwright 1.65.1 at **1440x900, 1366x768 and 390x844**:
+  above-Earth positions, actual projected marker click, Inspector time/position
+  updates, name/ID filters, available category control, ground-track render/clear,
+  visibility, camera focus, aircraft coexistence, dialog keyboard focus and Escape,
+  no document overflow and zero normal-operation console errors. Desktop and mobile
+  screenshots were inspected; artifacts stay ignored under `.tools`.
+- Final focused Chromium check verified the satellite sidebar control, historical
+  freshness wording, no requests in Activity, one request on return and none after
+  disabling. Unit tests additionally verify hidden-tab pausing and pending aborts.
+- Browser 100-marker create/update/destroy smoke: approximately 1.2 ms / 0.6 ms for
+  entity mutation in that run, all entities reused and zero leftovers. This excludes
+  sustained GPU rendering and is not an FPS, memory-leak or RTX 4050 benchmark.
+- Production shell JS 276.60 kB / 85.42 kB gzip; lazy Cesium engine 4,242.34 kB /
+  1,139.70 kB gzip. Existing >500 kB chunk warning and two upstream backend test
+  deprecations remain visible. No warnings were suppressed or unrelated upgrades made.
+- esbuild tests/build required approved execution beyond the filesystem sandbox;
+  Git used command-scoped ownership exceptions. No global settings changed. Owned
+  Chromium sessions and QA servers on 5173/8002 were closed; those ports no longer
+  listen. Unrelated processes were untouched. Diff/whitespace review passed.
+
+Limits: stations-only coverage; approximate Earth-fixed frame without EOP corrections
+(can add hundreds of metres of rotation error), uncertain source elements/maneuvers,
+coarse sampled ground tracks with antimeridian gaps, no durable/distributed provider
+coordination and no browser-only offline propagation. Backend connectivity remains
+necessary. Public deployment still requires an authenticated gateway, shared quotas
+and review of provider use/redistribution terms. No production-preview, remote-CI,
+cross-browser, physical mobile or screen-reader verification is claimed.
+
+Implementation commits: `5e14801` (models, propagation, provider/cache and reference
+cases), `f72717a` (Cesium, controls, Inspector, regression tests and freshness hardening).
+`2cc5aa8` hardens resumed-tab position freshness; a final
+documentation commit records configuration and this verification. Step 8 is
+complete in the documented visualization scope. Step 9 is ready for separate scope
+approval only; maritime tracking has not started and nothing was pushed.

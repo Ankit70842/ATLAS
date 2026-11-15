@@ -4,6 +4,7 @@ ATLAS is a global intelligence and geospatial monitoring platform in development
 Steps 1–4 establish the engineering foundation, responsive dashboard and real
 interactive CesiumJS Earth. Geographic search and a backend intelligence feed foundation are implemented;
 Step 7 adds an opt-in OpenSky aircraft adapter and explicitly synthetic aircraft demonstration layer.
+Step 8 adds bounded CelesTrak orbital elements and calculated SGP4 satellite predictions.
 AI, databases and authentication remain future work. The default globe uses locally served imagery;
 the existing FastAPI endpoint reports backend health separately.
 
@@ -17,7 +18,7 @@ the existing FastAPI endpoint reports backend health separately.
 - Docked inspector on desktop; modal inspector drawer on tablet/mobile, with
   aircraft metadata, source attribution, observation timestamps and freshness.
 - Layer management with aircraft visibility, local filters and manual source status/refresh;
-  four future categories remain disabled. Demo aircraft are always labelled synthetic.
+  three future categories remain disabled; satellite controls support predicted positions and ground tracks. Demo aircraft are always labelled synthetic.
 - Geographic search with offline coordinates, optional backend place search,
   `Ctrl+K` / `⌘K`, recents and saved locations.
 - Functional sidebar mode, density and reduced-motion settings, with local
@@ -535,3 +536,82 @@ or invented observations are supplied.
 
 Live access has not been verified with credentials or a written provider agreement.
 Adapter tests mock HTTP; real-browser checks use only the explicitly synthetic fixture.
+
+## Satellite predictions (Step 8)
+
+`ATLAS_SATELLITE_MODE=off` (default), `demo` or `celestrak` selects an independent
+satellite provider using the Step 6 provider, normalized object, source-status and
+ingestion contracts. Aircraft configuration and APIs remain independent.
+`ATLAS_SATELLITE_LIMIT=50` bounds retained elements (1–100). Restart the backend
+after configuration changes. No credentials, arbitrary URLs or startup downloads.
+Enable Satellites in Layers; **Refresh orbital elements** explicitly retrieves data.
+
+The only live catalog in this milestone is CelesTrak's **stations group**, bounded
+by the configured limit and sorted by NORAD ID. Membership means Stations, not
+operational status; ATLAS does not infer missions or claim global catalog coverage.
+Malformed records are rejected; duplicate IDs retain the newest epoch. Calculated
+counts exclude invalid, decayed and expired predictions. Unavailable metadata stays
+unavailable. Search by name or NORAD ID and category filters run locally. Magenta
+points distinguish satellites from aircraft; selection turns them yellow. Sidebar
+Satellites opens existing layer controls. The existing Inspector shows units, epoch,
+propagation time, element age, inertial speed, inclination, eccentricity and period.
+Focus cancels prior flights, respects reduced motion and does not follow continuously.
+
+Source: [CelesTrak GP documentation](https://celestrak.org/NORAD/documentation/gp-data-formats.php)
+and [usage policy](https://celestrak.org/usage-policy.php), reviewed 2026-11-15.
+The adapter uses the documented `gp.php?GROUP=STATIONS&FORMAT=JSON` OMM-keyword
+endpoint. JSON avoids legacy TLE identifier limits. A two-hour disk-persisted guard
+prevents repeated downloads on refresh/restart; GET positions and tracks only read
+cached elements. Downloads have a 10-second HTTP timeout, 2 MB cap and no redirects
+or retries. Any non-200 response persists a halt: inspect the source error and policy
+before an operator removes `backend/.satellite-cache.json` and restarts the backend
+to authorize recovery.
+Transport/parse failures retain elements and the two-hour guard. A corrupt guard
+also halts access. Do not routinely delete this ignored cache or run multiple live
+workers/instances: this development cache is neither distributed nor cross-process
+locked. An organization sharing an IP needs a shared compliant upstream cache.
+CelesTrak is credited in the interface. Its policy describes free access, not an
+explicit blanket redistribution licence; review intended deployment/use terms.
+
+Pinned [python-sgp4 2.27](https://pypi.org/project/sgp4/) supplies Vallado SGP4 with
+WGS72 gravity, not a custom propagator. UTC-aware times become split Julian dates;
+TEME kilometres rotate by Vallado GMST into PEF (UT1 approximated by UTC), then an
+iterative WGS84 ellipsoid conversion yields latitude/longitude/metres for Cesium.
+Polar motion and measured Earth-orientation corrections are omitted: rotation error
+can be hundreds of metres. These are visualization predictions, unsuitable for
+precision pointing, navigation or collision assessment. Source-element uncertainty
+and maneuvers add error. Speed is TEME inertial magnitude, not Earth-relative speed.
+The library's internal ID ceiling is isolated using a constant internal label (not
+an orbital parameter); external IDs preserve all nine NORAD digits.
+The common `observed_at` compatibility field equals propagation time for satellites;
+`satellite.position_kind` explicitly identifies a prediction. It is not an observation.
+
+Backend propagation runs off the event loop. The enabled, visible browser requests
+positions every 10 seconds; it never initiates an upstream download automatically.
+Hidden tabs and other workspace sections pause requests; disabling/unmounting
+aborts work and removes owned
+markers/tracks. Errors or receipt ages over 30 seconds hide obsolete markers.
+Element age over three days is stale; over 14 days or more than one hour ahead of
+propagation time is rejected, as are SGP4 errors and below-ellipsoid positions.
+A small future epoch within one hour has a signed negative age. Cached elements can
+be propagated without upstream connectivity within this window. The backend must
+still be reachable; this is not browser-only offline propagation. Retrieval age and
+element epoch age are distinct and displayed separately.
+
+The selected satellite's optional dashed surface track predicts **90 minutes at
+60-second intervals** (91 samples maximum), recalculated once per minute. Segments
+split at the antimeridian; a short gap can remain at the split. Surface samples sit
+100 m above the ellipsoid to avoid z-fighting. This is a sampled ground projection,
+not a historical trail or full orbit control. Tracks clear on changed selection,
+filter hiding or disabled layers. Cesium entities update in place and other layers
+and the camera survive surrounding panel changes.
+
+Demo mode uses one small historical Vanguard OMM reference from the
+[python-sgp4 sample](https://github.com/brandon-rhodes/python-sgp4/blob/master/sample_omm.json).
+It preserves the original epoch and runs on that epoch plus UTC time-of-day (a
+simulated 2020 clock, resetting daily). It is explicitly historical demonstration,
+never current telemetry. There is no automatic fixture substitution on live failure.
+Automated tests mock all provider I/O; one bounded real stations retrieval succeeded
+on 2026-11-15 (17 parsed and propagated records, zero rejected). This verifies access
+and integration, not ground-truth orbital accuracy. Chromium UI verification used
+the deterministic demo; reference-vector tests establish numerical regression evidence.
