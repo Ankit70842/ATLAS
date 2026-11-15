@@ -2,8 +2,8 @@
 
 ATLAS is a global intelligence and geospatial monitoring platform in development.
 Steps 1–4 establish the engineering foundation, responsive dashboard and real
-interactive CesiumJS Earth. Live tracking, geographic search, AI, databases and
-authentication are future work. The default globe uses locally served imagery;
+interactive CesiumJS Earth. Geographic search and a backend intelligence feed foundation are implemented;
+live tracking, AI, databases and authentication remain future work. The default globe uses locally served imagery;
 the existing FastAPI endpoint reports backend health separately.
 
 ## Current interface
@@ -374,3 +374,71 @@ it has still not run remotely.
 No empty future-feature modules or deployment infrastructure are introduced.
 See [PROGRESS.md](PROGRESS.md) for actual verification results and remaining notes.
 Step 5 adds coordinate navigation and an optional testing-only geocoding adapter.
+
+## Intelligence foundation (Step 6)
+
+No live tracking provider is configured or required. Open **Layers** for a manual
+source-status check. Globe tracking markers remain unavailable. Only opt-in,
+explicitly synthetic fixture objects are supplied; no tracking network calls occur
+at startup or during fixture refresh.
+
+To enable the deterministic demo, set `$env:ATLAS_INTELLIGENCE_FIXTURE = 'true'`
+in the backend terminal before starting the existing launcher. The backend reads
+shell environment variables, not `.env`. `false` is the default; other values fail
+configuration validation. Restart to change settings. The fixture's observation
+time is fixed at 2026-01-01 UTC; a fresh ingestion never implies a recent real event.
+The Layers panel labels fixture data and supports manual demonstration refresh.
+
+The Pydantic object contract contains `id`, `category` (aircraft, satellite,
+maritime, seismic, weather), `name`, latitude/longitude, optional `altitude` in
+metres, `observed_at`, `source`, optional `heading` in degrees and `speed` in m/s,
+and bounded JSON `metadata`. Coordinates must be in range; +180 longitude becomes
+-180. Numeric fields reject booleans, non-finite values and numeric strings.
+Observation timestamps require a timezone and normalize to UTC. Ingestion time is
+separate in snapshot `last_success_at`; object IDs are scoped by source/category.
+
+| Endpoint | Contract |
+| --- | --- |
+| `GET /api/v1/intelligence/objects` | Snapshot; optional category and limit (1–1000, default 100); total is filtered count before limit |
+| `GET /api/v1/intelligence/sources` | `{sources: [SourceStatus]}`; never fetches provider data |
+| `POST /api/v1/intelligence/refresh` | Explicit bounded refresh of the server-configured provider only; no body/URL/provider input |
+
+Snapshots include objects, source status, total, last_success_at, expires_at and
+stale. Source status is unconfigured, not_refreshed, ready or error, with a demo
+flag, safe error code and rejected-record count. A valid empty batch replaces the
+snapshot; total provider failure or all-invalid batches retain the prior snapshot
+and mark it stale. Partial batches keep valid records. Duplicate resolution chooses
+the newest observation, then lexicographically largest canonical model JSON on ties.
+No prior objects are merged into a new successful full snapshot. Freshness measures
+ingestion age, not observation age; the UI reflects the last manual check.
+
+Environment settings (`ATLAS_INTELLIGENCE_` prefix): TTL defaults to 60 seconds
+(1–3600); TIMEOUT 5 seconds per attempt (0.01–30); INTERVAL 10 seconds (1–3600);
+MAX_OBJECTS 500 (1–1000); RETRIES 1 (0–2). Each stored record is limited to 16 KiB,
+metadata to 32 top-level entries. Invalid settings fail startup. Concurrent callers
+share a completed refresh; subsequent calls during cooldown return 429 with
+`{detail: string}`. Query validation uses FastAPI's standard 422 detail array.
+Provider failures return a typed snapshot with source error; internal exception
+messages are never returned. Authentication failures are never retried. Transient
+failures use bounded exponential backoff; Retry-After above two seconds defers to
+a cooldown (capped at one hour) instead of holding the request. Cancellation
+propagates and releases the refresh lock. No periodic jobs or automatic retries
+outside a requested cycle exist.
+
+The async `Provider` protocol and `ProviderError` live in
+`backend/app/intelligence/providers.py`; ingestion/cache logic is isolated in
+`service.py`. A future adapter must bound its upstream response before parsing,
+normalize records into the validated common model, use server-side credentials,
+map safe structured errors (including transient/authentication and Retry-After),
+and honor cancellation. Register it through server configuration, add mocked
+contract tests and review provider licensing, authentication and deployment access
+controls before exposing it. No arbitrary upstream URL can be submitted by clients.
+
+Cache, lock and cooldown are per process, bounded and non-durable; restart clears
+them and multiple workers do not share them. This is a development foundation,
+not a distributed limiter or authenticated public ingestion service. The enabled
+fixture refresh cannot reach external providers. Production hosting must route
+`/api/v1/*` unchanged, while existing `/api/health` and `/api/geocode` map to backend
+`/health` and `/geocode`; Vite development implements both conventions. The frontend
+uses cancellable requests with a 25-second deadline and no polling. Large custom
+backend timeout settings can outlast that UI deadline.

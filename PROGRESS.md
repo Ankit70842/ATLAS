@@ -477,3 +477,75 @@ Verification on Windows, 2026-11-15:
 
 Step 5 is complete within the credential-independent development scope. No Step 6
 work or GitHub push was performed.
+
+## Step 6 - Backend data architecture and intelligence foundation (2026-11-15)
+
+Implemented the validated Pydantic common object model for aircraft, satellite,
+maritime, seismic and weather categories, with finite numeric fields, coordinate
+bounds, UTC-aware observation timestamps, normalized longitude and bounded metadata.
+Ingestion timestamps are separate. Added the async provider protocol, safe structured
+errors and an opt-in deterministic, explicitly synthetic fixture provider. No live
+tracking provider, credential, external data license or startup request is required.
+
+Explicit ingestion deduplicates by source/category/ID, chooses the newest observation
+(with deterministic JSON tie-breaking), skips invalid records, handles empty success,
+and retains the last successful snapshot on provider failure. The bounded per-process
+cache has configurable TTL, copy-isolated reads, refresh serialization/coalescing,
+cooldowns, per-attempt/total deadlines, bounded transient retry/backoff, Retry-After
+cooldown and cancellation. It is neither durable nor shared across workers.
+
+Added typed GET objects/sources and POST refresh under /api/v1/intelligence, category
+and result-limit validation, freshness/source metadata and safe failure responses.
+Default mode returns an honest unconfigured empty snapshot. Refresh accepts no
+upstream URL or provider input and only invokes the server-configured fixture;
+future external providers require deployment authentication/access-control review.
+The Vite proxy preserves versioned routes and existing health/geocoding routing.
+
+Frontend types and cancellable API requests feed a small status view in the existing
+Layers dialog. It distinguishes loading, unconfigured, demo, fresh ingestion, stale,
+empty and provider/API errors, with manual checks/demo refresh and no polling or globe
+tracking markers. Browser QA found focus loss from disabling an active refresh
+button; aria-disabled with guarded activation fixes it and has a regression test.
+README and .env.example document contracts, units, configuration and extension steps.
+No dependencies or launch defaults changed.
+
+Actual verification:
+
+- Frontend lint, strict typecheck and format check passed on final UI code.
+- Complete frontend suite passed: 87 tests in 12 files. After the focus fix, all
+  8 affected intelligence tests passed (one additional focus regression test).
+- Final production build passed: 1,689 modules. Existing Cesium >500 kB warning remains.
+- Backend Ruff lint and format checks passed; complete pytest passed: 39 tests.
+  Two existing Starlette/AnyIO deprecation warnings remain, unsuppressed.
+- Deterministic tests cover schema rejection/normalization, duplicates, partial and
+  all-invalid batches, bounded payload count, empty snapshots, TTL expiry, concurrent
+  refresh, stale-on-error, authentication failures, transient retry, Retry-After,
+  timeouts, cancellation, cooldown, API contracts/filtering and configuration.
+  Frontend tests cover status labels, loading/empty/stale/errors, API failures,
+  cancellation and repeat-activation/focus behavior. No automated external calls.
+- Real backend started on the existing 8002 override with demo enabled. Real Vite
+  started on 5173 with ATLAS_API_TARGET matching; proxied health and intelligence
+  GET/refresh succeeded. A separate real backend startup with fixture configuration
+  removed returned an empty unconfigured snapshot. Unrelated 8001 listener untouched.
+- Playwright 1.65.1 Chromium checks passed at 1440x900, 1366x768 and 390x844: source
+  labels, demo refresh, dialog Tab containment/Escape and no page overflow. Existing
+  coordinate search selected 12.34,56.78 and globe Home remained functional.
+  Desktop/mobile screenshots were visually reviewed; normal browser console reported
+  zero errors. Owned browser and QA servers were stopped.
+- Git whitespace/diff review passed. Local QA artifacts remain ignored. Initial
+  esbuild sandbox filesystem restriction was resolved with elevated test execution;
+  no warnings were hidden. Git used a command-scoped safe-directory exception for
+  the sandbox-owned repository, without changing global Git configuration.
+
+Limits: only synthetic demo data is implemented; fixture observation time is fixed
+and freshness means ingestion age. Source status reflects manual checks; no live
+provider, public ingestion authentication, distributed quotas, persistent storage,
+background polling, tracking markers or Step 7 features are supplied. Browser QA
+covers Chromium only; no production-preview, cross-browser, remote-CI or credentialed
+provider verification is claimed. The frontend 25-second deadline can precede a
+custom backend timeout. Existing OpenCage behavior/tests remain intact; no real
+OpenCage request was made.
+
+Step 6 is complete in this scope and ready for Step 7 planning only. No GitHub push
+or aircraft tracking was performed. Local history starts with 2f3eba0 (validated
+backend foundation), followed by verified UI/regression and documentation commits.
