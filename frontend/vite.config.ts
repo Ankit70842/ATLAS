@@ -15,7 +15,10 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '^/api(?:/|$)': {
           target: apiTarget(env.ATLAS_API_TARGET),
-          rewrite: (path) => path.replace(/^\/api(?=\/|$)/, ''),
+          rewrite: (path) =>
+            path.startsWith('/api/v1/')
+              ? path
+              : path.replace(/^\/api(?=\/|$)/, ''),
         },
       },
     },

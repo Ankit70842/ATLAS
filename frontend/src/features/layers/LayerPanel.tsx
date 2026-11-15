@@ -1,3 +1,4 @@
+import { SourceStatusView } from '../intelligence/SourceStatusView'
 import { Icon } from '../../components/Icon'
 import { layers } from './catalog'
 
@@ -14,6 +15,7 @@ export function LayerPanel() {
           No data sources connected. All layers are currently unavailable.
         </span>
       </div>
+      <SourceStatusView />
       <div className="layer-list">
         {layers.map(({ name, description, icon }) => (
           <section key={name} className="layer-row">

@@ -152,3 +152,50 @@ def test_default_and_settings():
     for value in (0, float("nan"), 3601):
         with pytest.raises(ValidationError):
             Settings(ttl=value)
+
+
+def test_transient_retry_and_retry_after():
+    class Transient(FixtureProvider):
+        calls = 0
+
+        async def fetch(self):
+            self.calls += 1
+            if self.calls == 1:
+                raise ProviderError("unavailable", transient=True)
+            return []
+
+    class Cooldown(FixtureProvider):
+        calls = 0
+
+        async def fetch(self):
+            self.calls += 1
+            raise ProviderError("rate_limited", transient=True, retry_after=120)
+
+    async def run():
+        provider = Transient()
+        service = IngestionService(Settings(), provider)
+        assert (await service.refresh()).source.status == "ready"
+        assert provider.calls == 2
+        provider = Cooldown()
+        service = IngestionService(Settings(), provider)
+        assert (await service.refresh()).source.error == "rate_limited"
+        assert provider.calls == 1
+        with pytest.raises(RefreshLimited):
+            await service.refresh()
+
+    asyncio.run(run())
+
+
+def test_invalid_batch_preserves_previous_and_bounded_payload():
+    async def run():
+        provider = Batch([record()])
+        service = IngestionService(Settings(max_objects=1), provider)
+        await service.refresh()
+        for records in ([{}], [record(), record()]):
+            service._next_request = 0
+            provider.records = records
+            snapshot = await service.refresh()
+            assert snapshot.source.status == "error"
+            assert snapshot.total == 1 and snapshot.stale
+
+    asyncio.run(run())
