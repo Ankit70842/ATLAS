@@ -204,3 +204,30 @@ it('labels live observations and source attribution without claiming demo data',
   expect(container.textContent).toContain('Recent AIS observation')
   expect(container.textContent).not.toContain('never live AIS')
 })
+
+it.each([
+  ['aisstream', 'AISStream.io'],
+  ['aishub', 'AISHub contributors'],
+])(
+  'attributes real %s observations to their actual provider',
+  async (provider, label) => {
+    const snapshot = structuredClone(vesselSnapshot)
+    snapshot.source = { ...snapshot.source, id: provider, demo: false }
+    snapshot.objects[0] = {
+      ...snapshot.objects[0],
+      source: provider,
+      observed_at: new Date().toISOString(),
+    }
+    snapshot.last_success_at = new Date().toISOString()
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      json: async () => snapshot,
+    } as Response)
+    await mount()
+    await act(async () => state!.select(vesselFixture.id))
+    const source = [...container.querySelectorAll('.metadata > div')].find(
+      (row) => row.querySelector('dt')?.textContent === 'Source',
+    )
+    expect(source?.querySelector('dd')?.textContent).toBe(label)
+  },
+)

@@ -37,7 +37,9 @@ export function MaritimeInspector() {
     'Observation time (UTC)': obj.observed_at,
     Source: data.snapshot?.source.demo
       ? 'DEMO — synthetic observations, never live AIS'
-      : 'AISHub contributors',
+      : data.snapshot?.source.id === 'aisstream'
+        ? 'AISStream.io'
+        : 'AISHub contributors',
     Freshness: data.snapshot?.source.demo
       ? 'Historical synthetic demonstration'
       : data.error ||
