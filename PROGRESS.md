@@ -878,3 +878,104 @@ and useful synthetic history). `9fcec83` corrects global maritime feed status.
 A final documentation commit records setup and actual
 verification. Step 9 is complete in the credential-independent scope. Ready for
 Step 10 scoping only; Step 10 has not started and nothing was pushed.
+
+## Step 10 - Weather and environmental intelligence (2026-11-15)
+
+Started on clean `main` at `516a284`. Preserved Steps 1-9, dashboard structure,
+Cesium boundaries, API behavior and development ports. No dependencies added,
+Step 11 implementation, Git history rewriting or GitHub push.
+
+Implemented:
+
+- Reviewed official Open-Meteo Forecast API documentation, terms and pricing.
+  Optional free non-commercial endpoint requires explicit server-side confirmation;
+  default is off. Linked provider/CC BY 4.0 attribution accompanies weather. Paid
+  commercial access requires separate agreement/endpoint integration, not assumed
+  permitted by the open-data license. README records deployment restrictions.
+- Weather-specific typed models in the existing intelligence package retain finite
+  coordinates/values, explicit units, missing values, UTC validity/retrieval times,
+  model-current semantics and reported aggregation interval. Supports temperature,
+  feels-like, humidity, wind/direction/gusts, surface pressure, precipitation, cloud
+  cover and WMO conditions. No station observations, historical products or invented
+  model initialization/forecast lead time.
+- Local-only POST weather query accepts validated coordinates and a regional flag.
+  Uses existing provider error/cooldown contracts and local access guard. Query-keyed
+  caching is separate from the fixed object-feed snapshot because weather is requested
+  by location: 32 entries, ten-minute success/empty TTL, one-minute error TTL, shared
+  lock/coalescing, one batch/minute and conservative 180 accounted calls/day. Fixed
+  HTTPS upstream, no redirects/retries/keys, bounded payloads/timeouts and Retry-After
+  cooldown; no automatic polling or fallback to demo after failure. Limits are local
+  process memory, not a distributed deployment solution.
+- Existing Layers/sidebar and Inspector support geographic search and explicit
+  coordinates, source/loading/empty/error states, temperature toggle, local opacity,
+  cache-respecting refresh, UTC times and clear synthetic labels. Explicit weather
+  selection opens weather details; entity picking preserves aircraft/satellite/vessel
+  inspection. Weather-only global status badges/counts are accurate.
+- Truthful nine-point regional visualization samples offsets of one degree around
+  selection, clips poles and wraps the antimeridian. Actual returned model grid
+  coordinates drive reusable Cesium ellipse symbols. Circles are sample symbols,
+  not areal coverage; no interpolation or global raster claim. Persistent globe and
+  Layers legends show units, fixed color scale, coverage/method, source and validity.
+- Cache TTL and source age are independent: over 90 minutes is stale; future validity
+  is labeled separately. Age clock pauses when hidden and recalculates immediately
+  on return/enable. Requests cancel on disable/location changes/hidden workspaces.
+  Overlay removal preserves other entities; hiding/re-showing samples reuses data
+  without a request. New locations request one sample unless overlay is enabled.
+- Deterministic bounded demo provides normal historical, empty, older stale and
+  provider-error scenarios. Never presented as live data; no credentials/network
+  needed by tests. README and `.env.example` document setup and limitations.
+
+Actual verification (Node 22.19.0, standard Windows CPython 3.12.16):
+
+- Full backend Ruff lint/format checks passed (29 files); **154 pytest tests passed**,
+  including 24 weather cases. Tests cover schema/finite values, units, UTC, missing
+  values, parsing, interval, caching/coalescing/eviction/expiry, quotas/cooldowns,
+  bounded bad payloads/timeouts/statuses, API validation/security and demo scenarios.
+  Final methodology wording passed affected Ruff checks. Two existing upstream
+  Starlette/AnyIO deprecations remain visible and unsuppressed.
+- Full frontend lint, strict typecheck, formatting and production build passed.
+  Initial full suite found an obsolete expectation that Weather remained disabled;
+  corrected it and reran affected checks, then **123 tests in 22 files passed** in
+  the complete suite. Final review added immediate resumed-tab freshness handling:
+  all **six affected weather tests passed** afterward (124 total tests now defined),
+  with lint/typecheck, affected formatting and production build passing again. The
+  complete suite was not repeated after this final small clock fix. Tests also cover
+  Inspector states/units, demo/live labels, cancellation, no fetch on overlay hide,
+  local opacity, geographic positions, real Cesium entity reuse and layer coexistence.
+- **One bounded real Open-Meteo location query succeeded**: one valid model-current
+  point at 47 N, 8 E, validity 2026-11-15 05:30 UTC, temperature 5.0 C. An initial
+  sandbox attempt could not connect; approved network execution succeeded. No live
+  regional batch or commercial endpoint was tested. Automated tests mock upstream.
+- Installed Chromium/Playwright QA at **1440x900, 1366x768 and 390x844** verified
+  weather toggles, demo loading, nine sample entities/visible symbols, legend/units,
+  opacity, Inspector, search-to-weather, antimeridian coordinates, stale/provider
+  error states, aircraft/satellite/maritime coexistence, cleanup, focus/Escape and
+  absence of document overflow. Final focused pass verified persistent legend,
+  coverage wording, status badges, interval, mobile Inspector and no requests when
+  hiding/re-showing samples. Zero console/page errors in normal operation. The final
+  immediate resumed-tab clock adjustment has unit evidence, not an additional
+  browser run. Desktop/mobile screenshots were inspected; artifacts remain ignored.
+- Nine-sample browser entity smoke measured about **0.5 ms create / 0.1 ms update**
+  in one run, reused entities and zero owned leftovers after cleanup. This excludes
+  sustained rendering/GPU work; no FPS, hardware benchmark or memory-leak claim.
+- Final shell JS 300.04 kB / 91.61 kB gzip; lazy Cesium 4,245.34 kB / 1,140.62 kB gzip.
+  Existing >500 kB chunk warning remains. No production-preview, remote CI,
+  cross-browser, physical-mobile or screen-reader testing is claimed.
+- Diff/whitespace review passed. Owned Chromium sessions and QA servers on 5173/8002
+  were closed, with no remaining listeners on those ports; unrelated processes were
+  untouched. Sandbox exceptions were scoped to tool execution and Git ownership
+  exceptions were command-scoped. No generated assets, caches or QA files committed.
+
+Limits: sparse regional model samples do not resolve weather between points; model
+resolution and accuracy vary. No global continuous heatmap, historical observations,
+hourly forecasts, severe-weather alerts or commercial endpoint. Conservative refresh
+limits can require waiting before a different uncached location/overlay query. Public
+hosting requires provider review, authenticated routing and shared quota coordination.
+Browser cancellation cannot recall work already accepted by the server.
+
+Implementation commits: `92518f0` (backend models/query adapter/cache/API and tests),
+`9b0d111` (Cesium/UI/Inspector, regression tests and interval/freshness safeguards).
+A final documentation commit records setup and actual verification. Step 10 is
+complete in the explicitly permitted bounded sampled-visualization scope. Step 11
+is ready for separate scoping only; earthquake monitoring has not started and
+nothing was pushed.

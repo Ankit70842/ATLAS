@@ -6,6 +6,7 @@ interactive CesiumJS Earth. Geographic search and a backend intelligence feed fo
 Step 7 adds an opt-in OpenSky aircraft adapter and explicitly synthetic aircraft demonstration layer.
 Step 8 adds bounded CelesTrak orbital elements and calculated SGP4 satellite predictions.
 Step 9 adds optional AISHub vessel observations and bounded historical trails with a synthetic demo.
+Step 10 adds optional Open-Meteo model-current weather and bounded regional temperature samples.
 AI, databases and authentication remain future work. The default globe uses locally served imagery;
 the existing FastAPI endpoint reports backend health separately.
 
@@ -19,7 +20,7 @@ the existing FastAPI endpoint reports backend health separately.
 - Docked inspector on desktop; modal inspector drawer on tablet/mobile, with
   aircraft metadata, source attribution, observation timestamps and freshness.
 - Layer management with aircraft visibility, local filters and manual source status/refresh;
-  two future categories remain disabled; satellite predictions and maritime observations have independent filters and optional tracks/trails. Demo aircraft are always labelled synthetic.
+  earthquake integration remains disabled; satellite predictions and maritime observations have independent filters and optional tracks/trails. Demo aircraft are always labelled synthetic.
 - Geographic search with offline coordinates, optional backend place search,
   `Ctrl+K` / `⌘K`, recents and saved locations.
 - Functional sidebar mode, density and reduced-motion settings, with local
@@ -698,3 +699,73 @@ trail. All marker/trail resources, clocks and requests clean up on disable/unmou
 hidden tabs pause age work and abort browser requests. Cancellation cannot guarantee
 that an already accepted bounded server request stops immediately. AIS is incomplete,
 self-reported and unsuitable for navigation or safety decisions.
+
+## Weather intelligence (Step 10)
+
+Weather is off by default. Set backend **shell** variables before starting the
+existing launcher (the backend does not load root `.env`):
+
+```powershell
+$env:ATLAS_WEATHER_MODE = 'demo' # off | demo | live
+# For live use of the free, non-commercial endpoint only:
+# $env:ATLAS_WEATHER_MODE = 'live'
+# $env:ATLAS_WEATHER_NONCOMMERCIAL_CONFIRMED = 'true'
+.\scripts\backend-dev.cmd
+```
+
+Enable Weather in Layers, then use geographic search or enter explicit coordinates
+in its controls. Location inspection opens the existing Inspector; picking an aircraft,
+satellite or vessel restores its existing details. Temperature samples, opacity and
+visibility are independent of the other layers. The globe legend remains visible
+with model validity time, units, source and coverage while samples are displayed.
+
+The asynchronous, local-only `POST /api/v1/intelligence/weather/query` uses the fixed
+[Open-Meteo Forecast API](https://open-meteo.com/en/docs). Current values are weather
+model output based on 15-minute data, **not station observations**. Fields include
+2 m temperature/apparent temperature/humidity, 10 m wind/direction/gusts, surface
+pressure, precipitation, total cloud cover and WMO condition code. Units are °C,
+%, m/s, degrees, hPa and mm; the reported interval is retained where supplied.
+Missing values stay unavailable. UTC model validity and retrieval times are separate;
+model data over 90 minutes old is stale even if freshly retrieved. Future validity
+is labeled separately. Model initialization is unavailable, so no forecast lead time
+is invented. This milestone does not offer hourly forecasts, historical observations,
+reanalysis or archived forecasts; those are distinct provider products.
+
+The overlay is **nine discrete temperature samples**, requested at offsets -1°, 0°,
++1° in both coordinates around the selected location. Latitude clips at the poles;
+longitude wraps at the antimeridian. Returned model grid coordinates are used, which
+can differ from requested coordinates. The 12 km circles are sample symbols, not
+coverage footprints. There is no interpolation, filled global heatmap or claimed
+coverage between samples. Colors clamp to a fixed -20 to 40 °C legend; Inspector
+values remain unclamped. No suitable display-ready global raster was integrated.
+
+Refresh reuses a 10-minute cache (32 query keys); errors cache for one minute. No
+background weather polling or camera-driven queries occur. New locations/overlay
+requests use a shared lock, one upstream batch/minute, conservative two-call-per-point
+accounting and at most 180 accounted calls/day locally. No automatic retry or redirect;
+a later manual cycle retries after cooldown. HTTP timeout is eight seconds per phase,
+with a 12-second API deadline, 100 kB response limit and nine-sample maximum. Hidden
+tabs/workspaces abort requests and pause the age clock; disabling removes overlay
+resources. Returning may query the server cache. Browser abort cannot recall already
+accepted server work. Limits/cache are process-local and reset on restart; do not
+restart to bypass quotas. Multiple workers/public deployments need shared limits,
+authenticated routing and coordinated provider usage.
+
+[Open-Meteo terms](https://open-meteo.com/en/terms) restrict the free service to
+non-commercial use: fewer than 600 calls/minute, 5,000/hour and 10,000/day;
+[pricing](https://open-meteo.com/en/pricing) also lists 300,000/month and paid commercial
+access through a separate customer endpoint. Multi-location/variable requests may
+count as multiple calls. Data licensing under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) is distinct from permission
+to use the hosted free API. Required linked attribution appears beside the data.
+Commercial or promotional deployment must review current terms and use an appropriate
+paid agreement; this adapter supports only the free non-commercial endpoint, no keys.
+
+Demo uses deterministic, bounded **synthetic** January 2026 data and never substitutes
+for failed live access. Optional backend `ATLAS_WEATHER_DEMO_SCENARIO` values are
+`normal`, `empty`, `stale` and `error`; default `normal` is already historical/stale
+against the real clock, while `stale` uses January 2025 validity. Unit tests mock all
+external HTTP. One bounded real Open-Meteo location request succeeded during Step 10;
+live regional batches were not requested. Model uncertainty, variable model resolution
+and provider availability remain limits. This is situational context, not a forecast
+warning, navigation or safety service.
