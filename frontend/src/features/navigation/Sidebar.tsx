@@ -71,7 +71,8 @@ export function Sidebar({
                 name === 'Aviation' ||
                 name === 'Satellites' ||
                 name === 'Maritime' ||
-                name === 'Weather'
+                name === 'Weather' ||
+                name === 'Earthquakes'
                   ? `${name} layer controls`
                   : `${name === 'Earthquakes' ? 'Seismic Activity' : name} unavailable`
               }
@@ -82,13 +83,15 @@ export function Sidebar({
                   name !== 'Aviation' &&
                   name !== 'Satellites' &&
                   name !== 'Maritime' &&
-                  name !== 'Weather'
+                  name !== 'Weather' &&
+                  name !== 'Earthquakes'
                 }
                 onClick={
                   name === 'Aviation' ||
                   name === 'Satellites' ||
                   name === 'Maritime' ||
-                  name === 'Weather'
+                  name === 'Weather' ||
+                  name === 'Earthquakes'
                     ? onLayers
                     : undefined
                 }
@@ -97,7 +100,8 @@ export function Sidebar({
                   name === 'Aviation' ||
                   name === 'Satellites' ||
                   name === 'Maritime' ||
-                  name === 'Weather'
+                  name === 'Weather' ||
+                  name === 'Earthquakes'
                     ? `${name} layer controls`
                     : `${name === 'Earthquakes' ? 'Seismic Activity' : name} unavailable`
                 }

@@ -1,3 +1,4 @@
+import { useSeismic } from '../features/intelligence/useSeismic'
 import { useWeather } from '../features/intelligence/useWeather'
 import { Icon } from '../components/Icon'
 import { IconButton } from '../components/ui'
@@ -18,6 +19,7 @@ export function StatusBar({
   health: BackendHealth
   onRetry: () => void
 }) {
+  const seismic = useSeismic()
   const weather = useWeather()
   const aircraft = useAircraft()
   const maritime = useMaritime()
@@ -70,7 +72,8 @@ export function StatusBar({
         </div>
         <span className="feed-status">
           <Icon name="layers" />{' '}
-          {weather?.feedLabel ??
+          {seismic?.feedLabel ??
+            weather?.feedLabel ??
             maritimeFeed ??
             (aircraft?.enabled
               ? aircraft.snapshot?.source.demo

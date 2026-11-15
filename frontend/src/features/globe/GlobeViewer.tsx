@@ -1,3 +1,5 @@
+import { useSeismic } from '../intelligence/useSeismic'
+import { SeismicLegend } from '../intelligence/SeismicLegend'
 import { WeatherLegend } from '../intelligence/WeatherLegend'
 import { useWeather } from '../intelligence/useWeather'
 import { useEffect, useRef, useState } from 'react'
@@ -20,6 +22,12 @@ export function GlobeViewer({
   location?: Location | null
   onAircraftSelect?: () => void
 }) {
+  const seismic = useSeismic()
+  const seismicRef = useRef(seismic)
+  useEffect(() => {
+    seismicRef.current = seismic
+    handle.current?.seismic?.(seismic?.visible ?? [], seismic?.selected ?? null)
+  }, [seismic])
   const weather = useWeather()
   const weatherRef = useRef(weather)
   useEffect(() => {
@@ -92,19 +100,31 @@ export function GlobeViewer({
         if (controller.signal.aborted || !container.current) return null
         return createGlobe(container.current, {
           signal: controller.signal,
+          onSeismicSelect: (id) => {
+            aircraftRef.current?.select(null)
+            satelliteRef.current?.select(null)
+            maritimeRef.current?.select(null)
+            seismicRef.current?.select(id)
+            selectRef.current?.()
+          },
+          onSeismicClusterSelect: (ids) =>
+            handle.current?.focusSeismicCluster?.(ids, motion.current),
           onVesselSelect: (key) => {
+            seismicRef.current?.select(null)
             aircraftRef.current?.select(null)
             satelliteRef.current?.select(null)
             maritimeRef.current?.select(key)
             selectRef.current?.()
           },
           onSatelliteSelect: (key) => {
+            seismicRef.current?.select(null)
             maritimeRef.current?.select(null)
             aircraftRef.current?.select(null)
             satelliteRef.current?.select(key)
             selectRef.current?.()
           },
           onAircraftSelect: (key) => {
+            seismicRef.current?.select(null)
             maritimeRef.current?.select(null)
             satelliteRef.current?.select(null)
             aircraftRef.current?.select(key)
@@ -129,6 +149,10 @@ export function GlobeViewer({
         if (controller.signal.aborted) globe?.destroy()
         else {
           handle.current = globe ?? null
+          globe?.seismic?.(
+            seismicRef.current?.visible ?? [],
+            seismicRef.current?.selected ?? null,
+          )
           globe?.weather?.(
             weatherRef.current?.points ?? [],
             weatherRef.current?.opacity ?? 0.7,
@@ -256,6 +280,7 @@ export function GlobeViewer({
           disabled={status.kind === 'loading' || status.kind === 'error'}
         />
       </div>
+      <SeismicLegend />
       <WeatherLegend />
       <p className="globe-help">
         Drag to rotate · Scroll to zoom · Ctrl + drag to tilt

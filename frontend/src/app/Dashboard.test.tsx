@@ -121,12 +121,13 @@ it('opens search via keyboard, accepts and clears input, then restores focus', a
   expect(document.activeElement).toBe(button('Open global search'))
 })
 
-it('keeps future layers and filters visibly disabled', async () => {
+it('exposes all five implemented layer controls', async () => {
   await mount()
   expect(button('Aviation layer controls').disabled).toBe(false)
   expect(button('Satellites layer controls').disabled).toBe(false)
   expect(button('Maritime layer controls').disabled).toBe(false)
   expect(button('Weather layer controls').disabled).toBe(false)
+  expect(button('Earthquakes layer controls').disabled).toBe(false)
   await click('Manage layers')
   expect(
     container.querySelector('.dialog-body')?.getAttribute('tabindex'),
@@ -135,15 +136,8 @@ it('keeps future layers and filters visibly disabled', async () => {
     container.querySelectorAll<HTMLInputElement>('[role="switch"]'),
   )
   expect(switches).toHaveLength(5)
-  expect(
-    switches.filter((input) => input.disabled && !input.checked),
-  ).toHaveLength(1)
-  expect(
-    switches.find((input) => input.disabled)?.getAttribute('aria-label'),
-  ).toBe('Show earthquakes layer')
-  expect(container.textContent).toContain(
-    'Other intelligence layers remain unavailable',
-  )
+  expect(switches.every((input) => !input.disabled)).toBe(true)
+  expect(container.textContent).toContain('Sources are optional.')
 })
 
 it('loads supported preferences and applies settings and reset', async () => {

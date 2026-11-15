@@ -1,3 +1,4 @@
+import { createSeismicLayer, preferredSeismicPick } from './seismicLayer'
 import { createWeatherLayer } from './weatherLayer'
 import {
   Viewer,
@@ -210,12 +211,28 @@ export async function createGlobe(
       scene.requestRender(),
     )
     cleanups.push(() => weather.destroy())
+    let seismic: ReturnType<typeof createSeismicLayer> | null = null
+    cleanups.push(() => seismic?.destroy())
     const vessels = createVesselLayer(active.entities, () =>
       scene.requestRender(),
     )
     cleanups.push(() => vessels.destroy())
     handler.setInputAction((event: { position: Cartesian2 }) => {
-      for (const picked of scene.drillPick(event.position, 8)) {
+      const picks = scene.drillPick(event.position, 8)
+      const cluster = preferredSeismicPick(
+        picks.map((picked) => seismic?.pick(picked?.id) ?? null),
+      )
+      if (cluster?.kind === 'cluster') {
+        options.onSeismicClusterSelect?.(cluster.ids)
+        return
+      }
+      for (const picked of picks) {
+        const quake = seismic?.pick(picked?.id)
+        if (quake) {
+          if (quake.kind === 'event') options.onSeismicSelect?.(quake.id)
+          else options.onSeismicClusterSelect?.(quake.ids)
+          break
+        }
         const vessel = picked?.id?.id ? vessels.pick(picked.id.id) : null
         if (vessel) {
           options.onVesselSelect?.(vessel)
@@ -345,6 +362,18 @@ export async function createGlobe(
     cleanups.push(() => signal.removeEventListener('abort', destroy))
     return {
       destroy,
+      seismic: (events, selected) => {
+        if (destroyed || failed) return
+        if (events.length === 0) {
+          seismic?.destroy()
+          seismic = null
+        } else {
+          seismic ??= createSeismicLayer(active)
+          seismic.update(events, selected)
+        }
+      },
+      focusSeismicCluster: (ids, reducedMotion) =>
+        seismic?.zoom(ids, reducedMotion),
       weather: (points, opacity) => {
         if (!destroyed && !failed) weather.update(points, opacity)
       },

@@ -199,3 +199,33 @@
     font-size: 9px;
   }
 }
+
+.seismic-legend {
+  position: absolute;
+  right: 64px;
+  top: 10px;
+  display: grid;
+  gap: 3px;
+  width: min(280px, calc(100% - 90px));
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: #0d1724ed;
+  color: #c3d5e5;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.seismic-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+@media (max-width: 767px) {
+  .seismic-legend {
+    top: 44px;
+    left: 8px;
+    right: auto;
+    font-size: 9px;
+  }
+}

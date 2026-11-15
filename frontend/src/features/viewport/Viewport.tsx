@@ -1,3 +1,4 @@
+import { useSeismic } from '../intelligence/useSeismic'
 import { useWeather } from '../intelligence/useWeather'
 import { Icon } from '../../components/Icon'
 import { StateMessage } from '../../components/ui'
@@ -29,6 +30,7 @@ export function Viewport({
   onRemoveBookmark: (location: Location) => void
   onAircraftSelect?: () => void
 }) {
+  const seismic = useSeismic()
   const weather = useWeather()
   const aircraft = useAircraft()
   const satellites = useSatellites()
@@ -39,7 +41,7 @@ export function Viewport({
       : aircraft.snapshot?.source.id === 'opensky'
         ? `OpenSky · ${aircraft.visible.length} aircraft`
         : 'Aircraft source unchecked'
-    : (weather?.feedLabel ?? '3D Earth - no live feeds')
+    : (seismic?.feedLabel ?? weather?.feedLabel ?? '3D Earth - no live feeds')
   return (
     <section className="viewport" aria-label="Visualization viewport">
       <header className="viewport-heading">
@@ -122,15 +124,17 @@ export function Viewport({
         <span>
           <Icon name="info" />
           {section === 'Global View'
-            ? weather?.enabled
-              ? 'Weather is model-derived; discrete regional samples are not continuous coverage.'
-              : maritime?.enabled
-                ? 'AIS may be delayed or incomplete. Vessel trails connect historical samples; no predicted routes.'
-                : satellites?.enabled
-                  ? 'Satellite positions and dashed tracks are SGP4 predictions, not observed telemetry.'
-                  : aircraft?.enabled
-                    ? 'Aircraft observations may be stale or incomplete. No automatic refresh.'
-                    : 'Reference basemap only. Live data layers are not connected.'
+            ? seismic?.enabled
+              ? 'Earthquake catalog events may be revised; symbols are not impact areas or official warnings.'
+              : weather?.enabled
+                ? 'Weather is model-derived; discrete regional samples are not continuous coverage.'
+                : maritime?.enabled
+                  ? 'AIS may be delayed or incomplete. Vessel trails connect historical samples; no predicted routes.'
+                  : satellites?.enabled
+                    ? 'Satellite positions and dashed tracks are SGP4 predictions, not observed telemetry.'
+                    : aircraft?.enabled
+                      ? 'Aircraft observations may be stale or incomplete. No automatic refresh.'
+                      : 'Reference basemap only. Live data layers are not connected.'
             : 'Data integrations follow in future milestones.'}
         </span>
         <button type="button" className="text-button" onClick={onSearch}>

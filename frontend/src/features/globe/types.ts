@@ -7,6 +7,11 @@ export type GlobeStatus =
   { kind: 'loading' | 'ready' } | { kind: 'warning' | 'error'; message: string }
 export type CameraCommand = 'zoom-in' | 'zoom-out' | 'home' | 'reset' | 'north'
 export type GlobeHandle = {
+  seismic?: (
+    events: import('../intelligence/seismic').SeismicEvent[],
+    selected: string | null,
+  ) => void
+  focusSeismicCluster?: (ids: string[], reducedMotion: boolean) => void
   weather?: (
     points: import('../intelligence/weather').WeatherPoint[],
     opacity: number,
@@ -39,6 +44,8 @@ export type GlobeHandle = {
   destroy: () => void
 }
 export type GlobeOptions = {
+  onSeismicSelect?: (id: string) => void
+  onSeismicClusterSelect?: (ids: string[]) => void
   onVesselSelect?: (key: string) => void
   onSatelliteSelect?: (key: string) => void
   onAircraftSelect?: (key: string) => void

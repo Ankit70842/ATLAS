@@ -1,3 +1,5 @@
+import { SeismicInspector } from './SeismicInspector'
+import { useSeismic } from '../intelligence/useSeismic'
 import { WeatherInspector } from './WeatherInspector'
 import { useWeather } from '../intelligence/useWeather'
 import { MaritimeInspector } from './MaritimeInspector'
@@ -17,10 +19,12 @@ export function InspectorContent({
 }: {
   state?: InspectorState
 }) {
+  const seismic = useSeismic()
   const weather = useWeather()
   const data = useAircraft()
   const satellites = useSatellites()
   const maritime = useMaritime()
+  if (seismic?.selected) return <SeismicInspector />
   if (maritime?.selected) return <MaritimeInspector />
   if (satellites?.selected) return <SatelliteInspector />
   if (data?.selected) {

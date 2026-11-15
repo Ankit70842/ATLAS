@@ -298,3 +298,12 @@ def test_scenarios_and_configuration(monkeypatch):
     assert create_seismic_services()[1].snapshot().source.status == "unconfigured"
     with pytest.raises(ValidationError):
         SeismicFilters(days=2)
+
+
+def test_no_content_is_honest_empty_catalog():
+    provider = USGSProvider(
+        1, RequestGuard(), httpx.MockTransport(lambda request: httpx.Response(204))
+    )
+    snapshot = asyncio.run(SeismicService(1, provider).refresh())
+    assert snapshot.objects == [] and snapshot.source.status == "ready"
+    assert snapshot.generated_at is None

@@ -1,3 +1,5 @@
+import { SeismicControls } from '../intelligence/SeismicControls'
+import type { SeismicEvent } from '../intelligence/seismic'
 import type { Location } from '../search/locations'
 import { WeatherControls } from '../intelligence/WeatherControls'
 import { MaritimeControls } from '../intelligence/MaritimeControls'
@@ -9,8 +11,10 @@ import { layers } from './catalog'
 
 export function LayerPanel({
   onLocate,
+  onSeismicLocate,
   onWeatherLocate,
 }: {
+  onSeismicLocate?: (event: SeismicEvent) => void
   onWeatherLocate?: (location: Location) => void
   onLocate?: (obj: IntelligenceObject) => void
 }) {
@@ -23,12 +27,16 @@ export function LayerPanel({
       </p>
       <div className="notice">
         <Icon name="info" />
-        <span>Other intelligence layers remain unavailable.</span>
+        <span>
+          Sources are optional. Enable a layer and explicitly refresh its
+          catalog.
+        </span>
       </div>
       <AircraftControls onLocate={onLocate} />
       <SatelliteControls onLocate={onLocate} />
       <MaritimeControls onLocate={onLocate} />
       <WeatherControls onLocate={onWeatherLocate} />
+      <SeismicControls onLocate={onSeismicLocate} />
       <div className="layer-list">
         {layers
           .filter(
@@ -36,7 +44,8 @@ export function LayerPanel({
               name !== 'Aviation' &&
               name !== 'Satellites' &&
               name !== 'Maritime' &&
-              name !== 'Weather',
+              name !== 'Weather' &&
+              name !== 'Earthquakes',
           )
           .map(({ name, description, icon }) => (
             <section key={name} className="layer-row">

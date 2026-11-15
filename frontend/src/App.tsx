@@ -1,3 +1,5 @@
+import { SeismicProvider } from './features/intelligence/SeismicContext'
+import { useSeismic } from './features/intelligence/useSeismic'
 import { WeatherProvider } from './features/intelligence/WeatherContext'
 import { useWeather } from './features/intelligence/useWeather'
 import { MaritimeProvider } from './features/intelligence/MaritimeContext'
@@ -35,7 +37,9 @@ export default function App() {
       <SatelliteProvider>
         <MaritimeProvider>
           <WeatherProvider>
-            <Dashboard />
+            <SeismicProvider>
+              <Dashboard />
+            </SeismicProvider>
           </WeatherProvider>
         </MaritimeProvider>
       </SatelliteProvider>
@@ -47,6 +51,7 @@ function Dashboard() {
   const aircraft = useAircraft()
   const satellites = useSatellites()
   const maritime = useMaritime()
+  const seismic = useSeismic()
   const weather = useWeather()
   const maritimeFeed = maritime?.enabled
     ? maritime.snapshot?.source.demo
@@ -63,6 +68,7 @@ function Dashboard() {
   const [section, setSectionState] = useState<Section>('Global View')
   function setSection(next: Section) {
     setSectionState(next)
+    seismic?.setWorkspaceVisible(next === 'Global View')
     weather?.setWorkspaceVisible(next === 'Global View')
     satellites?.setWorkspaceVisible(next === 'Global View')
     maritime?.setWorkspaceVisible(next === 'Global View')
@@ -77,6 +83,7 @@ function Dashboard() {
   )
   const [storageError, setStorageError] = useState(false)
   function selectLocation(item: Location) {
+    seismic?.select(null)
     weather?.setLocation(item)
     if (weather?.enabled) {
       setInspectorOpen(true)
@@ -191,7 +198,8 @@ function Dashboard() {
         <div className="toolbar-actions">
           <span className="feed-badge">
             <span className="small-dot" />
-            {weather?.feedLabel ??
+            {seismic?.feedLabel ??
+              weather?.feedLabel ??
               maritimeFeed ??
               (aircraft?.enabled
                 ? aircraft.snapshot?.source.demo
@@ -244,13 +252,15 @@ function Dashboard() {
                 <Icon name="layers" />
                 <span>Layers</span>
                 <span className="tool-hint">
-                  {weather?.enabled
-                    ? `${weather.data?.points.length ?? 0} weather samples`
-                    : maritime?.enabled
-                      ? `${maritime.visible.length} vessels`
-                      : aircraft?.enabled
-                        ? `${aircraft.visible.length} aircraft`
-                        : 'Not connected'}
+                  {seismic?.enabled
+                    ? `${seismic.visible.length} earthquakes`
+                    : weather?.enabled
+                      ? `${weather.data?.points.length ?? 0} weather samples`
+                      : maritime?.enabled
+                        ? `${maritime.visible.length} vessels`
+                        : aircraft?.enabled
+                          ? `${aircraft.visible.length} aircraft`
+                          : 'Not connected'}
                 </span>
               </button>
               <span className="tool-separator" />
@@ -332,8 +342,23 @@ function Dashboard() {
       {overlay === 'layers' && (
         <Modal title="Intelligence layers" onClose={() => setOverlay(null)}>
           <LayerPanel
+            onSeismicLocate={(event) => {
+              aircraft?.select(null)
+              satellites?.select(null)
+              maritime?.select(null)
+              seismic?.select(event.id)
+              setLocation({
+                name: event.place ?? event.id,
+                latitude: event.latitude,
+                longitude: event.longitude,
+              })
+              setSection('Global View')
+              setOverlay(null)
+              setInspectorOpen(true)
+            }}
             onWeatherLocate={selectLocation}
             onLocate={(obj) => {
+              seismic?.select(null)
               if (obj.category !== 'maritime') maritime?.select(null)
               if (obj.category === 'maritime') {
                 aircraft?.select(null)

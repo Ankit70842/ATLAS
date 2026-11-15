@@ -242,6 +242,14 @@ class USGSProvider:
                         "includedeleted": "true",
                     },
                 ) as response:
+                    if response.status_code == 204:
+                        self.generated_at, self.window_start, self.window_end = (
+                            None,
+                            start,
+                            end,
+                        )
+                        self.rejected, self.truncated = 0, False
+                        return []
                     if response.status_code != 200:
                         delay = 60
                         if response.status_code == 429:
