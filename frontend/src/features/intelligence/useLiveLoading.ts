@@ -41,27 +41,43 @@ export function useLiveLoading(
   })
   useEffect(() => {
     if (!mode) return
+    let active = true
+    let poll: ReturnType<typeof setTimeout> | undefined
+    let flight: Promise<void> | null = null
     let debounce: ReturnType<typeof setTimeout> | undefined
+    const run = (refresh: boolean) => {
+      // Share local camera/poll requests; the next interval starts only after
+      // completion, so it cannot arrive just before the server's cooldown ends.
+      flight ??= latest.current.load(refresh).finally(() => {
+        flight = null
+      })
+      return flight
+    }
+    const schedule = () => {
+      if (!active || !enabled || historical || mode === 'offline') return
+      poll = setTimeout(() => {
+        if (document.hidden) schedule()
+        else void run(true).finally(schedule)
+      }, interval)
+    }
     const start = setTimeout(() => {
       latest.current.reset()
-      if (enabled && !historical) void latest.current.load(mode !== 'offline')
+      if (enabled && !historical) void run(mode !== 'offline').finally(schedule)
     }, 0)
     if (!enabled || historical) return () => clearTimeout(start)
-    const poll = setInterval(() => {
-      if (!document.hidden && mode !== 'offline') void latest.current.load(true)
-    }, interval)
     const camera = () => {
       if (!regionAware || mode !== 'live') return
       clearTimeout(debounce)
       debounce = setTimeout(() => {
-        if (!document.hidden) void latest.current.load(true)
+        if (!document.hidden) void run(true)
       }, 1500)
     }
     window.addEventListener('atlas-focus', camera)
     return () => {
+      active = false
       clearTimeout(start)
       clearTimeout(debounce)
-      clearInterval(poll)
+      clearTimeout(poll)
       window.removeEventListener('atlas-focus', camera)
       latest.current.reset()
     }
