@@ -88,8 +88,10 @@ function InspectorDetails({
           object={obj}
           identity={data.selected}
           disabled={
-            data.now - Date.parse(obj.observed_at) > 300000 &&
-            !data.snapshot?.source.demo
+            (data.now - Date.parse(obj.observed_at) > 300000 &&
+              !data.snapshot?.source.demo) ||
+            !!data.error ||
+            data.snapshot?.source.status === 'error'
           }
         />
         <label>

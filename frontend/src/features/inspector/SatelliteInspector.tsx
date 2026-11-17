@@ -51,7 +51,13 @@ export function SatelliteInspector() {
         kind="satellite"
         object={obj}
         identity={obj.id}
-        disabled={data.positionStale || detail.element_stale}
+        disabled={
+          data.positionStale ||
+          detail.element_stale ||
+          !!data.error ||
+          data.snapshot?.source.status === 'error' ||
+          (!!data.trackError && !data.orbit)
+        }
       />
       <label>
         <input

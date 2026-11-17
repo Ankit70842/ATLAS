@@ -167,6 +167,7 @@ export function GlobeViewer({
         !object ||
         aircraft?.selected !== target.key ||
         aircraft.error ||
+        aircraft.snapshot?.source.status === 'error' ||
         (target.perspective === 'behind' &&
           (object.heading === null ||
             (object.speed ?? 0) <= 10 ||
@@ -183,6 +184,8 @@ export function GlobeViewer({
         !object ||
         satellites?.selected !== target.key ||
         satellites.error ||
+        satellites.snapshot?.source.status === 'error' ||
+        (!!satellites.trackError && !satellites.orbit) ||
         satellites.positionStale ||
         object.satellite?.element_stale
       )
