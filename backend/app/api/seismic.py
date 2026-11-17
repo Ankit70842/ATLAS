@@ -4,7 +4,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
-from app.api.maritime import local_access
 from app.intelligence.data_modes import allow_refresh, resolve
 from app.intelligence.models import ErrorResponse, SourcesResponse
 from app.intelligence.seismic import (
@@ -14,6 +13,7 @@ from app.intelligence.seismic import (
     filtered_snapshot,
 )
 from app.intelligence.service import RefreshLimited
+from app.local_access import local_access
 
 router = APIRouter(prefix="/api/v1/seismic", tags=["seismic"])
 services = create_seismic_services()

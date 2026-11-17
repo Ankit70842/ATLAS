@@ -16,11 +16,6 @@ def mode(request):
 @lru_cache(maxsize=2)
 def pool(selected):
     from app.intelligence.adsblol import RegionalAircraftProvider
-    from app.intelligence.maritime_demo import MaritimeFixtureProvider
-    from app.intelligence.maritime_history import (
-        MaritimeService,
-        create_maritime_service,
-    )
     from app.intelligence.providers import FixtureProvider
     from app.intelligence.satellites import SatelliteProvider, SatelliteSettings
     from app.intelligence.seismic import RequestGuard, SeismicService, USGSProvider
@@ -31,7 +26,6 @@ def pool(selected):
     demo = selected == "demo"
     if demo:
         aircraft = IngestionService(Settings(), FixtureProvider())
-        maritime = MaritimeService(Settings(max_objects=500), MaritimeFixtureProvider())
     else:
         configured = create_service()
         primary = (
@@ -43,18 +37,6 @@ def pool(selected):
             Settings(interval=180, ttl=180, timeout=30, retries=0),
             RegionalAircraftProvider(primary),
         )
-        maritime = create_maritime_service()
-        if maritime.provider and maritime.provider.demo:
-            maritime = MaritimeService(Settings(max_objects=500))
-        key = os.getenv("ATLAS_AISSTREAM_API_KEY", "").strip()
-        if key:
-            from app.intelligence.aisstream import AISStreamProvider
-
-            provider = AISStreamProvider(key)
-            _streams.append(provider)
-            maritime = MaritimeService(
-                Settings(interval=30, ttl=90, timeout=15, retries=0), provider
-            )
     guard = RequestGuard()
     return {
         "aircraft": aircraft,
@@ -71,7 +53,6 @@ def pool(selected):
             )
             for days in (1, 7, 30)
         },
-        "maritime": maritime,
         "weather": WeatherService(
             "demo"
             if demo
@@ -86,7 +67,7 @@ def resolve(request, family, legacy):
     selected = mode(request)
     if selected is None:
         return legacy
-    from app.api.maritime import local_access
+    from app.local_access import local_access
 
     local_access(request)
     return pool("demo" if selected == "demo" else "live")[family]
@@ -127,12 +108,3 @@ def regional_focus(request, service):
     # Never change provider inputs underneath an in-flight ingestion cycle.
     if not service._lock.locked():
         service.provider.bbox = bbox
-
-
-async def close_streams():
-    # lru_cache has only two pools, but closing must not construct unused pools.
-    for provider in _streams:
-        await provider.close()
-
-
-_streams = []

@@ -103,6 +103,7 @@ def test_demo_api_has_gaps_provenance_and_actual_selected_time():
     data = response.json()
     assert data["demo"] and len(data["events"]) == 3
     assert all(v["kind"] == "synthetic" for v in data["observations"])
+    assert all(v["object"]["category"] == "aircraft" for v in data["observations"])
     start = datetime.fromisoformat(data["start"])
     aircraft_times = {
         datetime.fromisoformat(v["object"]["observed_at"])
@@ -155,7 +156,7 @@ def test_local_restriction_and_prediction_timestamp():
     )
 
 
-def test_history_reuses_ais_store_without_fetch(monkeypatch):
+def test_history_excludes_dormant_ais_store_without_fetch(monkeypatch):
     from app.intelligence.maritime_demo import MaritimeFixtureProvider
     from app.intelligence.maritime_history import MaritimeService
     from app.intelligence.service import Settings
@@ -172,8 +173,8 @@ def test_history_reuses_ais_store_without_fetch(monkeypatch):
     vessels = [
         v for v in result["observations"] if v["object"]["category"] == "maritime"
     ]
-    assert vessels and len(vessels) <= 3 and result["truncated"]
-    assert all(v["ingested_at"] is None for v in vessels)
+    assert vessels == []
+    assert all("maritime" not in source["id"] for source in result["sources"])
 
 
 def test_empty_sources_are_honest(monkeypatch):

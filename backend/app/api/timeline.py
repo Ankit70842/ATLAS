@@ -8,14 +8,14 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import AwareDatetime, BaseModel, Field, field_validator, model_validator
 from starlette.concurrency import run_in_threadpool
 
-from app.api import intelligence, maritime, satellites, seismic
-from app.api.maritime import local_access
+from app.api import intelligence, satellites, seismic
 from app.intelligence.data_modes import resolve
 from app.intelligence.models import IntelligenceObject, SourceStatus
 from app.intelligence.orbits import propagate
 from app.intelligence.seismic import SeismicEvent
 from app.intelligence.temporal import TemporalObservation
 from app.intelligence.weather import WeatherResponse
+from app.local_access import local_access
 
 router = APIRouter(prefix="/api/v1/timeline", tags=["timeline"])
 
@@ -73,7 +73,6 @@ def demo_provider():
 
 
 async def demo_history():
-    from app.intelligence.maritime_demo import MaritimeFixtureProvider
     from app.intelligence.providers import FixtureProvider
     from app.intelligence.seismic import normalize_batch
     from app.intelligence.seismic_demo import fixture_feature
@@ -91,14 +90,6 @@ async def demo_history():
             sample.observed_at = origin + timedelta(seconds=second)
             sample.longitude += second / 3600
             observations.append(TemporalObservation(kind="synthetic", object=sample))
-    for obj in await MaritimeFixtureProvider().fetch():
-        offset = int(
-            (obj.observed_at - datetime(2026, 1, 1, 11, 48, tzinfo=UTC)).total_seconds()
-        )
-        if offset == 360:
-            continue
-        obj.observed_at = origin + timedelta(seconds=offset)
-        observations.append(TemporalObservation(kind="synthetic", object=obj))
     features = [fixture_feature(f"demo-timeline-{i}") for i in range(3)]
     for i, feature in enumerate(features):
         stamp = int((origin + timedelta(minutes=i * 5, seconds=1)).timestamp() * 1000)
@@ -130,7 +121,6 @@ async def demo_history():
 async def history(request: Request, query: Annotated[HistoryQuery, Query()]):
     local_access(request)
     aircraft_service = resolve(request, "aircraft", intelligence.service)
-    maritime_service = resolve(request, "maritime", maritime.service)
     satellite_service = resolve(request, "satellites", satellites.service)
     seismic_services = resolve(request, "seismic", seismic.services)
     if query.demo or request.headers.get("x-atlas-data-mode") == "demo":
@@ -171,23 +161,11 @@ async def history(request: Request, query: Annotated[HistoryQuery, Query()]):
                 }
             revisions.update({e.id: e for e in snapshot.objects})
         result = HistoryResponse(
-            observations=list(aircraft.aircraft_history.records.values())
-            + [
-                TemporalObservation(
-                    kind="synthetic"
-                    if maritime_service.provider and maritime_service.provider.demo
-                    else "observation",
-                    object=obj,
-                )
-                for obj in maritime_service.history.observations(
-                    maritime_service.clock()
-                )
-            ],
+            observations=list(aircraft.aircraft_history.records.values()),
             events=list(revisions.values()),
             retrieved_at=now,
             sources=[
                 aircraft.snapshot().source,
-                maritime_service.snapshot().source,
                 satellite_service.snapshot().source,
             ]
             + [s.source for s in snapshots],
@@ -200,7 +178,6 @@ async def history(request: Request, query: Annotated[HistoryQuery, Query()]):
                 )
                 for s in [
                     aircraft.snapshot(),
-                    maritime_service.snapshot(),
                     satellite_service.snapshot(),
                     *snapshots,
                 ]

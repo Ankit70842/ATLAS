@@ -1,15 +1,16 @@
-"""Local-only vessel observations and bounded, timestamped movement history."""
+"""Dormant AIS router. Deliberately not registered by the ATLAS application."""
 
 from datetime import UTC, datetime
 from typing import Annotated
-from urllib.parse import urlparse
 
 from fastapi import APIRouter, HTTPException, Path, Request
 
-from app.intelligence.data_modes import allow_refresh, regional_focus, resolve
+from app.intelligence.data_modes import allow_refresh, regional_focus
 from app.intelligence.maritime_history import create_maritime_service
 from app.intelligence.models import Snapshot
+from app.intelligence.optional_maritime import close_streams, resolve
 from app.intelligence.service import RefreshLimited
+from app.local_access import local_access
 
 router = APIRouter(prefix="/api/v1/intelligence/maritime", tags=["maritime"])
 service = create_maritime_service()
@@ -18,24 +19,8 @@ service = create_maritime_service()
 @router.post("/stop")
 async def stop(request: Request):
     local_access(request)
-    from app.intelligence.data_modes import close_streams
-
     await close_streams()
     return {"stopped": True}
-
-
-def local_access(request):
-    origin = request.headers.get("origin")
-    if (
-        not request.client
-        or request.client.host not in ("127.0.0.1", "::1", "testclient")
-        or request.headers.get("sec-fetch-site") == "cross-site"
-        or (
-            origin
-            and urlparse(origin).hostname not in ("127.0.0.1", "localhost", "::1")
-        )
-    ):
-        raise HTTPException(403, "Maritime data is restricted to local access.")
 
 
 @router.get("/objects", response_model=Snapshot)

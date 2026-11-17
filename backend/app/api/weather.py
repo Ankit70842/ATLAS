@@ -4,7 +4,6 @@ import asyncio
 
 from fastapi import APIRouter, HTTPException, Request
 
-from app.api.maritime import local_access
 from app.intelligence.data_modes import resolve
 from app.intelligence.service import RefreshLimited
 from app.intelligence.weather import (
@@ -12,6 +11,7 @@ from app.intelligence.weather import (
     WeatherResponse,
     create_weather_service,
 )
+from app.local_access import local_access
 
 router = APIRouter(prefix="/api/v1/intelligence/weather", tags=["weather"])
 service = create_weather_service()

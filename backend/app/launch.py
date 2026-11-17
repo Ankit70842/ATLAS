@@ -35,7 +35,7 @@ def configure_demo() -> None:
     # Demo is explicit and cannot inherit live credentials/provider selections.
     os.environ["ATLAS_INTELLIGENCE_FIXTURE"] = "true"
     os.environ["ATLAS_OPENSKY_ENABLED"] = "false"
-    for category in ("SATELLITE", "MARITIME", "WEATHER", "SEISMIC"):
+    for category in ("SATELLITE", "WEATHER", "SEISMIC"):
         os.environ[f"ATLAS_{category}_MODE"] = "demo"
     os.environ.pop("OPENCAGE_API_KEY", None)
 

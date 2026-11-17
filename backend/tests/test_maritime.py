@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 import httpx
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
@@ -20,7 +21,10 @@ from app.intelligence.maritime_history import (
 from app.intelligence.models import IntelligenceObject, MaritimeDetails
 from app.intelligence.providers import ProviderError
 from app.intelligence.service import RefreshLimited, Settings
-from app.main import app
+
+# Legacy AIS contracts remain tested in an explicitly isolated application.
+app = FastAPI()
+app.include_router(api.router)
 
 
 def row(**changes):
