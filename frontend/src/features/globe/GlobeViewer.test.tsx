@@ -7,11 +7,66 @@ import { GlobeViewer } from './GlobeViewer'
 import { createGlobe } from './engine'
 import type { GlobeHandle, GlobeOptions } from './types'
 import { telemetryStore } from './telemetry'
+import { TrackingProvider, useTracking } from './TrackingContext'
+import { AircraftContext } from '../intelligence/useAircraft'
+import { aircraftFixture } from '../intelligence/aircraftFixture'
+import type { ContextType } from 'react'
 
 let root: Root
 let container: HTMLDivElement
 let handle: GlobeHandle
 let options: GlobeOptions | undefined
+
+it.each(['provider failure', 'hidden by filters', 'expired observation'])(
+  'stops follow and restores normal navigation on %s',
+  async (reason) => {
+    let tracking: ReturnType<typeof useTracking>
+    function Probe() {
+      tracking = useTracking()
+      return null
+    }
+    const object = { ...aircraftFixture, observed_at: new Date().toISOString() }
+    const state = {
+      visible: [object],
+      selection: object,
+      selected: 'demo-fixture/demo-1',
+      error: '',
+      snapshot: { source: { demo: false } },
+      now: Date.now(),
+      trail: [],
+      showTrail: false,
+    } as unknown as NonNullable<ContextType<typeof AircraftContext>>
+    handle.follow = vi.fn()
+    const render = () =>
+      root.render(
+        <TrackingProvider>
+          <AircraftContext.Provider value={{ ...state }}>
+            <Probe />
+            <GlobeViewer reducedMotion={true} />
+          </AircraftContext.Provider>
+        </TrackingProvider>,
+      )
+    await act(async () => render())
+    await act(async () =>
+      tracking!.start({
+        kind: 'aircraft',
+        key: state.selected!,
+        perspective: 'above',
+      }),
+    )
+    expect(handle.follow).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: 'aircraft' }),
+      true,
+    )
+    if (reason === 'provider failure') state.error = 'Unavailable'
+    else if (reason === 'hidden by filters') state.visible = []
+    else state.now += 301000
+    await act(async () => render())
+    expect(tracking!.target).toBeNull()
+    expect(handle.follow).toHaveBeenLastCalledWith(null, true)
+    expect(tracking!.message).toContain('Follow stopped: aircraft')
+  },
+)
 beforeEach(() => {
   container = document.createElement('div')
   document.body.append(container)

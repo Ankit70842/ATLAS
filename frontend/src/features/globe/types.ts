@@ -8,6 +8,13 @@ export type GlobeStatus =
   { kind: 'loading' | 'ready' } | { kind: 'warning' | 'error'; message: string }
 export type CameraCommand = 'zoom-in' | 'zoom-out' | 'home' | 'reset' | 'north'
 export type GlobeHandle = {
+  follow?: (
+    target: import('./TrackingContext').FollowTarget | null,
+    reducedMotion: boolean,
+  ) => void
+  aircraftTrail?: (
+    points: import('../intelligence/api').IntelligenceObject[],
+  ) => void
   configureIon?: (revision: string) => void
   terrain?: (enabled: boolean) => void
   imagery?: (mode: import('./imageryConfig').ImageryMode) => void
@@ -40,6 +47,8 @@ export type GlobeHandle = {
     selected: string | null,
     track: import('../intelligence/satellites').GroundTrack | null,
     pending?: boolean,
+    orbit?: import('../intelligence/satellites').Orbit | null,
+    showOrbit?: boolean,
   ) => void
   focusSatellite?: (
     object: import('../intelligence/api').IntelligenceObject,
@@ -59,6 +68,7 @@ export type GlobeHandle = {
   destroy: () => void
 }
 export type GlobeOptions = {
+  onFollowStop?: (message: string) => void
   onTerrain?: (message: string) => void
   onImagery?: (state: import('./imageryConfig').ImageryState) => void
   onSeismicSelect?: (id: string) => void

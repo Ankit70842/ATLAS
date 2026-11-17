@@ -114,7 +114,12 @@ it('refreshes manually, labels demo, preserves selection with updated details, f
     })
     expect(host.textContent).toContain('0 visible / 1 retained')
     expect(host.textContent).toContain('Hidden by current filters')
-    expect(fetch).toHaveBeenCalledTimes(2)
+    // Selection requests retained history locally; filtering never polls upstream.
+    expect(
+      vi
+        .mocked(fetch)
+        .mock.calls.filter(([url]) => !String(url).endsWith('/trail')),
+    ).toHaveLength(2)
     vi.mocked(fetch).mockResolvedValue({
       ok: true,
       json: async () => ({ ...snapshot(), objects: [], total: 0 }),
@@ -126,7 +131,11 @@ it('refreshes manually, labels demo, preserves selection with updated details, f
     )
     expect(host.textContent).toContain('Nothing selected')
     await click('Refresh aircraft')
-    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(
+      vi
+        .mocked(fetch)
+        .mock.calls.filter(([url]) => !String(url).endsWith('/trail')),
+    ).toHaveLength(3)
   } finally {
     await act(async () => root.unmount())
   }

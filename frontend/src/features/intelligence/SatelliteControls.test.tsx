@@ -7,7 +7,12 @@ import { SatelliteProvider } from './SatelliteContext'
 import { SatelliteControls } from './SatelliteControls'
 import { SatelliteInspector } from '../inspector/SatelliteInspector'
 import { satelliteFixture, satelliteSnapshot } from './satelliteFixture'
-import { matchesSatellite, satelliteRequest, trackRequest } from './satellites'
+import {
+  matchesSatellite,
+  satelliteRequest,
+  trackRequest,
+  orbitRequest,
+} from './satellites'
 import { useSatellites } from './useSatellites'
 
 let root: Root
@@ -49,7 +54,22 @@ beforeEach(() => {
                   { latitude: 1, longitude: 1 },
                 ],
               }
-            : satelliteSnapshot,
+            : String(input).endsWith('/orbit')
+              ? {
+                  norad_id: '5',
+                  predicted: true,
+                  start_at: satelliteFixture.observed_at,
+                  element_epoch: satelliteFixture.satellite!.element_epoch,
+                  points: [0, 30].map((seconds) => ({
+                    latitude: 20,
+                    longitude: 170 + seconds * 0.01,
+                    altitude: 500000,
+                    at: new Date(
+                      Date.parse(satelliteFixture.observed_at) + seconds * 1000,
+                    ).toISOString(),
+                  })),
+                }
+              : satelliteSnapshot,
       }) as Response,
   )
 })
@@ -104,6 +124,20 @@ it('loads bounded selected tracks, clears on filter/selection/disable, and stops
     state!.setShowTrack(true)
   })
   expect(state!.track?.points).toHaveLength(2)
+  expect(state!.orbit?.points).toHaveLength(2)
+  const checkbox = Array.from(
+    container.querySelectorAll<HTMLInputElement>('input[type=checkbox]'),
+  ).find((input) =>
+    input.parentElement?.textContent?.includes(
+      'Predicted orbit and ground track',
+    ),
+  )
+  expect(checkbox).toBeTruthy()
+  await act(async () => checkbox!.click())
+  expect(state!.showTrack).toBe(false)
+  expect(state!.track).toBeNull()
+  expect(state!.orbit?.points).toHaveLength(2)
+  await act(async () => checkbox!.click())
   await act(async () => state!.setQuery('missing'))
   expect(state!.track).toBeNull()
   await act(async () => state!.setQuery(''))
@@ -194,4 +228,41 @@ it('hides obsolete positions while a resumed tab waits for its first fresh respo
   expect(state!.positionStale).toBe(true)
   expect(state!.visible).toHaveLength(0)
   expect(state!.total).toHaveLength(1)
+})
+
+it('rejects empty or unordered orbit samples and preserves independent surface predictions on orbit failure', async () => {
+  vi.mocked(fetch).mockImplementation(
+    async (input) =>
+      ({
+        ok: true,
+        json: async () =>
+          String(input).endsWith('/orbit')
+            ? {
+                norad_id: '5',
+                predicted: true,
+                start_at: satelliteFixture.observed_at,
+                element_epoch: satelliteFixture.satellite!.element_epoch,
+                points: [],
+              }
+            : String(input).endsWith('/track')
+              ? {
+                  norad_id: '5',
+                  predicted: true,
+                  start_at: satelliteFixture.observed_at,
+                  points: [
+                    { latitude: 0, longitude: 0 },
+                    { latitude: 1, longitude: 1 },
+                  ],
+                }
+              : satelliteSnapshot,
+      }) as Response,
+  )
+  await expect(orbitRequest('5', new AbortController().signal)).rejects.toThrow(
+    'Invalid orbit',
+  )
+  await mount()
+  await act(async () => state!.select('norad-5'))
+  expect(state!.orbit).toBeNull()
+  expect(state!.track?.points).toHaveLength(2)
+  expect(state!.trackError).toContain('Some trajectory predictions')
 })

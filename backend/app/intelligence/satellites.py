@@ -223,8 +223,8 @@ class SatelliteProvider:
                     obj = propagate(
                         *pair, at + timedelta(seconds=second), self.id, demo=self.demo
                     )
-                except ValueError:
-                    continue
+                except ValueError as exc:
+                    raise ValueError("Incomplete orbital prediction.") from exc
                 points.append(
                     dict(
                         latitude=obj.latitude,

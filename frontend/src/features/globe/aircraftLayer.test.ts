@@ -1,4 +1,10 @@
-import { Cartesian3, Color, EntityCollection, JulianDate } from 'cesium'
+import {
+  Cartesian3,
+  Cartographic,
+  Color,
+  EntityCollection,
+  JulianDate,
+} from 'cesium'
 import { expect, it, vi } from 'vitest'
 import {
   createAircraftLayer,
@@ -79,8 +85,8 @@ it('only tweens consecutive, fresh observations within physically bounded distan
   expect(
     canTransition(
       aircraftFixture,
-      { ...next, observed_at: new Date(at + 61000).toISOString() },
-      at + 61000,
+      { ...next, observed_at: new Date(at + 241000).toISOString() },
+      at + 241000,
     ),
   ).toBe(false)
 })
@@ -140,6 +146,47 @@ it('finishes at the actual observation, never extrapolates, and cancels owned an
     expect(cancel).toHaveBeenCalled()
     expect(callbacks.size).toBe(0)
     expect(entities.values).toHaveLength(0)
+  } finally {
+    layer.destroy()
+    timer.mockRestore()
+    vi.unstubAllGlobals()
+  }
+})
+
+it('takes the short longitude and heading paths across both wrap boundaries', () => {
+  let callback: FrameRequestCallback | undefined
+  vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => {
+    callback = fn
+    return 1
+  })
+  vi.stubGlobal('cancelAnimationFrame', vi.fn())
+  let now = 0
+  const timer = vi.spyOn(performance, 'now').mockImplementation(() => now)
+  const entities = new EntityCollection(),
+    layer = createAircraftLayer(entities, vi.fn())
+  const at = Date.parse(aircraftFixture.observed_at)
+  const previous = { ...aircraftFixture, longitude: 179.99, heading: 350 }
+  const next = {
+    ...previous,
+    longitude: -179.99,
+    heading: 10,
+    observed_at: new Date(at + 10000).toISOString(),
+  }
+  try {
+    layer.update([previous], null, at, true)
+    layer.update([next], null, at + 10000, true)
+    now = 325
+    callback!(now)
+    const entity = entities.values[0]
+    const cartographic = Cartographic.fromCartesian(
+      entity.position!.getValue(JulianDate.now())!,
+    )
+    expect(Math.abs(cartographic.longitude)).toBeCloseTo(Math.PI, 5)
+    expect(entity.billboard!.rotation!.getValue(JulianDate.now())).toBeCloseTo(
+      -Math.PI * 2,
+      5,
+    )
+    expect(cartographic.height).toBeCloseTo(10000, 3)
   } finally {
     layer.destroy()
     timer.mockRestore()

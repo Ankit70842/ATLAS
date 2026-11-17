@@ -72,3 +72,50 @@ export const matchesSatellite = (
   (obj.name.toLowerCase().includes(query.trim().toLowerCase()) ||
     obj.satellite?.norad_id.includes(query.trim())) &&
   (category === 'all' || obj.satellite?.category === category)
+
+export type Orbit = {
+  norad_id: string
+  predicted: true
+  start_at: string
+  element_epoch: string
+  points: {
+    latitude: number
+    longitude: number
+    altitude: number
+    at: string
+  }[]
+}
+export async function orbitRequest(
+  id: string,
+  signal: AbortSignal,
+): Promise<Orbit> {
+  const response = await dataRequest(
+    `/api/v1/intelligence/satellites/${encodeURIComponent(id)}/orbit`,
+    { signal, cache: 'no-store' },
+  )
+  if (!response.ok) throw new Error('Orbit prediction unavailable.')
+  const data = (await response.json()) as Orbit
+  if (
+    data.norad_id !== id ||
+    data.predicted !== true ||
+    !Number.isFinite(Date.parse(data.start_at)) ||
+    !Number.isFinite(Date.parse(data.element_epoch)) ||
+    !Array.isArray(data.points) ||
+    data.points.length > 271 ||
+    data.points.length < 2 ||
+    data.points.some(
+      (p, index) =>
+        !Number.isFinite(p.altitude) ||
+        p.altitude < 0 ||
+        !Number.isFinite(p.latitude) ||
+        Math.abs(p.latitude) > 90 ||
+        !Number.isFinite(p.longitude) ||
+        Math.abs(p.longitude) > 180 ||
+        !Number.isFinite(Date.parse(p.at)) ||
+        (index > 0 &&
+          Date.parse(p.at) - Date.parse(data.points[index - 1].at) !== 30000),
+    )
+  )
+    throw new Error('Invalid orbit prediction.')
+  return data
+}

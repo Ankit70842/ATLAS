@@ -14,6 +14,7 @@ import { SatelliteProvider } from './features/intelligence/SatelliteContext'
 import { useSatellites } from './features/intelligence/useSatellites'
 import { useAircraft } from './features/intelligence/useAircraft'
 import { useEffect, useState } from 'react'
+import { TrackingProvider } from './features/globe/TrackingContext'
 import { useLocalIon } from './hooks/useLocalIon'
 import { Icon } from './components/Icon'
 import { IconButton } from './components/ui'
@@ -50,7 +51,9 @@ export default function App() {
             <MaritimeProvider>
               <WeatherProvider>
                 <SeismicProvider>
-                  <Dashboard />
+                  <TrackingProvider>
+                    <Dashboard />
+                  </TrackingProvider>
                 </SeismicProvider>
               </WeatherProvider>
             </MaritimeProvider>
@@ -73,6 +76,8 @@ function Dashboard() {
   const aircraft = useAircraft()
   const satellites = useSatellites()
   const maritime = useMaritime()
+  const mobileTracking =
+    aircraft?.enabled || satellites?.enabled || maritime?.enabled
   const seismic = useSeismic()
   const weather = useWeather()
   const { preferences, storageAvailable, update, reset } = usePreferences()
@@ -296,7 +301,9 @@ function Dashboard() {
                 preferences.imagery === 'ion' ||
                 preferences.imagery === 'sentinel')
                 ? 'offline'
-                : preferences.imagery
+                : preferences.imagery === 'ion' && mobileTracking
+                  ? 'sentinel'
+                  : preferences.imagery
             }
             region={region}
             regionFocus={regionFocus}
@@ -320,6 +327,19 @@ function Dashboard() {
             onLayers={() => openOverlay('layers')}
             onSearch={() => openOverlay('search')}
           />
+          {preferences.imagery === 'ion' &&
+            mobileTracking &&
+            dataMode?.mode !== 'offline' && (
+              <details className="tracking-imagery-note">
+                <summary>Tracking imagery</summary>
+                <p>
+                  EOX is used while aircraft, satellite or ship layers are
+                  enabled because Bing terms restrict asset tracking. Your HD
+                  exploration preference and encrypted credentials are
+                  preserved.
+                </p>
+              </details>
+            )}
           <TimelinePanel
             reducedMotion={preferences.motion === 'reduce'}
             expanded={section === 'Timeline'}

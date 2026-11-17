@@ -10,6 +10,8 @@ import {
 } from 'react'
 import type { IntelligenceObject, Snapshot } from './api'
 import {
+  orbitRequest,
+  type Orbit,
   matchesSatellite,
   satelliteRequest,
   trackRequest,
@@ -38,7 +40,8 @@ export function useSatelliteState() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
   const [selected, select] = useState<string | null>(null)
-  const [showTrack, setShowTrack] = useState(false)
+  const [showTrack, setShowTrack] = useState(true)
+  const [orbit, setOrbit] = useState<Orbit | null>(null)
   const [track, setTrack] = useState<GroundTrack | null>(null)
   const [trackError, setTrackError] = useState('')
   const [focusTarget, setFocusTarget] = useState<IntelligenceObject | null>(
@@ -95,6 +98,7 @@ export function useSatelliteState() {
       setSnapshot(null)
       select(null)
       setTrack(null)
+      setOrbit(null)
       setError('')
       setLoading(false)
     },
@@ -128,10 +132,7 @@ export function useSatelliteState() {
       : []
   const selection = total.find((obj) => obj.id === selected) ?? null
   const norad =
-    !historical &&
-    enabled &&
-    showTrack &&
-    visible.some((obj) => obj.id === selected)
+    !historical && enabled && visible.some((obj) => obj.id === selected)
       ? selection?.satellite?.norad_id
       : undefined
   useEffect(() => {
@@ -142,14 +143,23 @@ export function useSatelliteState() {
       if (pending) return
       pending = true
       try {
-        const next = await trackRequest(norad, controller.signal)
+        const [next, path] = await Promise.allSettled([
+          trackRequest(norad, controller.signal),
+          orbitRequest(norad, controller.signal),
+        ])
         if (!controller.signal.aborted) {
-          setTrack(next)
-          setTrackError('')
+          setTrack(next.status === 'fulfilled' ? next.value : null)
+          setOrbit(path.status === 'fulfilled' ? path.value : null)
+          setTrackError(
+            next.status === 'fulfilled' && path.status === 'fulfilled'
+              ? ''
+              : 'Some trajectory predictions are unavailable.',
+          )
         }
       } catch {
         if (!controller.signal.aborted) {
           setTrack(null)
+          setOrbit(null)
           setTrackError('Ground-track prediction unavailable.')
         }
       } finally {
@@ -209,8 +219,12 @@ export function useSatelliteState() {
     positionStale,
     showTrack,
     setShowTrack,
+    orbit: norad && activeTab && orbit?.norad_id === norad ? orbit : null,
     trackError,
-    track: norad && activeTab && track?.norad_id === norad ? track : null,
+    track:
+      showTrack && norad && activeTab && track?.norad_id === norad
+        ? track
+        : null,
     focusTarget,
     focus: (obj: IntelligenceObject) => setFocusTarget({ ...obj }),
   }

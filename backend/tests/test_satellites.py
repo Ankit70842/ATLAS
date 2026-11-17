@@ -296,6 +296,8 @@ def test_orbit_samples_true_sgp4_at_altitude_without_download(
     assert provider.orbit("999999", at) is None
     with pytest.raises(ValueError):
         provider.orbit("5", at + timedelta(days=15))
+    with pytest.raises(ValueError, match="Incomplete"):
+        provider.orbit("5", at + timedelta(days=14, minutes=-10))
 
 
 def test_orbit_api_validation_and_offline(monkeypatch, tmp_path):

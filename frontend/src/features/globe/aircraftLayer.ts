@@ -1,6 +1,8 @@
 import { markerScale, selectionLabel } from './markerStyle'
 import {
   Cartesian3,
+  Cartographic,
+  Math as CesiumMath,
   Color,
   ConstantPositionProperty,
   ConstantProperty,
@@ -30,9 +32,9 @@ export function canTransition(
     (Date.parse(next.observed_at) - Date.parse(previous.observed_at)) / 1000
   if (
     elapsed <= 0 ||
-    elapsed > 60 ||
+    elapsed > 240 ||
     observationStale(next, now) ||
-    observationStale(previous, now)
+    now - Date.parse(previous.observed_at) > 300000
   )
     return false
   const from = Cartesian3.fromDegrees(
@@ -59,7 +61,13 @@ export function createAircraftLayer(
   const records = new Map<string, IntelligenceObject>()
   const tweens = new Map<
     string,
-    { from: Cartesian3; to: Cartesian3; start: number }
+    {
+      from: Cartesian3
+      to: Cartesian3
+      start: number
+      headingFrom: number
+      headingTo: number
+    }
   >()
   let frame: number | undefined
   function animate() {
@@ -72,8 +80,23 @@ export function createAircraftLayer(
         continue
       }
       const fraction = Math.min(1, (now - tween.start) / 650)
-      entity.position = new ConstantPositionProperty(
-        Cartesian3.lerp(tween.from, tween.to, fraction, new Cartesian3()),
+      const a = Cartographic.fromCartesian(tween.from),
+        b = Cartographic.fromCartesian(tween.to)
+      const delta = CesiumMath.negativePiToPi(b.longitude - a.longitude)
+      const position =
+        fraction === 1
+          ? tween.to
+          : Cartesian3.fromRadians(
+              a.longitude + delta * fraction,
+              a.latitude + (b.latitude - a.latitude) * fraction,
+              a.height + (b.height - a.height) * fraction,
+            )
+      if (entity.position instanceof ConstantPositionProperty)
+        entity.position.setValue(position)
+      else entity.position = new ConstantPositionProperty(position)
+      const turn = ((tween.headingTo - tween.headingFrom + 540) % 360) - 180
+      entity.billboard!.rotation = new ConstantProperty(
+        headingRotation(tween.headingFrom + turn * fraction),
       )
       if (fraction === 1) tweens.delete(key)
     }
@@ -123,7 +146,13 @@ export function createAircraftLayer(
         ) {
           const from = entity.position?.getValue(JulianDate.now())
           if (smooth && previous && from && canTransition(previous, obj, now)) {
-            tweens.set(key, { from, to: target, start: performance.now() })
+            tweens.set(key, {
+              from,
+              to: target,
+              start: performance.now(),
+              headingFrom: previous.heading ?? obj.heading ?? 0,
+              headingTo: obj.heading ?? previous.heading ?? 0,
+            })
           } else {
             tweens.delete(key)
             entity.position = new ConstantPositionProperty(target)
@@ -136,7 +165,10 @@ export function createAircraftLayer(
         billboard.image = new ConstantProperty(
           obj.heading === null ? unknown : arrow,
         )
-        billboard.rotation = new ConstantProperty(headingRotation(obj.heading))
+        if (!tweens.has(key))
+          billboard.rotation = new ConstantProperty(
+            headingRotation(obj.heading),
+          )
         billboard.color = new ConstantProperty(
           key === selected
             ? Color.YELLOW

@@ -10,13 +10,20 @@ import {
   useRef,
   useState,
 } from 'react'
-import { intelligenceRequest, type Snapshot } from './api'
+import { dataRequest } from './dataClient'
+import {
+  intelligenceRequest,
+  type IntelligenceObject,
+  type Snapshot,
+} from './api'
 import {
   aircraftKey,
   defaultFilters,
   matchesAircraft,
   retainedAircraft,
 } from './aircraft'
+
+const EMPTY_TRAIL: IntelligenceObject[] = []
 
 export function useAircraftState() {
   const timeline = useTimeline()
@@ -104,7 +111,85 @@ export function useAircraftState() {
     [enabled, total, filters],
   )
   const selection = total.find((obj) => aircraftKey(obj) === selected) ?? null
+  const [showTrail, setShowTrail] = useState(true)
+  const [trail, setTrail] = useState<IntelligenceObject[]>([])
+  const [trailError, setTrailError] = useState('')
+  const trailIdentity = selection?.aircraft?.icao24
+  const trailSource = selection?.source
+  useEffect(() => {
+    if (!enabled || !showTrail || !trailIdentity || !trailSource || historical)
+      return
+    const controller = new AbortController()
+    void dataRequest(
+      `/api/v1/intelligence/aircraft/${encodeURIComponent(trailSource)}/${encodeURIComponent(trailIdentity)}/trail`,
+      { signal: controller.signal, cache: 'no-store' },
+    )
+      .then(async (r) => {
+        if (!r.ok) throw new Error()
+        const data = await r.json()
+        if (
+          !Array.isArray(data.points) ||
+          data.points.length > 60 ||
+          data.points.some(
+            (o: IntelligenceObject) =>
+              o.source !== trailSource ||
+              o.aircraft?.icao24 !== trailIdentity ||
+              !Number.isFinite(Date.parse(o.observed_at)) ||
+              !Number.isFinite(o.latitude) ||
+              !Number.isFinite(o.longitude),
+          )
+        )
+          throw new Error()
+        if (!controller.signal.aborted) {
+          setTrail(data.points)
+          setTrailError('')
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setTrailError('Recorded trail unavailable; no route inferred.')
+      })
+    return () => controller.abort()
+  }, [
+    enabled,
+    showTrail,
+    trailIdentity,
+    trailSource,
+    snapshot?.last_success_at,
+    historical,
+    selectedTime,
+    timeline?.history,
+  ])
+
+  const historicalTrail = useMemo(
+    () =>
+      (timeline?.history?.observations ?? [])
+        .map((v) => v.object)
+        .filter(
+          (v) =>
+            v.source === trailSource &&
+            v.aircraft?.icao24 === trailIdentity &&
+            Date.parse(v.observed_at) <= (selectedTime ?? 0),
+        )
+        .sort((a, b) => Date.parse(a.observed_at) - Date.parse(b.observed_at))
+        .slice(-60),
+    [timeline?.history, trailSource, trailIdentity, selectedTime],
+  )
+
   return {
+    showTrail,
+    setShowTrail,
+    trail:
+      !enabled || !showTrail
+        ? EMPTY_TRAIL
+        : historical
+          ? historicalTrail
+          : trail.filter(
+              (o) =>
+                o.source === trailSource &&
+                o.aircraft?.icao24 === trailIdentity,
+            ),
+    trailError: enabled && showTrail ? trailError : '',
     enabled,
     toggle,
     snapshot: historical

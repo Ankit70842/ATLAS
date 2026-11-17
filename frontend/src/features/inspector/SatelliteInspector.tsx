@@ -1,4 +1,5 @@
-﻿import { useSatellites } from '../intelligence/useSatellites'
+﻿import { TrackingControls } from './TrackingControls'
+import { useSatellites } from '../intelligence/useSatellites'
 
 export function SatelliteInspector() {
   const data = useSatellites()
@@ -46,18 +47,38 @@ export function SatelliteInspector() {
   return (
     <div className="inspector-content aircraft-details">
       <h3>{obj.name}</h3>
+      <TrackingControls
+        kind="satellite"
+        object={obj}
+        identity={obj.id}
+        disabled={data.positionStale || detail.element_stale}
+      />
+      <label>
+        <input
+          type="checkbox"
+          checked={data.showTrack}
+          onChange={(e) => data.setShowTrack(e.target.checked)}
+        />{' '}
+        Predicted orbit and ground track
+      </label>
+      <p>
+        Dashed surface path and altitude orbit are SGP4 predictions. Cyan is
+        past prediction; magenta is future. Neither is observed telemetry.
+      </p>
       <p role="status">
         {data.visible.some((item) => item.id === obj.id)
           ? 'Selected satellite'
           : 'Hidden by filters or unavailable position update'}
       </p>
       <dl className="metadata">
-        {Object.entries(rows).map(([label, text]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{text}</dd>
-          </div>
-        ))}
+        {Object.entries(rows)
+          .filter(([, text]) => text !== 'Not available')
+          .map(([label, text]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
       </dl>
       <button
         className="button secondary"
@@ -66,18 +87,6 @@ export function SatelliteInspector() {
       >
         Focus selected satellite
       </button>
-      <label>
-        <input
-          type="checkbox"
-          checked={data.showTrack}
-          onChange={(e) => data.setShowTrack(e.target.checked)}
-        />{' '}
-        Predicted ground track
-      </label>
-      <p>
-        Dashed surface path predicts the next 90 minutes. No historical
-        observations or continuous following.
-      </p>
       {data.trackError && data.showTrack && (
         <p role="status">{data.trackError}</p>
       )}

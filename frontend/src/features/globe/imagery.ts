@@ -115,6 +115,7 @@ export function createImagery(
   ) => {
     if (destroyed || generation !== version) return
     const layer = viewer.imageryLayers.addImageryProvider(provider)
+    base.show = selected !== 'ion'
     layers.set(selected, layer)
     listeners.set(
       selected,

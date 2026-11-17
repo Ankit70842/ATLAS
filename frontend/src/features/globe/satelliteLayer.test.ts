@@ -4,6 +4,48 @@ import { createSatelliteLayer, splitGroundTrack } from './satelliteLayer'
 import { satelliteFixture } from '../intelligence/satelliteFixture'
 import { satelliteCameraPlan, MAX_ALTITUDE } from './camera'
 
+it('samples the selected SGP4 path smoothly and toggles geometry without stopping motion', () => {
+  vi.stubGlobal(
+    'requestAnimationFrame',
+    vi.fn(() => 1),
+  )
+  const cancel = vi.fn()
+  vi.stubGlobal('cancelAnimationFrame', cancel)
+  let now = Date.parse(satelliteFixture.satellite!.propagated_at)
+  const clock = vi.spyOn(Date, 'now').mockImplementation(() => now)
+  const entities = new EntityCollection()
+  const layer = createSatelliteLayer(entities, vi.fn())
+  const orbit = {
+    norad_id: '5',
+    predicted: true as const,
+    start_at: new Date(now).toISOString(),
+    element_epoch: satelliteFixture.satellite!.element_epoch,
+    points: [-30, 0, 30].map((seconds) => ({
+      latitude: 20,
+      longitude: 170 + seconds * 0.01,
+      altitude: 500000,
+      at: new Date(now + seconds * 1000).toISOString(),
+    })),
+  }
+  try {
+    layer.update([satelliteFixture], 'norad-5', null, false, orbit)
+    const marker = entities.getById('atlas-satellite:norad-5')!
+    const before = marker.position!.getValue(JulianDate.now())
+    now += 10000
+    expect(marker.position!.getValue(JulianDate.now())).not.toEqual(before)
+    layer.update([satelliteFixture], 'norad-5', null, false, orbit, false)
+    expect(entities.getById('atlas-orbit:future')!.show).toBe(false)
+    expect(marker.position!.getValue(JulianDate.now())).toBeDefined()
+    layer.update([satelliteFixture], null, null)
+    expect(entities.getById('atlas-orbit:future')).toBeUndefined()
+    expect(cancel).toHaveBeenCalled()
+  } finally {
+    layer.destroy()
+    clock.mockRestore()
+    vi.unstubAllGlobals()
+  }
+})
+
 it('splits both directions of antimeridian crossings and avoids lone points', () => {
   const points = [160, 179, -179, -160, 170, 179].map((longitude) => ({
     longitude,

@@ -1,4 +1,7 @@
 import { useTimeline } from '../timeline/useTimeline'
+import { useTracking } from './TrackingContext'
+import { aircraftKey, observationStale } from '../intelligence/aircraft'
+import { useDataMode } from '../intelligence/DataModeContext'
 import { setDataFocus } from '../intelligence/dataClient'
 import {
   imageryNames,
@@ -48,6 +51,12 @@ export function GlobeViewer({
   onRegion?: (region: Region) => void
   onCancelRegion?: () => void
 }) {
+  const tracking = useTracking()
+  const trackingRef = useRef(tracking)
+  useEffect(() => {
+    trackingRef.current = tracking
+  }, [tracking])
+  const dataMode = useDataMode()?.mode
   const historical = useTimeline()?.clock.mode === 'historical'
   const systemMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const smooth = !historical && !reducedMotion && !systemMotion
@@ -118,6 +127,8 @@ export function GlobeViewer({
       satellites?.selected ?? null,
       satellites?.track ?? null,
       satellites?.predictionPending ?? false,
+      satellites?.orbit ?? null,
+      satellites?.showTrack ?? false,
     )
   }, [satellites])
   const aircraftRef = useRef(aircraft)
@@ -138,6 +149,55 @@ export function GlobeViewer({
   const [attempt, setAttempt] = useState(0)
   const pendingLocation = useRef(location)
   const motion = useRef(reducedMotion || systemMotion)
+  useEffect(() => {
+    handle.current?.aircraftTrail?.(aircraft?.showTrail ? aircraft.trail : [])
+  }, [aircraft?.showTrail, aircraft?.trail])
+  useEffect(() => {
+    handle.current?.follow?.(tracking?.target ?? null, motion.current)
+    return () => handle.current?.follow?.(null, motion.current)
+  }, [tracking?.target])
+  useEffect(() => {
+    const target = trackingRef.current?.target
+    if (!target) return
+    if (target.kind === 'aircraft') {
+      const object = aircraft?.visible.find(
+        (o) => aircraftKey(o) === target.key,
+      )
+      if (
+        !object ||
+        aircraft?.selected !== target.key ||
+        aircraft.error ||
+        (target.perspective === 'behind' &&
+          (object.heading === null ||
+            (object.speed ?? 0) <= 10 ||
+            object.aircraft?.on_ground)) ||
+        (!aircraft.snapshot?.source.demo &&
+          aircraft.now - Date.parse(object.observed_at) > 300000)
+      )
+        trackingRef.current?.stop(
+          'Follow stopped: aircraft hidden, unavailable or last observation old.',
+        )
+    } else {
+      const object = satellites?.visible.find((o) => o.id === target.key)
+      if (
+        !object ||
+        satellites?.selected !== target.key ||
+        satellites.error ||
+        satellites.positionStale ||
+        object.satellite?.element_stale
+      )
+        trackingRef.current?.stop(
+          'Follow stopped: satellite prediction unavailable or stale.',
+        )
+    }
+  }, [aircraft, satellites, tracking?.target])
+  useEffect(() => {
+    if (trackingRef.current?.target)
+      trackingRef.current.stop('Follow stopped: data mode or timeline changed.')
+  }, [dataMode, historical])
+  useEffect(() => {
+    if (tracking?.overview) handle.current?.command('home', motion.current)
+  }, [tracking?.overview])
   useEffect(() => {
     handle.current?.region?.(region ?? null, false, motion.current)
   }, [region])
@@ -197,6 +257,7 @@ export function GlobeViewer({
         if (controller.signal.aborted || !container.current) return null
         return createGlobe(container.current, {
           signal: controller.signal,
+          onFollowStop: (message) => trackingRef.current?.stop(message),
           onSeismicSelect: (id) => {
             aircraftRef.current?.select(null)
             satelliteRef.current?.select(null)
@@ -305,6 +366,8 @@ export function GlobeViewer({
             satelliteRef.current?.selected ?? null,
             satelliteRef.current?.track ?? null,
             satelliteRef.current?.predictionPending ?? false,
+            satelliteRef.current?.orbit ?? null,
+            satelliteRef.current?.showTrack ?? false,
           )
           if (satelliteRef.current?.focusTarget)
             globe?.focusSatellite?.(
@@ -316,6 +379,9 @@ export function GlobeViewer({
             aircraftRef.current?.selected ?? null,
             aircraftRef.current?.now ?? Date.now(),
             smoothRef.current,
+          )
+          globe?.aircraftTrail?.(
+            aircraftRef.current?.showTrail ? aircraftRef.current.trail : [],
           )
           if (globe && pendingLocation.current)
             globe.locate?.(pendingLocation.current, motion.current)
@@ -350,6 +416,20 @@ export function GlobeViewer({
   return (
     <div className="globe-root" aria-label="Interactive 3D Earth">
       <div ref={container} className="cesium-host" />
+      {tracking?.target && (
+        <div className="tracking-banner" role="status">
+          Following {tracking.target.kind} ·{' '}
+          {tracking.target.kind === 'aircraft' &&
+          aircraft?.selection &&
+          !aircraft.snapshot?.source.demo &&
+          observationStale(aircraft.selection, aircraft.now)
+            ? 'Old observation: position held until refresh'
+            : 'bounded display motion'}{' '}
+          <button className="text-button" onClick={() => tracking.stop()}>
+            Exit Follow
+          </button>
+        </div>
+      )}
       {selectingRegion && (
         <div className="region-drawing" role="status">
           Select two opposite corners on the Earth. The shorter longitude span

@@ -1,6 +1,9 @@
 import { markerScale, selectionLabel } from './markerStyle'
 import {
   Cartesian3,
+  SampledPositionProperty,
+  CallbackPositionProperty,
+  JulianDate,
   Color,
   ConstantPositionProperty,
   ConstantProperty,
@@ -8,7 +11,7 @@ import {
   type EntityCollection,
 } from 'cesium'
 import type { IntelligenceObject } from '../intelligence/api'
-import type { GroundTrack } from '../intelligence/satellites'
+import type { Orbit, GroundTrack } from '../intelligence/satellites'
 
 export function splitGroundTrack(points: GroundTrack['points']) {
   const segments: GroundTrack['points'][] = []
@@ -27,6 +30,26 @@ export function createSatelliteLayer(
   const owned = new Set<string>()
   const tracks: string[] = []
   let previousTrack: GroundTrack | null = null
+  let previousOrbit: Orbit | null = null
+  let orbitIds: string[] = []
+  let frame: number | undefined
+  let offset = 0,
+    stamp = ''
+  let renderedAt = 0
+  const animate = (now: number) => {
+    if (now - renderedAt >= 32) {
+      renderedAt = now
+      render()
+    }
+    frame = requestAnimationFrame(animate)
+  }
+  const clearOrbit = () => {
+    for (const id of orbitIds) entities.removeById(id)
+    orbitIds = []
+    if (frame !== undefined) cancelAnimationFrame(frame)
+    frame = undefined
+  }
+
   function clearTrack() {
     for (const id of tracks) entities.removeById(id)
     tracks.length = 0
@@ -36,6 +59,8 @@ export function createSatelliteLayer(
     selected: string | null,
     track: GroundTrack | null,
     pending = false,
+    orbit: Orbit | null = null,
+    showOrbit = true,
   ) {
     const keep = new Set<string>()
     entities.suspendEvents()
@@ -68,7 +93,13 @@ export function createSatelliteLayer(
           obj.latitude,
           obj.altitude ?? 0,
         )
-        if (entity.position instanceof ConstantPositionProperty)
+        if (
+          obj.id === selected &&
+          orbit &&
+          entity.position instanceof CallbackPositionProperty
+        ) {
+          /* sampled SGP4 display remains authoritative between samples */
+        } else if (entity.position instanceof ConstantPositionProperty)
           entity.position.setValue(position)
         else entity.position = new ConstantPositionProperty(position)
         entity.point!.color = new ConstantProperty(
@@ -93,6 +124,74 @@ export function createSatelliteLayer(
             owned.delete(id)
           }
         }
+      const selectedObject = objects.find((o) => o.id === selected)
+      const shownOrbit =
+        selectedObject && orbit?.norad_id === selectedObject.satellite?.norad_id
+          ? orbit
+          : null
+      if (shownOrbit !== previousOrbit) {
+        clearOrbit()
+        previousOrbit = shownOrbit
+        if (shownOrbit) {
+          const sampled = new SampledPositionProperty()
+          for (const p of shownOrbit.points)
+            sampled.addSample(
+              JulianDate.fromIso8601(p.at),
+              Cartesian3.fromDegrees(p.longitude, p.latitude, p.altitude),
+            )
+          const entity = entities.getById(`atlas-satellite:${selected}`)
+          const currentStamp = selectedObject!.satellite!.propagated_at
+          if (stamp !== currentStamp) {
+            stamp = currentStamp
+            offset =
+              selectedObject!.metadata.demonstration === true
+                ? Date.parse(currentStamp) - Date.now()
+                : 0
+          }
+          if (entity)
+            entity.position = new CallbackPositionProperty(
+              (_time, result) =>
+                sampled.getValue(
+                  JulianDate.fromDate(new Date(Date.now() + offset)),
+                  result,
+                ),
+              false,
+            )
+          for (const future of [false, true]) {
+            const points = shownOrbit.points.filter((p) =>
+              future
+                ? Date.parse(p.at) >= Date.parse(shownOrbit.start_at)
+                : Date.parse(p.at) <= Date.parse(shownOrbit.start_at),
+            )
+            if (points.length < 2) continue
+            const id = `atlas-orbit:${future ? 'future' : 'past'}`
+            entities.add({
+              id,
+              polyline: {
+                positions: points.map((p) =>
+                  Cartesian3.fromDegrees(p.longitude, p.latitude, p.altitude),
+                ),
+                width: 2,
+                material: new PolylineDashMaterialProperty({
+                  color: future ? Color.MAGENTA : Color.CYAN,
+                }),
+              },
+            })
+            orbitIds.push(id)
+          }
+          frame = requestAnimationFrame(animate)
+        }
+      } else if (shownOrbit && selectedObject) {
+        // Preserve sampled motion when only selection/receipt state changes.
+        const entity = entities.getById(`atlas-satellite:${selected}`)
+        if (entity && !(entity.position instanceof CallbackPositionProperty)) {
+          previousOrbit = null
+        }
+      }
+      for (const id of orbitIds) {
+        const path = entities.getById(id)
+        if (path) path.show = showOrbit
+      }
       const shownTrack = objects.some(
         (obj) =>
           obj.id === selected && obj.satellite?.norad_id === track?.norad_id,
@@ -135,6 +234,7 @@ export function createSatelliteLayer(
       for (const id of owned) entities.removeById(id)
       owned.clear()
       clearTrack()
+      clearOrbit()
       previousTrack = null
       render()
     },

@@ -28,6 +28,8 @@ import { validPoint } from './telemetry'
 import { createVesselLayer } from './vesselLayer'
 import { createSatelliteLayer } from './satelliteLayer'
 import { createAircraftLayer } from './aircraftLayer'
+import { createFollow } from './follow'
+import { createAircraftTrail } from './aircraftTrail'
 import type { GeoPoint, GlobeHandle, GlobeOptions, Telemetry } from './types'
 
 export async function createGlobe(
@@ -207,6 +209,16 @@ export async function createGlobe(
       scene.requestRender(),
     )
     cleanups.push(() => aircraft.destroy())
+    const follow = createFollow(active, (message) =>
+      options.onFollowStop?.(message),
+    )
+    const recordedTrail = createAircraftTrail(active.entities, () =>
+      scene.requestRender(),
+    )
+    cleanups.push(
+      () => follow.destroy(),
+      () => recordedTrail.destroy(),
+    )
     const satellites = createSatelliteLayer(active.entities, () =>
       scene.requestRender(),
     )
@@ -372,6 +384,15 @@ export async function createGlobe(
     cleanups.push(() => signal.removeEventListener('abort', destroy))
     let terrainEnabled = false
     return {
+      follow: (target, reduced) => {
+        if (!destroyed && !failed) {
+          if (target) follow.start(target, reduced)
+          else follow.stop()
+        }
+      },
+      aircraftTrail: (points) => {
+        if (!destroyed && !failed) recordedTrail.update(points)
+      },
       configureIon: (revision) => {
         imagery.configure(revision)
         terrain.configure(revision)
@@ -403,12 +424,14 @@ export async function createGlobe(
       vessels: (objects, selected, trail, now) => {
         if (!destroyed && !failed) vessels.update(objects, selected, trail, now)
       },
-      satellites: (objects, selected, track, pending) => {
+      satellites: (objects, selected, track, pending, orbit, showOrbit) => {
         if (!destroyed && !failed)
-          satellites.update(objects, selected, track, pending)
+          satellites.update(objects, selected, track, pending, orbit, showOrbit)
       },
       focusSatellite: (object, reducedMotion) => {
         if (destroyed || failed) return
+        if (follow.active())
+          follow.stop('Follow stopped: locating a satellite.')
         const plan = satelliteCameraPlan(object, reducedMotion)
         if (!plan) return
         camera.cancelFlight()
@@ -429,6 +452,7 @@ export async function createGlobe(
       },
       locate: (location, reducedMotion) => {
         if (destroyed || failed || !validPoint(location)) return
+        if (follow.active()) follow.stop('Follow stopped: location changed.')
         camera.cancelFlight()
         active.entities.removeById('atlas-selected-location')
         if (!location.focusOnly)
@@ -469,6 +493,13 @@ export async function createGlobe(
       },
       command: (command, reducedMotion) => {
         if (destroyed) return
+        if (follow.active()) {
+          if (command === 'zoom-in' || command === 'zoom-out') {
+            follow.zoom(command === 'zoom-in')
+            return
+          }
+          follow.stop('Follow stopped by camera command.')
+        }
         camera.cancelFlight()
         const position = camera.positionCartographic
         const pose = {

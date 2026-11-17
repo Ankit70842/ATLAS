@@ -1,3 +1,4 @@
+import { TrackingControls } from './TrackingControls'
 import { useTimeline } from '../timeline/useTimeline'
 import { SeismicInspector } from './SeismicInspector'
 import { useSeismic } from '../intelligence/useSeismic'
@@ -82,6 +83,31 @@ function InspectorDetails({
     return (
       <div className="inspector-content aircraft-details">
         <h3>{obj.name}</h3>
+        <TrackingControls
+          kind="aircraft"
+          object={obj}
+          identity={data.selected}
+          disabled={
+            data.now - Date.parse(obj.observed_at) > 300000 &&
+            !data.snapshot?.source.demo
+          }
+        />
+        <label>
+          <input
+            type="checkbox"
+            checked={data.showTrail}
+            onChange={(e) => data.setShowTrail(e.target.checked)}
+          />{' '}
+          Recorded trail
+        </label>
+        {data.showTrail && (
+          <p role="status">
+            {data.trailError ||
+              (data.trail.length < 2
+                ? 'Fewer than two retained observations; no trail available.'
+                : `${data.trail.length} retained source observations. Gaps are not inferred routes.`)}
+          </p>
+        )}
         <p role="status">
           {data.visible.some((item) => aircraftKey(item) === data.selected)
             ? 'Selected aircraft'
@@ -132,8 +158,9 @@ function InspectorDetails({
               ))}
           </dl>
           <p>
-            Coverage may be incomplete or delayed. Markers show observations;
-            arrival transitions never predict future positions.
+            Coverage may be incomplete or delayed. Inspector values are source
+            observations. Markers interpolate for 650 ms between valid arrivals,
+            then hold; no future positions are predicted.
           </p>
         </details>
         {!data.snapshot?.source.demo && (
