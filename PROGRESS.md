@@ -2057,3 +2057,55 @@ allowed origins and variable imagery detail/vintage remain; no new broad license
 uniform-resolution, physical-device, cross-browser or remote-CI claims. Existing
 Cesium large-chunk warning remains. User token and preview settings are never
 included in Git or the clean Windows archive. Stop at this follow-up.
+
+
+## Step 20 ? Live Aircraft & Satellite Tracking (completed 2026-11-17)
+
+- Added compact Inspector Follow/Stop, overhead and reliable-heading behind views,
+  orbital satellite view, follow zoom, overview and camera-preserving exit. Manual
+  gestures cancel follow. Existing marker selection, loaded-data search, timeline,
+  Live/Demo/Offline, ships, weather, earthquakes, bookmarks and exports are retained.
+- Aircraft use bounded 650 ms arrival interpolation with shortest longitude/heading
+  wrap, no extrapolation and five-minute retention. Selected-only trails use real
+  retained source observations with gap/jump splitting and existing two-hour,
+  60-per-aircraft, 5,000-record/8 MiB limits. Demo history uses its source clock.
+- Added bounded timestamped SGP4 altitude paths: past 45 / future 90 minutes,
+  30-second samples, cyan past and magenta future, plus the existing surface path.
+  Selected sampled motion persists when paths are hidden. Invalid/expired paths,
+  stale elements, provider-error snapshots and unavailable predictions are explicit.
+- Sustained live QA exposed a cooldown-boundary timer bug. Polling now waits the
+  full interval after completion and shares in-flight camera loads. No provider
+  limits were bypassed. ENY3586/a3899d stayed followed across real observations
+  180.144 seconds apart; camera moved 33.77 km and three observations were retained.
+- Real verification: adsb.lol Dallas-region feed returned 252 aircraft in UI QA
+  and 288 in sustained QA; performance run used 239 aircraft, 17 current CelesTrak
+  predictions and 175 earthquake records. Real ISS/NORAD 25544 follow moved about
+  20.5 km in 2.2 seconds using 10-hour-old elements. Positions are predictions,
+  not observed telemetry. OpenSky was unconfigured; its fallback was exercised.
+- Performance, headless Chromium 1366x768: render interval p95 7.9 ms without
+  terrain / 8.5 ms with Cesium terrain; six 239-marker updates 1.8?6.1 / 1.7?4.9 ms;
+  no long tasks in the measured windows. Separate 200-aircraft synthetic stress,
+  refresh and outage checks passed. These are machine/session measurements, not
+  an improvement claim, universal FPS guarantee or long-duration leak test.
+- Bing content usage restrictions prohibit the intended asset-tracking use.
+  Mobile layers therefore use EOX when ion/Bing is saved, including Demo. Disable
+  aircraft/satellite/ship layers for HD exploration. Credential and preference
+  persist. No Bing requests occurred in real tracking QA. EOX is not a building-
+  level aerial substitute; uniform worldwide detail is not claimed.
+- Step 19.1 DPAPI CurrentUser storage, private broker, replacement/removal and
+  per-user packaged port 8002 are unchanged. Development and packaged HD loading
+  passed refresh/restart and terrain tests; no repeated entry or plaintext file.
+- Final checks: frontend lint, typecheck, format, 224 tests/42 files and production
+  build; backend Ruff lint/format, 283 passed/2 opt-in skipped; native ZIP 18/18
+  with fresh extraction, offline wheels, Setup, Start, graceful shutdown and port
+  release. Windows Setup hit a platform path-length limit in an overly nested
+  temporary extraction; the shorter fresh path with spaces passed. No system
+  settings were changed. Existing Cesium bundle and backend deprecation warnings
+  remain documented. Real Chromium at 1920x1080, 1366x768, 1280x800 and 390x844
+  verified controls, focus/search, zero horizontal overflow and failure handling.
+- See docs/STEP20-REVIEW.md, docs/STEP20-MEASUREMENTS.json and step20 screenshots.
+  The allowlisted Windows ZIP is rebuilt under dist with a SHA256 sidecar; final
+  documentation serialization preserves byte-identical native-tested runtime.
+  Original-token, debug-instrumentation and user-config exclusion scans pass.
+- Local implementation commits: 3e32504, fc4dea8, 05b7e0a, 087980c, 683293a.
+  No push, tag or publication. Stopped after Step 20.

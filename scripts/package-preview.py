@@ -74,6 +74,8 @@ def collect_files(root: Path) -> dict[str, bytes]:
         "docs/STEP18-MEASUREMENTS.json",
         "docs/STEP19-REVIEW.md",
         "docs/STEP19-MEASUREMENTS.json",
+        "docs/STEP20-REVIEW.md",
+        "docs/STEP20-MEASUREMENTS.json",
         "docs/LOCAL-ION-CONFIG.md",
         "docs/ION-PERSISTENCE-VERIFICATION.json",
         "docs/screenshots/step17-desktop.png",
@@ -87,6 +89,8 @@ def collect_files(root: Path) -> dict[str, bytes]:
     for path in sorted((root / "docs/screenshots").glob("step18-*.png")):
         files[path.relative_to(root).as_posix()] = path.read_bytes()
     for path in sorted((root / "docs/screenshots").glob("step19-*.png")):
+        files[path.relative_to(root).as_posix()] = path.read_bytes()
+    for path in sorted((root / "docs/screenshots").glob("step20-*.png")):
         files[path.relative_to(root).as_posix()] = path.read_bytes()
     for path in sorted((root / "docs/screenshots").glob("ion-persistence-*.png")):
         files[path.relative_to(root).as_posix()] = path.read_bytes()

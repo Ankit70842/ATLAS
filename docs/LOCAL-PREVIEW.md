@@ -1,5 +1,16 @@
 # ATLAS v0.2.0 — Windows Local Preview
 
+Step 20 adds compact aircraft/satellite Follow controls, selected-only recorded
+trails and SGP4 altitude orbits. Search loaded callsigns/ICAO24 and names/NORAD IDs.
+Exit or manual camera movement restores navigation without resetting the view.
+Follow reports old/unavailable data honestly; no flight routes or telemetry are
+invented. See [tracking verification](STEP20-REVIEW.md).
+
+Bing's terms restrict asset tracking. ATLAS uses EOX while aircraft, satellite or
+ship layers are enabled, including Demo. Disable all three for saved HD exploration;
+your DPAPI token and restricted packaged origin on port 8002 remain unchanged.
+Offline uses local imagery. No credentials enter this ZIP.
+
 Step 18 keeps NASA and Natural Earth fully local. Settings optionally selects EOX
 Sentinel-2 2016 (historical satellite imagery; online, attributed, fair use).
 Offline disables remote imagery and terrain while retaining the camera. The clean

@@ -1,6 +1,21 @@
 # ATLAS
 
-## v0.2.0 Windows Local Preview (Step 19)
+## v0.2.0 Windows Local Preview (Step 20)
+
+Select an aircraft or satellite, then use **Follow** in the compact Inspector.
+Above, behind-ground-track (when reliable), zoom, Exit Follow and overview share
+the existing camera. Manual camera gestures cancel follow without resetting it.
+Search loaded callsigns/ICAO24 or names/NORAD IDs using Global search's Intelligence
+scope. Selected-only recorded aircraft trails and SGP4 altitude orbits are optional.
+Freshness and provenance remain explicit; no flight routes or telemetry are invented.
+
+**Tracking uses a permitted basemap.** While aircraft, satellite or ship layers are
+enabled, a saved ion/Bing preference uses EOX instead because Bing terms restrict
+asset tracking. Disable all three mobile layers for HD map exploration; your saved
+preference and DPAPI credential remain intact. Offline retains local imagery.
+See [tracking verification and limitations](docs/STEP20-REVIEW.md).
+
+### Previous Step 19 delivery
 
 Step 19 enables optional **Bing Maps Aerial through Cesium ion** using your own
 public read-only token saved with Windows per-user DPAPI protection in Settings.

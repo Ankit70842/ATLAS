@@ -1,5 +1,16 @@
 # ATLAS v0.2.0 — Live data local preview
 
+Step 20 adds compact aircraft/satellite Follow controls, selected-only recorded
+trails and SGP4 altitude orbits. Search loaded callsigns/ICAO24 and names/NORAD IDs.
+Exit or manual camera movement restores navigation without resetting the view.
+Follow reports old/unavailable data honestly; no flight routes or telemetry are
+invented. See [tracking verification](STEP20-REVIEW.md).
+
+Bing's terms restrict asset tracking. ATLAS uses EOX while aircraft, satellite or
+ship layers are enabled, including Demo. Disable all three for saved HD exploration;
+your DPAPI token and restricted packaged origin on port 8002 remain unchanged.
+Offline uses local imagery. No credentials enter this ZIP.
+
 Step 19 verifies visibly sharper real Bing Maps Aerial imagery through optional
 Cesium ion in Zurich, Dallas and Delhi, including matched 1.5 km and 150 m views.
 Windows DPAPI per-user persistence, explicit HTTPS and retained credits keep credentials

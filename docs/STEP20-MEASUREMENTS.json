@@ -1,0 +1,517 @@
+{
+  "environment": "Windows Chromium (installed Chrome), headless, 1366x768; machine-specific timings, no claimed improvement or hardware guarantee",
+  "legal": "Bing asset tracking is restricted. Tracking uses EOX; HD is verified separately with mobile layers off.",
+  "browser": {
+    "errors": [],
+    "checks": [
+      "Aircraft search, above/behind follow, exit preserves camera",
+      "Manual camera gesture cancels follow",
+      "Satellite SGP4 orbit, smooth follow, trajectory toggle",
+      "Real aircraft provider Inspector and follow",
+      "Offline cancels tracking",
+      "200 synthetic aircraft with satellite and quake layers; marker update timings",
+      "Controlled provider failure stops tracking"
+    ],
+    "live": [
+      {
+        "path": "/api/v1/intelligence/satellites/refresh",
+        "status": 200,
+        "total": 17,
+        "source": "celestrak",
+        "error": null
+      },
+      {
+        "path": "/api/v1/intelligence/refresh",
+        "status": 200,
+        "total": 252,
+        "source": "adsblol",
+        "error": null
+      },
+      {
+        "path": "/api/v1/intelligence/weather/query",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/intelligence/satellites/objects",
+        "status": 200,
+        "total": 17,
+        "source": "celestrak",
+        "error": null
+      },
+      {
+        "path": "/api/v1/intelligence/satellites/objects",
+        "status": 200,
+        "total": 17,
+        "source": "celestrak",
+        "error": null
+      },
+      {
+        "path": "/api/v1/intelligence/objects",
+        "status": 200,
+        "total": 252,
+        "source": "adsblol",
+        "error": null
+      },
+      {
+        "path": "/api/v1/intelligence/aircraft/adsblol/a0e34a/trail",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/intelligence/refresh",
+        "status": 200,
+        "total": 252,
+        "source": "adsblol",
+        "error": null
+      }
+    ],
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "overflow": false
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "overflow": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false
+      }
+    ],
+    "demoInspector": "DEMO101\nFollow\n Recorded trail\n\nFewer than two retained observations; no trail available.\n\nSelected aircraft\n\nAircraft / DEMO \u2014 synthetic fixture, never live\n\nPosition\n47.4000\u00b0, 8.5000\u00b0\nGeometric altitude\n10,000 m\nGround speed\n230 m/s\nTrue track\n90 \u00b0\nObservation age\nSynthetic timestamp\nFreshness\nStale observation\nIdentity, observations & provenance",
+    "orbit": {
+      "paths": 2,
+      "position": true
+    },
+    "actualAircraft": {
+      "source": {
+        "id": "adsblol",
+        "demo": false,
+        "status": "ready",
+        "error": null,
+        "rejected_records": 0,
+        "coverage": "adsb.lol contributors (ODbL 1.0); bounded region {\"south\":31.0,\"west\":-99.0,\"north\":35.0,\"east\":-95.0}; not worldwide coverage."
+      },
+      "total": 252,
+      "objects": [
+        {
+          "icao": "06a0db",
+          "observed_at": "2026-11-17T15:01:56.585000Z",
+          "name": "QTR7E"
+        },
+        {
+          "icao": "0d0dd3",
+          "observed_at": "2026-11-17T15:01:56.818000Z",
+          "name": "VOI1704"
+        },
+        {
+          "icao": "a0424a",
+          "observed_at": "2026-11-17T15:01:56.438000Z",
+          "name": "CXK287"
+        }
+      ]
+    },
+    "liveInspector": "N1563R\nStop following\nPerspective \nFrom above\nBehind ground track\nReturn to overview\n Recorded trail\n\n2 retained source observations. Gaps are not inferred routes.\n\nSelected aircraft\n\nAircraft / adsb.lol contributors - ODbL 1.0\n\nPosition\n32.8432\u00b0, -97.8758\u00b0\nGeometric altitude\n716.3 m\nGround speed\n73.6 m/s\nTrue track\n256.3 \u00b0\nObservation age\n12 seconds\nFreshness\nRecent observation (may be delayed)\nIdentity, observations & provenance\nData: adsb.lol contributors - ODbL 1.0",
+    "performance": [
+      {
+        "terrain": false,
+        "frameMedianMs": 7,
+        "frameP95Ms": 13.700000000004366,
+        "maxFrameMs": 14.10000000000582,
+        "markerUpdateMs": [
+          9.5,
+          6.5,
+          7.800000011920929,
+          4.5,
+          3.699999988079071,
+          2.299999952316284
+        ],
+        "heapBefore": 94281100,
+        "heapAfter": 104557264,
+        "entities": 211,
+        "aircraft": 200
+      },
+      {
+        "terrain": true,
+        "frameMedianMs": 6.900000000001455,
+        "frameP95Ms": 7.30000000000291,
+        "maxFrameMs": 28,
+        "markerUpdateMs": [
+          8.599999964237213,
+          4.300000011920929,
+          4.900000035762787,
+          4.099999964237213,
+          4.300000011920929,
+          6.300000011920929
+        ],
+        "heapBefore": 120730261,
+        "heapAfter": 125288311,
+        "entities": 211,
+        "aircraft": 200
+      }
+    ],
+    "success": true
+  },
+  "realDataPerformance": {
+    "errors": [],
+    "bingRequests": 0,
+    "performance": [
+      {
+        "terrain": false,
+        "raf": {
+          "samples": 721,
+          "medianMs": 6.900000000001455,
+          "p95Ms": 7.100000000002183,
+          "maximumMs": 7.399999999997817
+        },
+        "render": {
+          "samples": 721,
+          "medianMs": 6.899999976158142,
+          "p95Ms": 7.899999976158142,
+          "maximumMs": 11.400000035762787
+        },
+        "markerUpdateMs": [
+          6.100000023841858,
+          5.100000023841858,
+          2.199999988079071,
+          1.899999976158142,
+          1.9000000357627869,
+          1.7999999523162842
+        ],
+        "longTasks": [],
+        "heapBefore": 76309053,
+        "heapAfter": 89417693,
+        "aircraft": 239,
+        "satellites": 17,
+        "quakes": 175,
+        "maximumCenterErrorPixels": 7.116796041373163e-11,
+        "terrainProvider": "EllipsoidTerrainProvider"
+      },
+      {
+        "terrain": true,
+        "raf": {
+          "samples": 715,
+          "medianMs": 6.900000000001455,
+          "p95Ms": 7.100000000002183,
+          "maximumMs": 14.099999999998545
+        },
+        "render": {
+          "samples": 715,
+          "medianMs": 6.899999976158142,
+          "p95Ms": 8.5,
+          "maximumMs": 14.5
+        },
+        "markerUpdateMs": [
+          4.5,
+          4.900000035762787,
+          2.399999976158142,
+          1.800000011920929,
+          1.699999988079071,
+          2.899999976158142
+        ],
+        "longTasks": [],
+        "heapBefore": 82579002,
+        "heapAfter": 70481412,
+        "aircraft": 239,
+        "satellites": 17,
+        "quakes": 175,
+        "maximumCenterErrorPixels": 7.116796041373163e-11,
+        "terrainProvider": "CesiumTerrainProvider"
+      }
+    ],
+    "aircraft": 239,
+    "source": {
+      "id": "adsblol",
+      "demo": false,
+      "status": "ready",
+      "error": null,
+      "rejected_records": 0,
+      "coverage": "adsb.lol contributors (ODbL 1.0); bounded region {\"south\":31.0,\"west\":-99.0,\"north\":35.0,\"east\":-95.0}; not worldwide coverage."
+    },
+    "identity": {
+      "icao": "a0424a",
+      "name": "CXK287",
+      "at": "2026-11-17T15:05:30.001000Z"
+    },
+    "followActive": true,
+    "success": true
+  },
+  "realSatellite": {
+    "errors": [],
+    "bingRequests": 0,
+    "performance": [],
+    "aircraft": 239,
+    "source": {
+      "id": "adsblol",
+      "demo": false,
+      "status": "ready",
+      "error": null,
+      "rejected_records": 0,
+      "coverage": "adsb.lol contributors (ODbL 1.0); bounded region {\"south\":31.0,\"west\":-99.0,\"north\":35.0,\"east\":-95.0}; not worldwide coverage."
+    },
+    "identity": {
+      "icao": "a0424a",
+      "name": "CXK287",
+      "at": "2026-11-17T15:05:30.001000Z"
+    },
+    "realSatellite": {
+      "norad": "25544",
+      "inspector": "ISS (ZARYA)\nStop following\nPerspective \nFrom above\nOrbital view\nReturn to overview\n Predicted orbit and ground track\n\nDashed surface path and altitude orbit are SGP4 predictions. Cyan is past prediction; magenta is future. Neither is observed telemetry.\n\nSelected satellite\n\nNORAD ID\n25544\nPosition\n-22.4982\u00b0, 176.3185\u00b0\nCalculated altitude\n429.57 km (WGS84 ellipsoid)\nEstimated inertial speed\n7.651 km/s\nInclination\n51.6317\u00b0\nEccentricity\n0.0007378\nOrbital period\n92.94 minutes\nElement epoch (UTC)\n2026-11-17T04:56:00.646656Z\nElement age at prediction\n10.19 hours\nPropagation time (UTC)\n2026-11-17T15:07:08.073325Z\nCategory\nStations\nSource\ncelestrak\nPrediction\nSGP4 calculated position, not observed telemetry\nFreshness\nRecent elements; prediction accuracy not guaranteed\nFocus selected satelliteOrbital elements: CelesTrak / 18 SDS",
+      "cameraTravelMetres": 20488.65688640559,
+      "paths": 2
+    },
+    "followActive": true,
+    "success": true
+  },
+  "credentialDevelopment": {
+    "packaged": false,
+    "checks": [
+      "Automatic protected configuration loads real HD imagery.",
+      "Existing protected configuration restored without a plaintext import file.",
+      "HD restored after browser refresh without token entry.",
+      "HD restored after ATLAS process restart without token entry.",
+      "Settings replacement persists across refresh.",
+      "Settings removal survives restart, suppresses re-import; original token restored through Settings.",
+      "World Terrain still loads with provider-scoped credentials.",
+      "Offline cancels deferred credential provisioning without new provider requests."
+    ],
+    "errors": [],
+    "expectedRestartErrors": [],
+    "statuses": [
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/credential",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/credential",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/credential",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/1",
+        "status": 200
+      }
+    ],
+    "imageryResponses": 404,
+    "terrainResponses": 27,
+    "restarts": 3,
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "overflow": false
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "overflow": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false
+      }
+    ]
+  },
+  "nativeWindowsZip": {
+    "tests": 18,
+    "passed": 18,
+    "freshExtraction": true,
+    "offlineWheelSetup": true,
+    "gracefulShutdown": true,
+    "finalRuntimeVerified": true,
+    "runtimeMembers": 405
+  },
+  "tests": {
+    "frontend": 224,
+    "frontendFiles": 42,
+    "backendPassed": 283,
+    "backendSkipped": 2,
+    "nativeWindows": 18
+  },
+  "credentialPackaged": {
+    "packaged": true,
+    "checks": [
+      "Automatic protected configuration loads real HD imagery.",
+      "HD restored after browser refresh without token entry.",
+      "HD restored after ATLAS process restart without token entry.",
+      "World Terrain still loads with provider-scoped credentials.",
+      "Offline cancels deferred credential provisioning without new provider requests."
+    ],
+    "errors": [],
+    "expectedRestartErrors": [],
+    "statuses": [
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/1",
+        "status": 200
+      }
+    ],
+    "imageryResponses": 304,
+    "terrainResponses": 27,
+    "restarts": 1,
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "overflow": false
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "overflow": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false
+      }
+    ]
+  },
+  "verificationDate": "2026-11-17",
+  "browserAutomation": "scripts/verify-step20.cjs; scripts/verify-step20-live.cjs (ATLAS_QA_SATELLITE_ONLY or ATLAS_QA_WATCH); engine access is injected only into the QA browser response and never shipped",
+  "sustainedRealFollow": {
+    "errors": [],
+    "bingRequests": 0,
+    "performance": [],
+    "aircraft": 288,
+    "source": {
+      "id": "adsblol",
+      "demo": false,
+      "status": "ready",
+      "error": null,
+      "rejected_records": 0,
+      "coverage": "adsb.lol contributors (ODbL 1.0); bounded region {\"south\":31.0,\"west\":-99.0,\"north\":35.0,\"east\":-95.0}; not worldwide coverage."
+    },
+    "identity": {
+      "icao": "a3899d",
+      "name": "ENY3586",
+      "at": "2026-11-17T15:53:28.486000Z"
+    },
+    "watchStart": {
+      "at": 1794930826568,
+      "observed": "2026-11-17T15:53:28.486000Z",
+      "camera": [
+        -680784.8130183131,
+        -5383061.005717592,
+        3388732.3982827496
+      ]
+    },
+    "watchEnd": {
+      "at": 1794930991797,
+      "observed": "2026-11-17T15:56:28.630000Z",
+      "camera": [
+        -690649.6450202222,
+        -5400359.459195744,
+        3361462.1740952646
+      ],
+      "inspector": "ENY3586\nStop following\nPerspective \nFrom above\nBehind ground track\nReturn to overview\n Recorded trail\n\n3 retained source observations. Gaps are not inferred routes.\n\nSelected aircraft\n\nAircraft / adsb.lol contributors - ODbL 1.0\n\nPosition\n31.8942\u00b0, -97.2880\u00b0\nGeometric altitude\n6,538 m\nGround speed\n195.3 m/s\nTrue track\n192.9 \u00b0\nObservation age\n2 seconds\nFreshness\nRecent observation (may be delayed)\nIdentity, observations & provenance\nData: adsb.lol contributors - ODbL 1.0",
+      "followActive": true
+    },
+    "cameraTravelMetres": 33767.09241846807,
+    "followActive": true,
+    "success": true
+  },
+  "providerFailureRegression": {
+    "errors": [],
+    "backendErrorSnapshotStopsFollow": true,
+    "unavailableOrbitDisablesFollow": true,
+    "success": true
+  }
+}
