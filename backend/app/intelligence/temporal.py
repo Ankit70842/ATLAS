@@ -9,7 +9,7 @@ from app.intelligence.models import IntelligenceObject
 
 
 class TemporalObservation(BaseModel):
-    kind: Literal["observation", "synthetic"]
+    kind: Literal["observation", "synthetic", "prediction"]
     object: IntelligenceObject
     ingested_at: AwareDatetime | None = None
 

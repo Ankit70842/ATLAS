@@ -17,7 +17,14 @@ from app.intelligence.providers import ProviderError
 from app.intelligence.service import IngestionService, Settings
 
 DEMO_PATH = Path(__file__).with_name("satellite-demo.json")
-CACHE_PATH = Path(__file__).resolve().parents[2] / ".satellite-cache.json"
+LEGACY_CACHE_PATH = Path(__file__).resolve().parents[2] / ".satellite-cache.json"
+USER_CACHE_PATH = (
+    Path(os.environ.get("LOCALAPPDATA", str(Path.home())))
+    / "ATLAS"
+    / "cache"
+    / "satellites.json"
+)
+CACHE_PATH = USER_CACHE_PATH
 
 
 class SatelliteSettings(BaseModel):
@@ -36,7 +43,29 @@ class SatelliteProvider:
     coverage = "CelesTrak stations group only; bounded subset, not all satellites"
 
     def __init__(self, settings, cache_path=None):
-        cache_path = CACHE_PATH if cache_path is None else cache_path
+        default_cache = cache_path is None
+        cache_path = CACHE_PATH if default_cache else cache_path
+        migration_failed = False
+        load_path = cache_path
+        if (
+            default_cache
+            and cache_path == USER_CACHE_PATH
+            and not cache_path.exists()
+            and LEGACY_CACHE_PATH.exists()
+            and settings.mode != "demo"
+        ):
+            try:
+                if LEGACY_CACHE_PATH.stat().st_size > 2_100_000:
+                    raise ValueError("Legacy cache too large")
+                cache_path.parent.mkdir(parents=True, exist_ok=True)
+                # Exclusive creation preserves a concurrent process's existing guard.
+                with cache_path.open("xb") as output:
+                    output.write(LEGACY_CACHE_PATH.read_bytes())
+            except FileExistsError:
+                pass
+            except (OSError, ValueError):
+                migration_failed = True
+                load_path = LEGACY_CACHE_PATH
         self.settings = settings
         self.demo = settings.mode == "demo"
         self.id = "demo-orbits" if self.demo else "celestrak"
@@ -51,11 +80,11 @@ class SatelliteProvider:
         if self.demo:
             self.coverage = "DEMO reference orbit, simulated UTC date in 2020; not current satellites"
             self._parse(json.loads(DEMO_PATH.read_text(encoding="utf-8-sig")))
-        elif cache_path.exists():
+        elif load_path.exists():
             try:
-                if cache_path.stat().st_size > 2_100_000:
+                if load_path.stat().st_size > 2_100_000:
                     raise ValueError("Cache too large")
-                state = json.loads(cache_path.read_text(encoding="utf-8"))
+                state = json.loads(load_path.read_text(encoding="utf-8"))
                 self.next_attempt = float(state["next_attempt"])
                 if (
                     not math.isfinite(self.next_attempt)
@@ -74,6 +103,9 @@ class SatelliteProvider:
             except (ProviderError, ValueError, KeyError, TypeError, OSError):
                 # A damaged guard must not silently allow a new upstream request.
                 self.halted = True
+
+        if migration_failed:
+            self.halted = True
 
     def _parse(self, records):
         if not isinstance(records, list) or len(records) > 1000:
@@ -105,6 +137,7 @@ class SatelliteProvider:
             loaded_at=self.loaded_at.isoformat() if self.loaded_at else None,
             records=[e.model_dump(mode="json") for e, _ in self.elements],
         )
+        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
         temp = self.cache_path.with_suffix(".tmp")
         temp.write_text(json.dumps(state), encoding="utf-8")
         temp.replace(self.cache_path)

@@ -121,6 +121,14 @@ class IngestionService:
                     else now
                 )
                 self.aircraft_history.add(aircraft, history_clock, self.provider.demo)
+                from app.library.store import library
+
+                await asyncio.to_thread(
+                    library().capture,
+                    objects,
+                    self.provider.demo,
+                    getattr(self.provider, "elements", ()),
+                )
                 self._expires = time.monotonic() + self.settings.ttl
                 self._snapshot = self.snapshot_type(
                     objects=objects,

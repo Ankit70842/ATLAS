@@ -140,6 +140,31 @@ async def history(request: Request, query: Annotated[HistoryQuery, Query()]):
             else now
         )
         aircraft.aircraft_history.prune(clock)
+        from app.library.store import LibraryError, library
+
+        saved = []
+        try:
+            saved = await run_in_threadpool(
+                library().history, limit=2000, category="aircraft"
+            )
+        except LibraryError:
+            pass
+        memory = list(aircraft.aircraft_history.records.values())
+        retained = {
+            (
+                r["object"]["source"],
+                r["object"]["id"],
+                datetime.fromisoformat(
+                    r["object"]["observed_at"].replace("Z", "+00:00")
+                ),
+            ): TemporalObservation.model_validate(
+                {k: r[k] for k in ("kind", "object", "ingested_at")}
+            )
+            for r in saved
+        }
+        retained.update(
+            {(r.object.source, r.object.id, r.object.observed_at): r for r in memory}
+        )
         snapshots = [service.snapshot() for service in seismic_services.values()]
         revisions = {}
         # Prefer most recently retrieved snapshot, including removals within its window.
@@ -161,7 +186,7 @@ async def history(request: Request, query: Annotated[HistoryQuery, Query()]):
                 }
             revisions.update({e.id: e for e in snapshot.objects})
         result = HistoryResponse(
-            observations=list(aircraft.aircraft_history.records.values()),
+            observations=list(retained.values()),
             events=list(revisions.values()),
             retrieved_at=now,
             sources=[

@@ -38,6 +38,25 @@ async def trail(request: Request, source: str, icao24: str):
         ),
         key=lambda o: o.observed_at,
     )
+    from app.intelligence.models import IntelligenceObject
+    from app.library.store import LibraryError, library
+
+    try:
+        archived = await __import__("asyncio").to_thread(
+            library().history,
+            "demo" if snapshot.source.demo else "live",
+            "aircraft",
+            source,
+            icao24.lower(),
+            limit=60,
+        )
+        unique = {o.observed_at: o for o in rows}
+        for record in archived:
+            obj = IntelligenceObject.model_validate(record["object"])
+            unique.setdefault(obj.observed_at, obj)
+        rows = sorted(unique.values(), key=lambda o: o.observed_at)
+    except LibraryError:
+        pass
     return {
         "kind": "synthetic" if snapshot.source.demo else "observed",
         "points": [o.model_dump(mode="json") for o in rows[-60:]],

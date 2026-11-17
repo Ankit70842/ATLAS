@@ -42,6 +42,12 @@ async def objects(request: Request):
     if provider:
         result.objects = await run_in_threadpool(provider.positions, datetime.now(UTC))
         result.total = len(result.objects)
+        if request.headers.get("x-atlas-data-mode") != "offline":
+            from app.library.store import library
+
+            await run_in_threadpool(
+                library().capture, result.objects, provider.demo, provider.elements
+            )
         result.source.rejected_records = (
             provider.rejected + len(provider.elements) - len(result.objects)
         )
