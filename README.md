@@ -1,6 +1,15 @@
 # ATLAS
 
-## v0.2.0 Windows Local Preview (Step 18)
+## v0.2.0 Windows Local Preview (Step 19 preparation)
+
+Step 19 prepares optional **Bing Maps Aerial through Cesium ion** with a
+runtime, tab-only public-token configuration in Settings. No token goes into
+Git, browser storage or the ZIP. **Building-level visual improvement is pending
+an authorized token and matched real imagery verification; Step 19 is not
+visually complete.** Existing global/offline imagery, camera and minimalist UI
+remain. See the [Step 19 review and setup](docs/STEP19-REVIEW.md).
+
+### Previous Step 18 delivery
 
 Step 18 adds optional **EOX Sentinel-2 2016 satellite imagery** (CC BY 4.0,
 fair-use service), optional token-based **Cesium World Terrain**, and quieter
@@ -132,22 +141,16 @@ place its raster/vector data in the public domain and permit redistribution.
 The viewport retains Cesium's credits and displays “Made with Natural Earth.”
 No external tile service, token, account or paid credential is needed by default.
 
-Optional Cesium ion World Imagery uses `VITE_CESIUM_ION_TOKEN` in the root `.env`,
-then an explicit **Settings > Globe basemap > Online aerial** selection:
-
-```dotenv
-VITE_CESIUM_ION_TOKEN=your_browser_public_read_only_token
-```
-
-Leave it blank to disable ion. Offline Earth is the default regardless of token;
-OpenStreetMap can be selected separately. Vite embeds this value in browser code:
-use a public read-only token restricted to intended origins/assets, never a private
-administrative credential. Restart Vite or rebuild after changes. Optional imagery
-uses Cesium's documented ion AERIAL asset and its provider credit chain. Your ion
-account's [terms and service limits](https://cesium.com/legal/terms-of-service/)
-apply. Failed optional imagery falls back to Natural Earth; provider initialization
-has a twelve-second fallback deadline. A successful authenticated ion account was
-not available for verification; the no-token path is fully browser-verified.
+Optional Bing Maps Aerial (ion asset 2) uses a **runtime public read-only token**:
+open **Settings > Configure high-resolution imagery**, enter your restricted token
+and select **Apply and load aerial**. It is held only in this tab's memory; re-enter after
+reload. Forget token releases the active online layer. Existing basemap preferences
+persist without credentials. `VITE_CESIUM_ION_TOKEN` is no longer read, and no
+personal token-enabled build is needed. Terrain uses the same session token with
+asset 1 authorization. [Account eligibility, origin restrictions, quotas,
+fallbacks and unverified visual limits](docs/STEP19-REVIEW.md) apply. This is
+historical aerial/satellite imagery with varying coverage, not live imagery or
+3D buildings. The default remains bundled NASA, preserving existing choices.
 
 | Control | Behavior |
 | --- | --- |
@@ -323,7 +326,7 @@ No settings or credentials are required. Defaults work without `.env`.
 | --- | --- | --- |
 | `ATLAS_BACKEND_PORT` | `8001` | Shell environment, by `app.dev` |
 | `ATLAS_API_TARGET` | `http://127.0.0.1:8001` | Root `.env` or shell environment, by Vite |
-| `VITE_CESIUM_ION_TOKEN` | blank / local imagery | Optional public read-only browser token, root `.env` or shell |
+| ion session token (Settings) | blank / local imagery | Optional public read-only token, tab memory only; no build-time token |
 | `OPENCAGE_API_KEY` | blank / place search unconfigured | Optional private backend shell environment variable |
 
 The backend intentionally does **not** load `.env`. Port precedence is CLI `--port`,

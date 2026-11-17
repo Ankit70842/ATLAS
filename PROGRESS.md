@@ -1851,3 +1851,72 @@ ion terrain/photorealistic/vessel authentication; no proven fix for all occasion
 first-pan stalls or long-duration high-density/GPU behavior; no physical mobile,
 cross-browser, screen-reader or remote-CI evidence. Project public redistribution
 license remains an owner decision. Step 18 stops here.
+## Step 19 - Worldwide high-resolution imagery preparation (2026-11-17)
+
+**In progress: visual acceptance pending an eligible local ion token.** The user
+chose worldwide Cesium ion first rather than free regional-only aerial imagery.
+No authenticated tiles, HD after screenshots or worldwide building-level detail
+are claimed. No next milestone, push, tag or publication.
+
+- Added masked runtime Settings token entry, Apply/Forget, tab-memory credentials
+  and no credentialed rebuild/storage/archive. `VITE_CESIUM_ION_TOKEN` is no longer
+  read. Existing preferences/global/offline imagery and minimalist UI remain.
+- Existing globe boundary applies credentials without replacing Viewer/camera;
+  generation guards/fallbacks preserved. Official asset-2 endpoint supplies Bing
+  credentials; explicit HTTPS tiles retain ion and supplier attribution. Access/
+  quota failures have actionable messages without echoing provider error bodies.
+  Optional asset-1 World Terrain remains independent with ellipsoid fallback.
+- Quiet subsequent tile-loading feedback and bounded timeout; aerial-ready zoom
+  can reach 150 m, other basemaps retain 1.5 km floor. This is a navigation bound,
+  not a promise of source resolution. Fixed cached local readiness false timeout,
+  covered by unit and affected actual packaged-browser repeats.
+- Inspected actual God's Eye View source at 624c229bc2a86fc1e47ed34c95fc7cefa2ac1676,
+  including mapImagery/defaultSources/controller/terrain/credits/viewer/config.
+  Documented exact Esri endpoint, direct browser use, OSM fallback and separate
+  imagery/terrain stacks; source use is not a license grant. Official Esri review
+  did not establish suitable anonymous standalone rights, so it remains disabled.
+  Ion and MapTiler eligible free-tier limits and regional alternatives documented
+  in docs/STEP19-REVIEW.md; no reference implementation copied.
+- Actual Chrome matched-pose baselines at global/continental/city/neighborhood
+  scales, NASA/Natural Earth/OSM/EOX; Zurich/Dallas/Delhi close images saved.
+  EOX is visibly soft at 1.5 km. These existing-provider comparisons are **not** HD
+  improvement evidence. New provider/max-useful-zoom/terrain success still pending.
+- Frontend full lint/typecheck/format, 203 tests/36 files and build passed;
+  two subsequent meaningful failure-message/cached-completion cases passed in
+  the final affected 19-test suite (205 unique tests overall). Final static checks
+  and production build passed. Existing large-Cesium-chunk warning remains.
+- Backend full Ruff/format and 252 passed/2 expected skips, two existing upstream
+  deprecation warnings. Packaging-script Ruff passed. Rebuilt ZIP's native tests
+  passed 16/16 using fresh outside-repository extraction and 19 bundled wheels,
+  without downloads, including Setup/Start/production assets/graceful shutdown.
+- Actual extracted-preview existing browser regression passed five Demo layers,
+  picking/Inspector, search/bookmark, timeline, exports, reduced motion, focus,
+  all four required viewport sizes and Offline persistence. New configuration
+  workflow passed at 1920x1080, 1366x768, 1280x800 and 390x844; no overflow,
+  masked/cleared input, Apply/Forget/reload, focus restoration and no token storage.
+  Mocked browser 401/403/429/503/slow metadata and no new Offline imagery requests
+  passed. Zero normal-flow console/page errors; injected errors kept separate.
+- Initial baseline QA harness completed all 24 samples but stopped on a collapsed
+  Forget disclosure; corrected affected workflow passed. One original NASA Dallas
+  city false-readiness timeout is retained in measurements; affected repeated
+  EOX/NASA transition in final build passed after the readiness fix.
+- Packaged controls ready 1,315 ms, NASA complete 2,233 ms; populated Demo camera
+  scheduling 7.0/13.9/20.8 ms median/p95/max (296 samples). Not draw FPS, cold-cache,
+  matched speedup, HD latency, GPU/memory or long-duration evidence.
+- Windows ZIP/checksum refreshed at existing dist path. Final documentation-only
+  serialization preserves native-tested runtime files. Implementation commit
+  45fc2ed. Final evidence/packaging commit and working-tree status are reported on
+  completion of this preparation. No token was supplied or bundled.
+
+Remaining Step 19 work: user-provided eligible public read-only token, real ion
+metadata/tiles/credits, identical-camera before/after building-detail acceptance
+in supported cities, useful maximum zoom, authenticated terrain on/off, repeated
+HD switching, rapid HD zoom and measured provider performance. If Bing is not
+visibly better, investigate authorized MapTiler/other global alternatives. Do not
+mark Step 19 complete or begin Step 20 until visual acceptance is established.
+
+Final preparation delivery: 529-member Windows ZIP; all 406 runtime/wheel files
+match the native-tested extraction, CRC/all manifest hashes/deterministic repeat
+and documentation links passed. Owned Chrome contexts and three owned QA servers
+closed; no listeners remained on 5173/8001/8002. Final archive SHA256 is in its
+sidecar. Step 19 remains visually incomplete pending the user's local token.

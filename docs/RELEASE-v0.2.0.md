@@ -1,5 +1,13 @@
 # ATLAS v0.2.0 — Live data local preview
 
+Step 19 preparation adds runtime, tab-only Cesium ion token entry for Bing Maps
+Aerial, explicit HTTPS tile loading with retained provider credits, actionable
+access/quota failures, and a closer 150 m navigation floor after aerial tiles load.
+No credential is embedded or saved to browser storage. Existing offline/global
+maps and camera remain. **Authenticated imagery, matched HD after screenshots and
+actual building detail are pending the user's eligible token; this is not visual
+milestone completion.** See [Step 19 review](STEP19-REVIEW.md).
+
 Step 18 adds selectable EOX Sentinel-2 cloudless 2016 satellite imagery, visible
 CC BY 4.0 attribution and fair-use limits, optional ion World Terrain with ellipsoid
 fallback, provider disposal on basemap switches, stationary-only hover picking,

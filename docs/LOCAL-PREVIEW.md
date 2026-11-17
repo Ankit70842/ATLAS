@@ -3,8 +3,10 @@
 Step 18 keeps NASA and Natural Earth fully local. Settings optionally selects EOX
 Sentinel-2 2016 (historical satellite imagery; online, attributed, fair use).
 Offline disables remote imagery and terrain while retaining the camera. The clean
-ZIP has no ion token. To make a personal token-enabled build, follow
-[ion setup and terrain limits](STEP18-REVIEW.md#terrain-and-optional-ion).
+ZIP has no ion token. Settings > Configure high-resolution imagery accepts your
+own public read-only ion token at runtime, without Node or rebuilding. It lasts
+only until this tab reloads/closes. See [Step 19 setup and visual verification
+status](STEP19-REVIEW.md). No worldwide building-detail success is claimed yet.
 
 ATLAS displays a Cesium Earth with aircraft, calculated satellite predictions,
 vessels, model weather and earthquakes, plus local search, Inspector, a shared

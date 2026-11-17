@@ -37,6 +37,11 @@ remain available; the default remains a credential-free local NASA globe.
 
 ## Terrain and optional ion
 
+**Historical Step 18 instructions below:** Step 19 replaces build-time token
+configuration with tab-only token entry in Settings, also usable in the clean
+Windows ZIP. Follow [current setup](STEP19-REVIEW.md), not the old `VITE_*` build
+workflow.
+
 Settings offers opt-in **Cesium World Terrain**, asset 1, with an ellipsoid during
 initialization, a 12-second deadline, failure fallback and generation guards for
 late responses. Tile errors stop retrying. Turning it off or entering Offline
