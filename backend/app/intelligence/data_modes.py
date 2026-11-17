@@ -16,6 +16,8 @@ def mode(request):
 @lru_cache(maxsize=2)
 def pool(selected):
     from app.intelligence.adsblol import RegionalAircraftProvider
+    from app.intelligence.aircraft_quota import AircraftQuota
+    from app.intelligence.aircraft_regions import RegionalAircraftService
     from app.intelligence.providers import FixtureProvider
     from app.intelligence.satellites import SatelliteProvider, SatelliteSettings
     from app.intelligence.seismic import RequestGuard, SeismicService, USGSProvider
@@ -33,9 +35,9 @@ def pool(selected):
             if configured.provider and configured.provider.id == "opensky"
             else None
         )
-        aircraft = IngestionService(
+        aircraft = RegionalAircraftService(
             Settings(interval=180, ttl=180, timeout=30, retries=0),
-            RegionalAircraftProvider(primary),
+            RegionalAircraftProvider(primary, quota=AircraftQuota()),
         )
     guard = RequestGuard()
     return {
@@ -105,6 +107,8 @@ def regional_focus(request, service):
         west=(lon - 2 + 180) % 360 - 180,
         east=(lon + 2 + 180) % 360 - 180,
     )
+    if hasattr(service, "refresh_region"):
+        return bbox
     # Never change provider inputs underneath an in-flight ingestion cycle.
     if not service._lock.locked():
         service.provider.bbox = bbox

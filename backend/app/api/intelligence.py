@@ -51,7 +51,10 @@ async def objects(
     limit: int = Query(100, ge=1, le=1000),
 ):
     selected = resolve(request, "aircraft", service)
-    snapshot = selected.snapshot()
+    bbox = regional_focus(request, selected)
+    snapshot = (
+        selected.region_snapshot(bbox) if bbox is not None else selected.snapshot()
+    )
     filtered = [
         obj for obj in snapshot.objects if category is None or obj.category == category
     ]
@@ -73,7 +76,7 @@ async def sources(request: Request):
 async def refresh(request: Request):
     allow_refresh(request)
     selected = resolve(request, "aircraft", service)
-    regional_focus(request, selected)
+    bbox = regional_focus(request, selected)
     if selected.provider and not selected.provider.demo:
         origin = request.headers.get("origin")
         if (
@@ -88,7 +91,11 @@ async def refresh(request: Request):
             raise HTTPException(403, "Live refresh is restricted to local access.")
     # Only the server-configured, bounded provider can be invoked. No URL/body input.
     try:
-        return await selected.refresh()
+        return (
+            await selected.refresh_region(bbox)
+            if bbox is not None
+            else await selected.refresh()
+        )
     except RefreshLimited as exc:
         if request.headers.get("x-atlas-data-mode"):
             return selected.snapshot()

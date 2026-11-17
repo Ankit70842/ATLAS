@@ -153,6 +153,7 @@ export async function createGlobe(
     cleanups.push(() =>
       scene.canvas.removeEventListener('webglcontextlost', contextLost),
     )
+    let cameraMoving = false
     let cursor: GeoPoint | null = null
     let telemetryTimer: ReturnType<typeof setTimeout> | undefined
     const publish = () => {
@@ -175,10 +176,14 @@ export async function createGlobe(
         : position
       const data: Telemetry = {
         cursor,
-        focus: {
-          latitude: CesiumMath.toDegrees(center.latitude),
-          longitude: CesiumMath.toDegrees(center.longitude),
-        },
+        moving: cameraMoving,
+        following: follow.active(),
+        focus: focusCartesian
+          ? {
+              latitude: CesiumMath.toDegrees(center.latitude),
+              longitude: CesiumMath.toDegrees(center.longitude),
+            }
+          : null,
         camera:
           validPoint(point) && Number.isFinite(position.height)
             ? {
@@ -260,7 +265,6 @@ export async function createGlobe(
     cleanups.push(() => {
       if (!handler.isDestroyed()) handler.destroy()
     })
-    let cameraMoving = false
     const hover = createHover((x, y) => {
       if (destroyed || failed || cameraMoving) return
       const hit = scene.pick(new Cartesian2(x, y))
@@ -281,12 +285,14 @@ export async function createGlobe(
     cleanups.push(
       camera.moveStart.addEventListener(() => {
         cameraMoving = true
+        publish()
         hover.cancel()
       }),
     )
     cleanups.push(
       camera.moveEnd.addEventListener(() => {
         cameraMoving = false
+        schedule()
       }),
     )
     cleanups.push(() => {

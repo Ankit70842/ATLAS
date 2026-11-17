@@ -14,7 +14,9 @@ export function dataRequest(url: string, init?: RequestInit) {
   if (!mode) return fetch(url, init)
   const headers = new Headers(init?.headers)
   headers.set('X-Atlas-Data-Mode', mode)
-  headers.set('X-Atlas-Latitude', String(focus.latitude))
-  headers.set('X-Atlas-Longitude', String(focus.longitude))
+  if (!headers.has('X-Atlas-Latitude'))
+    headers.set('X-Atlas-Latitude', String(focus.latitude))
+  if (!headers.has('X-Atlas-Longitude'))
+    headers.set('X-Atlas-Longitude', String(focus.longitude))
   return fetch(url, { ...init, headers })
 }

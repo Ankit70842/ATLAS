@@ -3,12 +3,24 @@
 import math
 import time
 from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 
 import httpx
 
 from app.intelligence.aviation import BoundingBox, OpenSkyProvider
 from app.intelligence.models import AircraftDetails, IntelligenceObject
 from app.intelligence.providers import ProviderError
+
+
+def retry_delay(value):
+    try:
+        delay = float(value)
+    except (TypeError, ValueError):
+        try:
+            delay = parsedate_to_datetime(value).timestamp() - time.time()
+        except (TypeError, ValueError, OverflowError):
+            delay = 3600
+    return max(60, min(86400, delay)) if math.isfinite(delay) else 3600
 
 
 def normalize_aircraft(row, now):
@@ -56,7 +68,10 @@ class RegionalAircraftProvider:
     id = "adsblol"
     demo = False
 
-    def __init__(self, primary: OpenSkyProvider | None = None, transport=None):
+    def __init__(
+        self, primary: OpenSkyProvider | None = None, transport=None, quota=None
+    ):
+        self.quota = quota
         self.primary, self.transport = primary, transport
         self.primary_next = 0.0
         self.primary_failures = 0
@@ -94,7 +109,13 @@ class RegionalAircraftProvider:
             self.day, self.used = day, 0
         if self.used >= 480:
             raise ProviderError("daily_quota")
-        self.used += 1
+        if self.quota:
+            try:
+                self.quota.reserve()
+            finally:
+                self.used = self.quota.used
+        else:
+            self.used += 1
         lat = (self.bbox.north + self.bbox.south) / 2
         lon = (
             self.bbox.west + (self.bbox.east - self.bbox.west) % 360 / 2 + 180
@@ -112,17 +133,21 @@ class RegionalAircraftProvider:
                     if response.status_code != 200:
                         delay = 60
                         if response.status_code == 429:
-                            try:
-                                delay = float(response.headers.get("Retry-After", "60"))
-                                if not math.isfinite(delay):
-                                    delay = 3600
-                            except ValueError:
-                                delay = 3600
+                            delay = retry_delay(
+                                response.headers.get("Retry-After", "60")
+                            )
                         self.next_attempt = max(
                             self.next_attempt,
                             time.monotonic() + max(60, min(86400, delay)),
                         )
-                        raise ProviderError("adsblol_http_error")
+                        if response.status_code == 429 and self.quota:
+                            self.quota.backoff(delay)
+                        raise ProviderError(
+                            "rate_limit"
+                            if response.status_code == 429
+                            else "adsblol_http_error",
+                            retry_after=delay,
+                        )
                     content = bytearray()
                     async for chunk in response.aiter_bytes():
                         content.extend(chunk)
@@ -163,4 +188,13 @@ class RegionalAircraftProvider:
                 self.next_attempt,
                 time.monotonic() + min(3600, 60 * 2 ** min(self.failures, 6)),
             )
-            raise ProviderError("adsblol_unavailable") from exc
+            if isinstance(exc, ProviderError):
+                raise ProviderError(
+                    exc.code,
+                    retry_after=max(
+                        exc.retry_after, self.next_attempt - time.monotonic()
+                    ),
+                ) from exc
+            raise ProviderError(
+                "adsblol_unavailable", retry_after=self.next_attempt - time.monotonic()
+            ) from exc

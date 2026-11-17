@@ -331,7 +331,7 @@ def test_keyless_quota_and_malformed_response_do_not_fabricate_aircraft():
     )
 
     async def run():
-        with pytest.raises(ProviderError, match="adsblol_unavailable"):
+        with pytest.raises(ProviderError, match="invalid_response"):
             await provider.fetch()
         provider.next_attempt = 0
         provider.used = 480

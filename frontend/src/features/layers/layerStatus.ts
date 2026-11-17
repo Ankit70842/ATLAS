@@ -14,6 +14,13 @@ export function sourceLabel(
   if (mode === 'offline') return 'OFFLINE'
   if (snapshot?.source.demo)
     return error || snapshot.source.status === 'error' ? 'ERROR · DEMO' : 'DEMO'
+  if (snapshot?.source.error?.includes('cooldown')) return 'WAIT · REGIONAL'
+  if (
+    snapshot?.source.error?.includes('rate_limit') ||
+    snapshot?.source.error === 'daily_quota'
+  )
+    return 'RATE LIMITED'
+  if (snapshot?.source.status === 'not_refreshed') return 'REFRESH REGION'
   if (error || snapshot?.source.status === 'error')
     return snapshot?.last_success_at ? 'STALE · ERROR' : 'ERROR'
   if (snapshot?.source.status === 'unconfigured') return 'KEY REQUIRED'

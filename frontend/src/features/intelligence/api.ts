@@ -59,6 +59,16 @@ export interface SourceStatus {
   coverage?: string | null
 }
 export interface Snapshot {
+  aircraft_region?: {
+    south: number
+    north: number
+    west: number
+    east: number
+    radius_nm: number | null
+    retry_after_seconds: number
+    requests_today: number
+    daily_budget: number
+  } | null
   objects: IntelligenceObject[]
   source: SourceStatus
   last_success_at: string | null
@@ -71,6 +81,7 @@ export async function intelligenceRequest(
   signal: AbortSignal,
   refresh = false,
   prefix = '',
+  region?: { latitude: number; longitude: number },
 ): Promise<Snapshot> {
   const response = await dataRequest(
     `/api/v1/intelligence/${prefix}${refresh ? 'refresh' : 'objects?limit=1000'}`,
@@ -78,7 +89,15 @@ export async function intelligenceRequest(
       method: refresh ? 'POST' : 'GET',
       signal: AbortSignal.any([signal, AbortSignal.timeout(25000)]),
       cache: 'no-store',
-      headers: { Accept: 'application/json' },
+      headers: {
+        Accept: 'application/json',
+        ...(region
+          ? {
+              'X-Atlas-Latitude': String(region.latitude),
+              'X-Atlas-Longitude': String(region.longitude),
+            }
+          : {}),
+      },
     },
   )
   if (!response.ok)

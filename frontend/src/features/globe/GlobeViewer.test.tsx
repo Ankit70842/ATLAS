@@ -340,3 +340,51 @@ it('applies and forgets session credentials without recreating the viewer or mov
   expect(createGlobe).toHaveBeenCalledTimes(calls)
   expect(handle.command).not.toHaveBeenCalled()
 })
+
+it('waits for settled camera focus, cancels during motion/follow, and ignores sky views', async () => {
+  await mount()
+  vi.useFakeTimers()
+  const regions: unknown[] = []
+  const listener = (event: Event) => regions.push((event as CustomEvent).detail)
+  window.addEventListener('atlas-aircraft-region', listener)
+  const telemetry = (
+    moving = false,
+    following = false,
+    focus: { latitude: number; longitude: number } | null = {
+      latitude: 28.6,
+      longitude: 77.2,
+    },
+  ) =>
+    options!.onTelemetry({
+      focus,
+      camera: null,
+      cursor: null,
+      moving,
+      following,
+    })
+  try {
+    await act(async () => telemetry())
+    await act(async () => vi.advanceTimersByTime(1000))
+    expect(regions).toEqual([])
+    await act(async () => telemetry(true))
+    await act(async () => vi.advanceTimersByTime(2000))
+    expect(regions).toEqual([null])
+    await act(async () => telemetry())
+    await act(async () => vi.advanceTimersByTime(1500))
+    expect(regions.at(-1)).toEqual({ latitude: 29, longitude: 77 })
+    await act(async () => telemetry(false, true))
+    await act(async () => vi.advanceTimersByTime(2000))
+    expect(regions.at(-1)).toBeNull()
+    const count = regions.length
+    await act(async () =>
+      telemetry(false, true, { latitude: 40, longitude: -74 }),
+    )
+    await act(async () => vi.advanceTimersByTime(2000))
+    expect(regions.length).toBe(count)
+    await act(async () => telemetry(false, false, null))
+    await act(async () => vi.advanceTimersByTime(1500))
+    expect(regions.at(-1)).toBeNull()
+  } finally {
+    window.removeEventListener('atlas-aircraft-region', listener)
+  }
+})

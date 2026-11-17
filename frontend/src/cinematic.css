@@ -736,3 +736,12 @@
   animation: none !important;
   transition: none !important;
 }
+
+.layer-summary-row .aircraft-region-refresh {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  width: auto;
+  padding: 4px 8px;
+  font-size: 10px;
+  justify-self: start;
+}

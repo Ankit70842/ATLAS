@@ -1,5 +1,7 @@
 export type GeoPoint = { latitude: number; longitude: number }
 export type Telemetry = {
+  moving?: boolean
+  following?: boolean
   cursor: GeoPoint | null
   focus?: GeoPoint | null
   camera: (GeoPoint & { altitude: number; heading: number }) | null

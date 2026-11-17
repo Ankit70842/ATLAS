@@ -43,9 +43,10 @@ export function AircraftControls({
         Show aircraft layer
       </label>
       <p>
-        Live mode loads a bounded region around the camera focus automatically.
-        Refresh respects provider cooldowns. Coverage is regional and
-        incomplete.
+        Live mode initially loads the Home region. Use Refresh Region in the
+        layer summary after navigation to query the camera region. Observations
+        refresh every four minutes in the chosen region, including during
+        follow. Coverage is regional and incomplete.
       </p>
       <div role="status" aria-live="polite">
         {loading

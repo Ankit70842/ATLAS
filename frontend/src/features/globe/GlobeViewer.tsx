@@ -2,6 +2,7 @@ import { useTimeline } from '../timeline/useTimeline'
 import { useTracking } from './TrackingContext'
 import { aircraftKey, observationStale } from '../intelligence/aircraft'
 import { useDataMode } from '../intelligence/DataModeContext'
+import { aircraftRegion } from './aircraftRegion'
 import { setDataFocus } from '../intelligence/dataClient'
 import {
   imageryNames,
@@ -231,11 +232,14 @@ export function GlobeViewer({
   }, [location])
   useEffect(() => {
     const controller = new AbortController()
+    let aircraftCell = ''
+    let aircraftTimer: ReturnType<typeof setTimeout> | undefined
     let focusCell = ''
     let scheduledCell = ''
     let focusTimer: ReturnType<typeof setTimeout> | undefined
     const deadline = setTimeout(() => {
       clearTimeout(focusTimer)
+      clearTimeout(aircraftTimer)
       controller.abort()
       setStatus({
         kind: 'error',
@@ -280,6 +284,40 @@ export function GlobeViewer({
           onTelemetry: (data) => {
             if (!controller.signal.aborted) {
               telemetryStore.publish(data)
+              window.dispatchEvent(
+                new CustomEvent('atlas-aircraft-motion', {
+                  detail: {
+                    moving: !!data.moving,
+                    following:
+                      !!data.following || !!trackingRef.current?.target,
+                  },
+                }),
+              )
+              const candidate = aircraftRegion(data.focus ?? null)
+              const blocked =
+                data.moving || data.following || trackingRef.current?.target
+              const nextCell = blocked
+                ? 'moving'
+                : candidate
+                  ? `${candidate.latitude}/${candidate.longitude}`
+                  : 'sky'
+              if (nextCell !== aircraftCell) {
+                aircraftCell = nextCell
+                clearTimeout(aircraftTimer)
+                if (blocked)
+                  window.dispatchEvent(
+                    new CustomEvent('atlas-aircraft-region', { detail: null }),
+                  )
+                if (!blocked)
+                  aircraftTimer = setTimeout(() => {
+                    if (!controller.signal.aborted)
+                      window.dispatchEvent(
+                        new CustomEvent('atlas-aircraft-region', {
+                          detail: candidate,
+                        }),
+                      )
+                  }, 1500)
+              }
               const camera = data.focus ?? data.camera
               if (camera) {
                 const latitude = Math.round(camera.latitude)
@@ -374,6 +412,7 @@ export function GlobeViewer({
     return () => {
       clearTimeout(deadline)
       clearTimeout(focusTimer)
+      clearTimeout(aircraftTimer)
       controller.abort()
       handle.current?.destroy()
       handle.current = null

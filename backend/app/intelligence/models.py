@@ -155,7 +155,19 @@ class SourceStatus(BaseModel):
     coverage: str | None = None
 
 
+class AircraftRegion(BaseModel):
+    south: float
+    north: float
+    west: float
+    east: float
+    radius_nm: int | None = 180
+    retry_after_seconds: int = 0
+    requests_today: int = 0
+    daily_budget: int = 480
+
+
 class Snapshot(BaseModel):
+    aircraft_region: AircraftRegion | None = None
     objects: list[IntelligenceObject] = Field(default_factory=list)
     source: SourceStatus
     last_success_at: datetime | None = None

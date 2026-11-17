@@ -10,6 +10,8 @@ import {
   useRef,
   useState,
 } from 'react'
+import { sameAircraftRegion } from '../globe/aircraftRegion'
+import type { GeoPoint } from '../globe/types'
 import { dataRequest } from './dataClient'
 import {
   intelligenceRequest,
@@ -37,14 +39,42 @@ export function useAircraftState() {
   const [selected, select] = useState<string | null>(null)
   const [now, setNow] = useState(Date.now)
   const request = useRef<AbortController | null>(null)
+  const cameraBusy = useRef(false)
+  const regionRef = useRef<GeoPoint>({ latitude: 47, longitude: 8 })
+  const [region, setRegion] = useState<GeoPoint>({ latitude: 47, longitude: 8 })
+  const [candidate, setCandidate] = useState<GeoPoint | null>({
+    latitude: 47,
+    longitude: 8,
+  })
+  useEffect(() => {
+    const listener = (event: Event) =>
+      setCandidate((event as CustomEvent<GeoPoint | null>).detail)
+    const movement = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ moving: boolean; following: boolean }>
+      ).detail
+      cameraBusy.current = detail.moving && !detail.following
+    }
+    window.addEventListener('atlas-aircraft-motion', movement)
+    window.addEventListener('atlas-aircraft-region', listener)
+    return () => {
+      window.removeEventListener('atlas-aircraft-motion', movement)
+      window.removeEventListener('atlas-aircraft-region', listener)
+    }
+  }, [])
   async function load(refresh = false) {
-    if (historical || !enabled || request.current) return
+    if (historical || !enabled || request.current || cameraBusy.current) return
     const controller = new AbortController()
     request.current = controller
     setLoading(true)
     setError('')
     try {
-      const result = await intelligenceRequest(controller.signal, refresh)
+      const result = await intelligenceRequest(
+        controller.signal,
+        refresh,
+        '',
+        regionRef.current,
+      )
       if (!controller.signal.aborted) {
         setSnapshot(result)
         setNow(Date.now())
@@ -73,8 +103,8 @@ export function useAircraftState() {
       setError('')
       setLoading(false)
     },
-    180000,
-    true,
+    240000,
+    false,
   )
   useEffect(() => {
     if (historical || !enabled) return
@@ -176,7 +206,19 @@ export function useAircraftState() {
     [timeline?.history, trailSource, trailIdentity, selectedTime],
   )
 
+  async function refreshRegion() {
+    if (!candidate || historical || !enabled || request.current) return
+    const changed = !sameAircraftRegion(regionRef.current, candidate)
+    regionRef.current = candidate
+    setRegion(candidate)
+    // Do not render a different region while the new request is in flight.
+    if (changed) setSnapshot(null)
+    await load(true)
+  }
   return {
+    region,
+    candidate,
+    refreshRegion,
     showTrail,
     setShowTrail,
     trail:

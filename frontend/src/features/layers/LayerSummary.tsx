@@ -19,7 +19,7 @@ export function LayerSummary() {
     {
       name: 'Aircraft',
       state: aircraft,
-      source: `${aircraft?.snapshot?.source.id ?? 'OpenSky / adsb.lol'} - bounded camera region`,
+      source: `${aircraft?.snapshot?.source.id ?? 'OpenSky / adsb.lol'} - selected region only`,
       count: aircraft?.visible.length ?? 0,
     },
     {
@@ -81,6 +81,33 @@ export function LayerSummary() {
                   ? 'DEMO · synthetic fixtures'
                   : source}
               </small>
+              {name === 'Aircraft' &&
+                mode === 'live' &&
+                !historical &&
+                aircraft && (
+                  <>
+                    <small>
+                      Query {aircraft.region.latitude} N,{' '}
+                      {aircraft.region.longitude} E; 4 by 4 degree box; 180 NM
+                      provider radius, clipped to box; not worldwide
+                    </small>
+                    <small>
+                      {aircraft.candidate
+                        ? `Camera region ${aircraft.candidate.latitude} N, ${aircraft.candidate.longitude} E. Refresh Region to apply.`
+                        : 'Point the center of the view at Earth to choose a region.'}
+                    </small>
+                    {aircraft.snapshot?.aircraft_region && (
+                      <small>
+                        {aircraft.snapshot.aircraft_region.requests_today}/
+                        {aircraft.snapshot.aircraft_region.daily_budget} local
+                        requests today; shared IP quota may be lower.
+                        {aircraft.snapshot.aircraft_region.retry_after_seconds >
+                          0 &&
+                          ` Refresh interval/backoff: ${aircraft.snapshot.aircraft_region.retry_after_seconds}s at last check.`}
+                      </small>
+                    )}
+                  </>
+                )}
               {state.snapshot?.last_success_at && (
                 <small className="summary-updated">
                   Updated{' '}
@@ -95,17 +122,33 @@ export function LayerSummary() {
                 <small role="alert">{state.snapshot.source.error}</small>
               )}
               <button
-                className="button secondary"
-                aria-label={`Refresh ${name}`}
+                className={
+                  name === 'Aircraft' && mode === 'live'
+                    ? 'button secondary aircraft-region-refresh'
+                    : 'button secondary'
+                }
+                aria-label={
+                  name === 'Aircraft' && mode === 'live'
+                    ? 'Refresh Region'
+                    : `Refresh ${name}`
+                }
                 disabled={
                   !state.enabled ||
                   state.loading ||
                   mode === 'offline' ||
-                  historical
+                  historical ||
+                  (name === 'Aircraft' &&
+                    mode === 'live' &&
+                    !aircraft?.candidate)
                 }
-                onClick={() => void state.load(true)}
+                onClick={() =>
+                  void (name === 'Aircraft' && mode === 'live'
+                    ? aircraft?.refreshRegion()
+                    : state.load(true))
+                }
               >
                 <Icon name="refresh" />
+                {name === 'Aircraft' && mode === 'live' && 'Refresh Region'}
               </button>
             </section>
           ),
