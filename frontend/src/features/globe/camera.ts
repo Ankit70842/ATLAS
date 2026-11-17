@@ -20,6 +20,7 @@ export function planCamera(
   pose: CameraPose,
   center: GeoPoint | null,
   reducedMotion: boolean,
+  minimumAltitude = MIN_ALTITUDE,
 ): CameraPlan {
   const valid =
     validPoint(pose) &&
@@ -35,7 +36,7 @@ export function planCamera(
       kind: 'zoom',
       distance: Math.max(
         0,
-        Math.min(pose.altitude * 0.35, pose.altitude - MIN_ALTITUDE),
+        Math.min(pose.altitude * 0.35, pose.altitude - minimumAltitude),
       ),
     }
   if (command === 'zoom-out')

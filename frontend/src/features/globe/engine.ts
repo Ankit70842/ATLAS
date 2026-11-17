@@ -94,9 +94,16 @@ export async function createGlobe(
     camera.percentageChanged = 0.001
     active.useBrowserRecommendedResolution = true
     active.resolutionScale = 1
+    let minimumAltitude = MIN_ALTITUDE
     const imagery = createImagery(
       active,
-      (state) => options.onImagery?.(state),
+      (state) => {
+        if (state.active !== 'ion' || state.phase === 'fallback')
+          minimumAltitude = MIN_ALTITUDE
+        else if (state.phase === 'ready') minimumAltitude = 150
+        scene.screenSpaceCameraController.minimumZoomDistance = minimumAltitude
+        options.onImagery?.(state)
+      },
       options.ionToken,
     )
     cleanups.push(() => imagery.destroy())
@@ -350,10 +357,19 @@ export async function createGlobe(
     scene.requestRender()
     signal.addEventListener('abort', destroy, { once: true })
     cleanups.push(() => signal.removeEventListener('abort', destroy))
+    let terrainEnabled = false
     return {
+      configureIon: (token) => {
+        imagery.configure(token)
+        terrain.configure(token)
+        terrain.select(terrainEnabled)
+      },
       destroy,
       imagery: imagery.select,
-      terrain: terrain.select,
+      terrain: (enabled) => {
+        terrainEnabled = enabled
+        terrain.select(enabled)
+      },
       region: region.update,
       selectRegion: region.select,
       seismic: (events, selected) => {
@@ -467,6 +483,7 @@ export async function createGlobe(
               }
             : null,
           reducedMotion,
+          minimumAltitude,
         )
         if (plan.kind === 'zoom')
           camera.flyTo({

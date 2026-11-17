@@ -79,7 +79,7 @@ it('cancels rectangle drawing with Escape without forwarding its default action 
 })
 
 it('initializes without a mandatory token and mounts through the engine boundary', async () => {
-  vi.stubEnv('VITE_CESIUM_ION_TOKEN', '')
+  vi.stubEnv('VITE_CESIUM_ION_TOKEN', 'ignored-build-token')
   await mount()
   expect(options?.ionToken).toBe('')
   expect(container.querySelector('.globe-message')).toBeNull()
@@ -260,6 +260,24 @@ it('changes terrain without replacing the viewer, flying the camera or losing th
     root.render(<GlobeViewer reducedMotion={false} terrainEnabled={false} />),
   )
   expect(handle.terrain).toHaveBeenLastCalledWith(false)
+  expect(createGlobe).toHaveBeenCalledTimes(calls)
+  expect(handle.command).not.toHaveBeenCalled()
+})
+
+it('applies and forgets session credentials without recreating the viewer or moving its camera', async () => {
+  handle.configureIon = vi.fn()
+  await mount()
+  const calls = vi.mocked(createGlobe).mock.calls.length
+  await act(async () =>
+    root.render(
+      <GlobeViewer reducedMotion={false} ionToken="public-session-token" />,
+    ),
+  )
+  expect(handle.configureIon).toHaveBeenLastCalledWith('public-session-token')
+  await act(async () =>
+    root.render(<GlobeViewer reducedMotion={false} ionToken="" />),
+  )
+  expect(handle.configureIon).toHaveBeenLastCalledWith('')
   expect(createGlobe).toHaveBeenCalledTimes(calls)
   expect(handle.command).not.toHaveBeenCalled()
 })

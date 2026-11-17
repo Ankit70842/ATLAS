@@ -5,9 +5,9 @@ export type ImageryState = {
   message: string
 }
 export const imageryNames = {
-  sentinel: 'Satellite · EOX Sentinel-2 (2016)',
+  sentinel: 'Satellite Global · EOX Sentinel-2 (2016)',
   'blue-marble': 'Blue Marble · NASA composite',
   offline: 'Offline Earth · Natural Earth',
-  osm: 'Online map · OpenStreetMap',
-  ion: 'Online aerial · Cesium ion',
+  osm: 'Streets · OpenStreetMap',
+  ion: 'Online aerial · Cesium ion · detail varies',
 }

@@ -2,6 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { HOME, MIN_ALTITUDE, MAX_ALTITUDE, planCamera } from './camera'
 
 describe('camera command planning', () => {
+  it('permits closer aerial inspection only with an explicit useful zoom floor', () => {
+    expect(
+      planCamera('zoom-in', { ...HOME, altitude: 500 }, null, false),
+    ).toMatchObject({ distance: 0 })
+    expect(
+      planCamera('zoom-in', { ...HOME, altitude: 500 }, null, false, 150),
+    ).toMatchObject({ distance: 175 })
+    expect(
+      planCamera('zoom-in', { ...HOME, altitude: 150 }, null, false, 150),
+    ).toMatchObject({ distance: 0 })
+  })
   it('provides a deterministic home, cancelling prior pose and motion when requested', () => {
     expect(planCamera('home', { ...HOME, latitude: -30 }, null, true)).toEqual({
       kind: 'flight',

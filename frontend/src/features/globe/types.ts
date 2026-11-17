@@ -8,6 +8,7 @@ export type GlobeStatus =
   { kind: 'loading' | 'ready' } | { kind: 'warning' | 'error'; message: string }
 export type CameraCommand = 'zoom-in' | 'zoom-out' | 'home' | 'reset' | 'north'
 export type GlobeHandle = {
+  configureIon?: (token: string) => void
   terrain?: (enabled: boolean) => void
   imagery?: (mode: import('./imageryConfig').ImageryMode) => void
   region?: (

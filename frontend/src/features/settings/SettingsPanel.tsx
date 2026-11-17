@@ -1,16 +1,22 @@
 import type { Preferences } from '../../lib/preferences'
+import { useState } from 'react'
 
 export function SettingsPanel({
+  ionConfigured = false,
+  onIonToken,
   preferences,
   storageAvailable,
   onChange,
   onReset,
 }: {
+  ionConfigured?: boolean
+  onIonToken?: (token: string) => void
   preferences: Preferences
   storageAvailable: boolean
   onChange: (preferences: Preferences) => void
   onReset: () => void
 }) {
+  const [token, setToken] = useState('')
   return (
     <div className="settings-panel">
       <p className="panel-intro">
@@ -40,22 +46,90 @@ export function SettingsPanel({
           <option value="blue-marble">Offline aerial · NASA Blue Marble</option>
           <option value="offline">Offline Earth · Natural Earth</option>
           <option value="sentinel">
-            Online satellite · Sentinel-2 2016 (EOX)
+            Satellite Global · Sentinel-2 2016 (EOX)
           </option>
           <option
             value="osm"
             disabled={import.meta.env.VITE_ATLAS_OSM_ENABLED === 'false'}
           >
-            Online map · OpenStreetMap
+            Streets · OpenStreetMap
           </option>
-          <option
-            value="ion"
-            disabled={!import.meta.env.VITE_CESIUM_ION_TOKEN?.trim()}
-          >
-            Online aerial · Cesium ion (token required)
+          <option value="ion" disabled={!ionConfigured}>
+            Online aerial · ion (configure to verify HD)
           </option>
         </select>
       </div>
+      <details className="ion-config">
+        <summary>Configure high-resolution imagery</summary>
+        <p>
+          Use your own eligible Cesium ion account and a public read-only token
+          authorized for Bing Maps Aerial (asset 2). Coverage, image age and
+          building detail vary. A token alone does not verify image quality.
+        </p>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (!token.trim()) return
+            onIonToken?.(token.trim())
+            setToken('')
+            onChange({ ...preferences, imagery: 'ion' })
+          }}
+        >
+          <label htmlFor="ion-session-token">Public read-only ion token</label>
+          <input
+            id="ion-session-token"
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={4096}
+            value={token}
+            onChange={(event) => setToken(event.target.value)}
+            aria-describedby="ion-token-help"
+          />
+          <p id="ion-token-help">
+            Held in memory for this tab only; enter again after reload. Never
+            use an administrative token. Requests send it directly to Cesium
+            over HTTPS. Offline mode makes no imagery requests.
+          </p>
+          <button className="button secondary" disabled={!token.trim()}>
+            Apply and load aerial
+          </button>
+          {ionConfigured && (
+            <button
+              className="text-button"
+              type="button"
+              onClick={() => onIonToken?.('')}
+            >
+              Forget token
+            </button>
+          )}
+        </form>
+        <p role="status">
+          {ionConfigured
+            ? 'Session configured. Check Map sources for loading or failure status.'
+            : 'No session token. Existing global and offline imagery remain available.'}
+        </p>
+        <p>
+          <a
+            href="https://ion.cesium.com/tokens"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Create a restricted token
+          </a>{' '}
+          ·{' '}
+          <a
+            href="https://cesium.com/platform/cesium-ion/pricing/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Eligibility and quotas
+          </a>
+          . Community access is for eligible personal/non-commercial use and
+          evaluation, with limited sessions. No tiles are bundled or saved for
+          offline use.
+        </p>
+      </details>
       <p className="panel-intro">
         EOX 2016: CC BY 4.0, best-effort fair-use service. About 10 m land
         detail; close zoom remains limited. No tile downloads or offline packs.
@@ -72,7 +146,7 @@ export function SettingsPanel({
           id="terrain-preference"
           type="checkbox"
           checked={preferences.terrain === true}
-          disabled={!import.meta.env.VITE_CESIUM_ION_TOKEN?.trim()}
+          disabled={!ionConfigured}
           onChange={(event) =>
             onChange({ ...preferences, terrain: event.target.checked })
           }

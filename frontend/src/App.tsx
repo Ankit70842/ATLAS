@@ -61,6 +61,7 @@ export default function App() {
 }
 
 function Dashboard() {
+  const [ionToken, setIonToken] = useState('')
   const dataMode = useDataMode()
   const investigation = useInvestigation()
   const [region, setRegion] = useState<Region | null>(null)
@@ -283,6 +284,7 @@ function Dashboard() {
             />
           </div>
           <Viewport
+            ionToken={ionToken}
             terrainEnabled={
               dataMode?.mode !== 'offline' && preferences.terrain === true
             }
@@ -395,6 +397,8 @@ function Dashboard() {
       {overlay === 'settings' && (
         <Modal title="Workspace settings" onClose={() => setOverlay(null)}>
           <SettingsPanel
+            ionConfigured={Boolean(ionToken)}
+            onIonToken={setIonToken}
             preferences={preferences}
             storageAvailable={storageAvailable}
             onChange={update}

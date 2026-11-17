@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
-import { Event, IonImageryProvider, type Viewer } from 'cesium'
+import { Event, type BingMapsImageryProvider, type Viewer } from 'cesium'
 import { createImagery } from './imagery'
+import { createIonAerial } from './ionAerial'
+vi.mock('./ionAerial', async (original) => ({
+  ...(await original<typeof import('./ionAerial')>()),
+  createIonAerial: vi.fn(),
+}))
 
 const EventConstructor = window.Event
 
@@ -22,7 +27,6 @@ vi.mock('cesium', async (original) => {
     ...actual,
     UrlTemplateImageryProvider: Provider,
     OpenStreetMapImageryProvider: Provider,
-    IonImageryProvider: { fromAssetId: vi.fn() },
   }
 })
 afterEach(() => {
@@ -116,8 +120,8 @@ it('removes failing tiles without retry, keeps offline Earth and requires explic
 })
 it('bounds hangs and ignores an ion provider that resolves after switching offline', async () => {
   vi.useFakeTimers()
-  let resolve!: (provider: IonImageryProvider) => void
-  vi.mocked(IonImageryProvider.fromAssetId).mockReturnValue(
+  let resolve!: (provider: BingMapsImageryProvider) => void
+  vi.mocked(createIonAerial).mockReturnValue(
     new Promise((r) => {
       resolve = r
     }),
@@ -128,13 +132,13 @@ it('bounds hangs and ignores an ion provider that resolves after switching offli
   expect(s.report).toHaveBeenLastCalledWith(
     expect.objectContaining({ phase: 'fallback' }),
   )
-  resolve({ errorEvent: new Event() } as IonImageryProvider)
+  resolve({ errorEvent: new Event() } as BingMapsImageryProvider)
   await Promise.resolve()
   expect(s.add).toHaveBeenCalledTimes(1)
   s.controller.select('offline')
   s.controller.select('ion')
   s.controller.select('offline')
-  resolve({ errorEvent: new Event() } as IonImageryProvider)
+  resolve({ errorEvent: new Event() } as BingMapsImageryProvider)
   await Promise.resolve()
   expect(s.add).toHaveBeenCalledTimes(1)
   s.controller.destroy()
@@ -163,6 +167,27 @@ it('handles missing credentials, deployment policy and missing local assets hone
   s.controller.destroy()
 })
 
+it('replaces session credentials, discards stale responses and forgets without retaining an online layer', async () => {
+  let resolve!: (provider: BingMapsImageryProvider) => void
+  vi.mocked(createIonAerial).mockReturnValue(
+    new Promise((r) => {
+      resolve = r
+    }),
+  )
+  const s = setup('old-public-token')
+  s.controller.select('ion')
+  s.controller.configure('new-public-token')
+  expect(createIonAerial).toHaveBeenLastCalledWith('new-public-token')
+  s.controller.configure('')
+  resolve({ errorEvent: new Event() } as BingMapsImageryProvider)
+  await Promise.resolve()
+  expect(s.layers).toHaveLength(1)
+  expect(s.report).toHaveBeenLastCalledWith(
+    expect.objectContaining({ active: 'offline', phase: 'fallback' }),
+  )
+  s.controller.destroy()
+})
+
 it('falls back on browser disconnect and never reconnects automatically', () => {
   const s = setup()
   s.controller.select('osm')
@@ -181,9 +206,7 @@ it('falls back on browser disconnect and never reconnects automatically', () => 
 
 it('does not treat local tile completion as successful ion initialization', async () => {
   vi.useFakeTimers()
-  vi.mocked(IonImageryProvider.fromAssetId).mockReturnValue(
-    new Promise(() => {}),
-  )
+  vi.mocked(createIonAerial).mockReturnValue(new Promise(() => {}))
   const s = setup('public-token')
   s.controller.select('ion')
   s.globe.tileLoadProgressEvent.raiseEvent(2)
@@ -195,6 +218,17 @@ it('does not treat local tile completion as successful ion initialization', asyn
   await vi.advanceTimersByTimeAsync(12000)
   expect(s.report).toHaveBeenLastCalledWith(
     expect.objectContaining({ phase: 'fallback' }),
+  )
+  s.controller.destroy()
+})
+
+it('recognizes cached local completion even when there was no positive queue-progress event', () => {
+  const s = setup()
+  s.controller.select('blue-marble')
+  s.globe.tilesLoaded = true
+  s.postRender.raiseEvent()
+  expect(s.report).toHaveBeenLastCalledWith(
+    expect.objectContaining({ active: 'blue-marble', phase: 'ready' }),
   )
   s.controller.destroy()
 })

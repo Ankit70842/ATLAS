@@ -1,14 +1,13 @@
 import {
   Credit,
   GeographicTilingScheme,
-  IonImageryProvider,
-  IonWorldImageryStyle,
   OpenStreetMapImageryProvider,
   UrlTemplateImageryProvider,
   type ImageryLayer,
   type ImageryProvider,
   type Viewer,
 } from 'cesium'
+import { createIonAerial, ionFailureMessage } from './ionAerial'
 
 import {
   imageryNames,
@@ -39,7 +38,6 @@ export function createImagery(
   let destroyed = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let loading = false
-  let sawPending = false
   let localFailed = false
   const publish = (phase: ImageryState['phase'], message: string) => {
     report({
@@ -82,14 +80,26 @@ export function createImagery(
   })
   const removeProgress =
     viewer.scene.globe.tileLoadProgressEvent.addEventListener((pending) => {
-      if (loading && pending > 0) sawPending = true
+      if (
+        !loading &&
+        pending > 0 &&
+        mode &&
+        layers.has(mode) &&
+        mode !== 'blue-marble'
+      ) {
+        loading = true
+        publish(
+          'loading',
+          `Loading ${imageryNames[mode]}; detail varies by location.`,
+        )
+        timer = setTimeout(() => fallback('Imagery tiles timed out.'), 12000)
+      }
     })
   const removeRender = viewer.scene.postRender.addEventListener(() => {
     if (
       loading &&
       mode &&
       (mode === 'offline' || layers.has(mode)) &&
-      sawPending &&
       viewer.scene.globe.tilesLoaded
     ) {
       stop()
@@ -141,7 +151,6 @@ export function createImagery(
         )
       } else {
         loading = true
-        sawPending = true
         publish('loading', 'Loading offline Natural Earth.')
         timer = setTimeout(() => {
           stop()
@@ -169,7 +178,6 @@ export function createImagery(
       return
     }
     loading = true
-    sawPending = false
     publish(
       'loading',
       `Loading ${imageryNames[selected]}; offline Earth remains underneath.`,
@@ -222,13 +230,11 @@ export function createImagery(
         provider.enablePickFeatures = false
         attach(provider, selected, version)
       } else {
-        void IonImageryProvider.fromAssetId(IonWorldImageryStyle.AERIAL, {
-          accessToken: token!.trim(),
-        })
+        void createIonAerial(token!.trim())
           .then((provider) => attach(provider, selected, version))
-          .catch(() => {
+          .catch((error: unknown) => {
             if (!destroyed && generation === version)
-              fallback('Cesium ion unavailable.')
+              fallback(ionFailureMessage(error))
           })
       }
     } catch {
@@ -242,6 +248,14 @@ export function createImagery(
   window.addEventListener('offline', offline)
   return {
     select,
+    configure(nextToken: string) {
+      if (destroyed || nextToken === token) return
+      token = nextToken
+      if (mode === 'ion') {
+        mode = undefined
+        select('ion')
+      }
+    },
     destroy() {
       if (destroyed) return
       destroyed = true

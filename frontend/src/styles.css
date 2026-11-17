@@ -1104,6 +1104,28 @@ summary {
   gap: var(--s4);
   margin-top: var(--s6);
 }
+.ion-config {
+  font-size: 11px;
+  color: var(--secondary);
+}
+.ion-config summary {
+  cursor: pointer;
+  padding: var(--s3) 0;
+}
+.ion-config p {
+  margin: var(--s2) 0;
+}
+.ion-config input {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  margin-top: var(--s2);
+  padding: var(--s2);
+  color: var(--text);
+  background: var(--elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
 .settings-footer p {
   font-size: 10px;
   color: var(--muted);

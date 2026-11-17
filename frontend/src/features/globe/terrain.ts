@@ -29,6 +29,9 @@ export function createTerrain(
   const offline = () => fallback('Offline · ellipsoid surface')
   window.addEventListener('offline', offline)
   return {
+    configure(nextToken: string) {
+      token = nextToken
+    },
     select(enabled: boolean) {
       if (destroyed) return
       fallback('Ellipsoid surface')
