@@ -1,14 +1,10 @@
-import {
-  CesiumTerrainProvider,
-  EllipsoidTerrainProvider,
-  IonResource,
-  type Viewer,
-} from 'cesium'
+import { EllipsoidTerrainProvider, type Viewer } from 'cesium'
+import { createIonTerrain } from './ionTerrain'
 
 export function createTerrain(
   viewer: Pick<Viewer, 'terrainProvider' | 'scene'>,
   report: (message: string) => void,
-  token?: string,
+  revision?: string,
 ) {
   let generation = 0
   let destroyed = false
@@ -29,14 +25,14 @@ export function createTerrain(
   const offline = () => fallback('Offline · ellipsoid surface')
   window.addEventListener('offline', offline)
   return {
-    configure(nextToken: string) {
-      token = nextToken
+    configure(nextRevision: string) {
+      revision = nextRevision
     },
     select(enabled: boolean) {
       if (destroyed) return
       fallback('Ellipsoid surface')
       if (!enabled) return
-      if (!token?.trim() || !navigator.onLine) {
+      if (!revision || !navigator.onLine) {
         report(
           'Terrain unavailable · ellipsoid surface (online ion token required)',
         )
@@ -48,13 +44,7 @@ export function createTerrain(
         () => fallback('Terrain timed out · ellipsoid surface'),
         12000,
       )
-      void IonResource.fromAssetId(1, {
-        accessToken: token.trim(),
-      })
-        .then((resource) => {
-          if (destroyed || version !== generation) return null
-          return CesiumTerrainProvider.fromUrl(resource)
-        })
+      void createIonTerrain()
         .then((provider) => {
           if (!provider || destroyed || version !== generation) return
           clear()

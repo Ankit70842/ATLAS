@@ -32,6 +32,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    os.environ["ATLAS_LOCAL_DEVELOPMENT"] = "true"
     uvicorn.run(
         "app.main:app", host="127.0.0.1", port=args.port, reload=not args.no_reload
     )

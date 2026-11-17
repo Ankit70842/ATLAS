@@ -3,6 +3,8 @@ import { useState } from 'react'
 
 export function SettingsPanel({
   ionConfigured = false,
+  ionError = '',
+  ionBusy = false,
   onIonToken,
   preferences,
   storageAvailable,
@@ -10,7 +12,9 @@ export function SettingsPanel({
   onReset,
 }: {
   ionConfigured?: boolean
-  onIonToken?: (token: string) => void
+  ionError?: string
+  ionBusy?: boolean
+  onIonToken?: (token: string) => void | Promise<void>
   preferences: Preferences
   storageAvailable: boolean
   onChange: (preferences: Preferences) => void
@@ -67,12 +71,17 @@ export function SettingsPanel({
           building detail vary. A token alone does not verify image quality.
         </p>
         <form
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault()
             if (!token.trim()) return
-            onIonToken?.(token.trim())
+            const next = token.trim()
             setToken('')
-            onChange({ ...preferences, imagery: 'ion' })
+            try {
+              await onIonToken?.(next)
+              onChange({ ...preferences, imagery: 'ion' })
+            } catch {
+              /* The protected-configuration status shows the failure. */
+            }
           }}
         >
           <label htmlFor="ion-session-token">Public read-only ion token</label>
@@ -87,28 +96,38 @@ export function SettingsPanel({
             aria-describedby="ion-token-help"
           />
           <p id="ion-token-help">
-            Held in memory for this tab only; enter again after reload. Never
-            use an administrative token. Requests send it directly to Cesium
-            over HTTPS. Offline mode makes no imagery requests.
+            Saved for your Windows user with DPAPI encryption, outside the app
+            and release ZIP. Loads again after refresh or restart. Use only a
+            public read-only token restricted to required assets and your local
+            app origins. Offline makes no remote imagery requests.
           </p>
-          <button className="button secondary" disabled={!token.trim()}>
+          <button
+            className="button secondary"
+            disabled={ionBusy || !token.trim()}
+          >
             Apply and load aerial
           </button>
           {ionConfigured && (
             <button
               className="text-button"
               type="button"
-              onClick={() => onIonToken?.('')}
+              disabled={ionBusy}
+              onClick={() => {
+                void Promise.resolve(onIonToken?.('')).catch(() => {})
+              }}
             >
               Forget token
             </button>
           )}
         </form>
         <p role="status">
-          {ionConfigured
-            ? 'Session configured. Check Map sources for loading or failure status.'
-            : 'No session token. Existing global and offline imagery remain available.'}
+          {ionBusy
+            ? 'Updating protected ion configuration...'
+            : ionConfigured
+              ? 'Protected token saved for this Windows user. Check Map sources for loading or failure status.'
+              : 'No saved token. Existing global and offline imagery remain available.'}
         </p>
+        {ionError && <p role="alert">{ionError}</p>}
         <p>
           <a
             href="https://ion.cesium.com/tokens"

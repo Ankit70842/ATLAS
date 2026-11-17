@@ -1,4 +1,5 @@
-import { BingMapsImageryProvider, Credit, Resource } from 'cesium'
+import { BingMapsImageryProvider, Credit } from 'cesium'
+import { localIonRequest } from './localIon'
 
 export function ionFailureMessage(error: unknown): string {
   const code =
@@ -14,11 +15,8 @@ export function ionFailureMessage(error: unknown): string {
 
 // Use ion-issued credentials, never a shared Bing key or Cesium default token.
 // Explicit HTTPS is necessary for the loopback HTTP Windows preview.
-export async function createIonAerial(token: string) {
-  const endpoint = await new Resource({
-    url: 'https://api.cesium.com/v1/assets/2/endpoint',
-    queryParameters: { access_token: token },
-  }).fetchJson()
+export async function createIonAerial() {
+  const endpoint = await localIonRequest('endpoint/2')
   if (
     endpoint?.type !== 'IMAGERY' ||
     endpoint.externalType !== 'BING' ||

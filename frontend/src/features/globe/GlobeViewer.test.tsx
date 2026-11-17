@@ -81,7 +81,7 @@ it('cancels rectangle drawing with Escape without forwarding its default action 
 it('initializes without a mandatory token and mounts through the engine boundary', async () => {
   vi.stubEnv('VITE_CESIUM_ION_TOKEN', 'ignored-build-token')
   await mount()
-  expect(options?.ionToken).toBe('')
+  expect(options?.ionRevision).toBe('')
   expect(container.querySelector('.globe-message')).toBeNull()
   expect(createGlobe).toHaveBeenCalledWith(
     container.querySelector('.cesium-host'),
@@ -270,12 +270,12 @@ it('applies and forgets session credentials without recreating the viewer or mov
   const calls = vi.mocked(createGlobe).mock.calls.length
   await act(async () =>
     root.render(
-      <GlobeViewer reducedMotion={false} ionToken="public-session-token" />,
+      <GlobeViewer reducedMotion={false} ionRevision="public-session-token" />,
     ),
   )
   expect(handle.configureIon).toHaveBeenLastCalledWith('public-session-token')
   await act(async () =>
-    root.render(<GlobeViewer reducedMotion={false} ionToken="" />),
+    root.render(<GlobeViewer reducedMotion={false} ionRevision="" />),
   )
   expect(handle.configureIon).toHaveBeenLastCalledWith('')
   expect(createGlobe).toHaveBeenCalledTimes(calls)

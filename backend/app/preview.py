@@ -26,9 +26,14 @@ def configure_preview(app: FastAPI, directory: Path) -> None:
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Cache-Control"] = (
-            "public, max-age=31536000, immutable"
-            if request.url.path.startswith("/assets/") and response.status_code == 200
-            else "no-cache"
+            "no-store"
+            if request.url.path.startswith("/api/v1/local/ion/")
+            else (
+                "public, max-age=31536000, immutable"
+                if request.url.path.startswith("/assets/")
+                and response.status_code == 200
+                else "no-cache"
+            )
         )
         return response
 

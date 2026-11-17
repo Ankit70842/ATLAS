@@ -10,6 +10,17 @@ import { SearchPanel } from '../features/search/SearchPanel'
 import { aircraftFixture } from '../features/intelligence/aircraftFixture'
 import { createGlobe } from '../features/globe/engine'
 
+// Keep health/interaction tests independent of the separately tested local
+// credential request and its lifecycle.
+vi.mock('../hooks/useLocalIon', () => ({
+  useLocalIon: () => ({
+    revision: '',
+    error: '',
+    busy: false,
+    saveToken: vi.fn(),
+  }),
+}))
+
 let container: HTMLDivElement
 let root: Root
 beforeEach(() => {

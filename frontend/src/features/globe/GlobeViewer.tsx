@@ -22,7 +22,7 @@ import { useAircraft } from '../intelligence/useAircraft'
 import type { Region } from '../search/investigation'
 
 export function GlobeViewer({
-  ionToken = '',
+  ionRevision = '',
   terrainEnabled = false,
   imageryMode = 'offline',
   onBasemap,
@@ -35,7 +35,7 @@ export function GlobeViewer({
   onRegion,
   onCancelRegion,
 }: {
-  ionToken?: string
+  ionRevision?: string
   terrainEnabled?: boolean
   imageryMode?: ImageryMode
   onBasemap?: () => void
@@ -56,11 +56,11 @@ export function GlobeViewer({
     smoothRef.current = smooth
   }, [smooth])
   const imageryRef = useRef(imageryMode)
-  const ionRef = useRef(ionToken)
+  const ionRef = useRef(ionRevision)
   useEffect(() => {
-    ionRef.current = ionToken
-    handle.current?.configureIon?.(ionToken)
-  }, [ionToken])
+    ionRef.current = ionRevision
+    handle.current?.configureIon?.(ionRevision)
+  }, [ionRevision])
   const terrainRef = useRef(terrainEnabled)
   const [terrainStatus, setTerrainStatus] = useState('Ellipsoid surface')
   useEffect(() => {
@@ -264,7 +264,7 @@ export function GlobeViewer({
           onImagery: (state) => {
             if (!controller.signal.aborted) setImageryStatus(state)
           },
-          ionToken: ionRef.current,
+          ionRevision: ionRef.current,
           onTerrain: setTerrainStatus,
         })
       })

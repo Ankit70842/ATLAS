@@ -112,13 +112,13 @@ export async function createGlobe(
         preserveCloseCamera()
         options.onImagery?.(state)
       },
-      options.ionToken,
+      options.ionRevision,
     )
     cleanups.push(() => imagery.destroy())
     const terrain = createTerrain(
       active,
       (message) => options.onTerrain?.(message),
-      options.ionToken,
+      options.ionRevision,
     )
     cleanups.push(() => terrain.destroy())
     imagery.select('offline')
@@ -372,9 +372,9 @@ export async function createGlobe(
     cleanups.push(() => signal.removeEventListener('abort', destroy))
     let terrainEnabled = false
     return {
-      configureIon: (token) => {
-        imagery.configure(token)
-        terrain.configure(token)
+      configureIon: (revision) => {
+        imagery.configure(revision)
+        terrain.configure(revision)
         terrain.select(terrainEnabled)
       },
       destroy,

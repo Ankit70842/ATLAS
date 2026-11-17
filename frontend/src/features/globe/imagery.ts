@@ -18,7 +18,7 @@ import {
 export function createImagery(
   viewer: Pick<Viewer, 'imageryLayers' | 'scene'>,
   report: (state: ImageryState) => void,
-  token?: string,
+  revision?: string,
 ) {
   const local = new UrlTemplateImageryProvider({
     url: '/cesium/Assets/Textures/NaturalEarthII/{z}/{x}/{reverseY}.jpg',
@@ -162,7 +162,7 @@ export function createImagery(
       }
       return
     }
-    if (selected === 'ion' && !token?.trim()) {
+    if (selected === 'ion' && !revision) {
       fallback('Cesium ion needs a configured browser-public token.')
       return
     }
@@ -230,7 +230,7 @@ export function createImagery(
         provider.enablePickFeatures = false
         attach(provider, selected, version)
       } else {
-        void createIonAerial(token!.trim())
+        void createIonAerial()
           .then((provider) => attach(provider, selected, version))
           .catch((error: unknown) => {
             if (!destroyed && generation === version)
@@ -248,9 +248,9 @@ export function createImagery(
   window.addEventListener('offline', offline)
   return {
     select,
-    configure(nextToken: string) {
-      if (destroyed || nextToken === token) return
-      token = nextToken
+    configure(nextRevision: string) {
+      if (destroyed || nextRevision === revision) return
+      revision = nextRevision
       if (mode === 'ion') {
         mode = undefined
         select('ion')

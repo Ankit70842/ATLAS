@@ -6,7 +6,7 @@ import '../../test/setup'
 import { SettingsPanel } from './SettingsPanel'
 import { defaults } from '../../lib/preferences'
 
-it('applies a tab-only token, clears the input and never writes credentials to storage', async () => {
+it('saves through the local credential boundary, clears the input and never writes browser credentials', async () => {
   const host = document.createElement('div')
   const root = createRoot(host)
   const onIonToken = vi.fn(),

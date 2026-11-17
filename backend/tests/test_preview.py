@@ -9,10 +9,11 @@ from app.preview import configure_preview
 
 
 @pytest.fixture(autouse=True)
-def isolate_launcher_environment():
+def isolate_launcher_environment(tmp_path, monkeypatch):
     import os
 
     with patch.dict(os.environ):
+        monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "user-profile"))
         yield
 
 

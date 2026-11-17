@@ -15,6 +15,7 @@ Thumbs.db
 *.log
 *.tsbuildinfo
 .tools/
+*.dpapi
 .ruff_cache/
 .playwright-cli/
 frontend/public/cesium/

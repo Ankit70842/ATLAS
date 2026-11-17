@@ -40,14 +40,46 @@ def configure_demo() -> None:
     os.environ.pop("OPENCAGE_API_KEY", None)
 
 
+def preview_default_port() -> str:
+    """Non-secret per-user override; unconfigured installations retain 8001."""
+    base = os.environ.get("LOCALAPPDATA")
+    if not base:
+        return "8001"
+    path = Path(base) / "ATLAS/preview.json"
+    if not path.exists():
+        return "8001"
+    try:
+        if path.stat().st_size > 1024:
+            raise ValueError
+        value = json.loads(path.read_text(encoding="utf-8"))
+        if set(value) != {"port"} or type(value["port"]) is not int:
+            raise ValueError
+        return str(parse_port(str(value["port"])))
+    except (OSError, ValueError, TypeError, argparse.ArgumentTypeError) as error:
+        raise ValueError(
+            "Invalid per-user ATLAS preview port configuration."
+        ) from error
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="ATLAS v0.2.0 Windows Local Preview")
-    parser.add_argument("--port", type=parse_port, default="8001")
+    arguments = sys.argv[1:] if argv is None else argv
+    try:
+        default_port = (
+            "8001"
+            if any(a == "--port" or a.startswith("--port=") for a in arguments)
+            else preview_default_port()
+        )
+    except ValueError:
+        print("ATLAS: Invalid local preview.json; fix its port or use --port 8002.")
+        return 1
+    parser.add_argument("--port", type=parse_port, default=default_port)
     parser.add_argument(
         "--live", action="store_true", help="Use explicit shell provider configuration"
     )
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args(argv)
+    os.environ.pop("ATLAS_LOCAL_DEVELOPMENT", None)
     root = Path(__file__).resolve().parents[2]
     directory = root / "frontend" / "dist"
     if not (directory / "index.html").is_file():

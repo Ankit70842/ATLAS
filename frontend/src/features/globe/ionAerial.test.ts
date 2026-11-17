@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
-import { BingMapsImageryProvider, Credit, Resource } from 'cesium'
+import { BingMapsImageryProvider, Credit } from 'cesium'
 import { createIonAerial, ionFailureMessage } from './ionAerial'
+import { localIonRequest } from './localIon'
+vi.mock('./localIon', () => ({ localIonRequest: vi.fn() }))
 
 afterEach(() => vi.restoreAllMocks())
 it('shows actionable failures without disclosing service error text or tokens', () => {
@@ -14,7 +16,7 @@ it('shows actionable failures without disclosing service error text or tokens', 
   )
 })
 it('uses ion-issued Bing credentials over HTTPS and keeps both attribution chains', async () => {
-  const endpoint = vi.spyOn(Resource.prototype, 'fetchJson').mockResolvedValue({
+  const endpoint = vi.mocked(localIonRequest).mockResolvedValue({
     type: 'IMAGERY',
     externalType: 'BING',
     options: {
@@ -30,10 +32,8 @@ it('uses ion-issued Bing credentials over HTTPS and keeps both attribution chain
   const factory = vi
     .spyOn(BingMapsImageryProvider, 'fromUrl')
     .mockResolvedValue(provider)
-  await createIonAerial('public-session-token')
-  expect((endpoint.mock.instances[0] as Resource).url).toContain(
-    'https://api.cesium.com/v1/assets/2/endpoint',
-  )
+  await createIonAerial()
+  expect(endpoint).toHaveBeenCalledWith('endpoint/2')
   expect(factory).toHaveBeenCalledWith(
     'https://dev.virtualearth.net',
     expect.objectContaining({
@@ -49,11 +49,9 @@ it('uses ion-issued Bing credentials over HTTPS and keeps both attribution chain
 it.each([401, 403, 429, 503])(
   'propagates service failure %s without retries or alternate credentials',
   async (statusCode) => {
-    const request = vi
-      .spyOn(Resource.prototype, 'fetchJson')
-      .mockRejectedValue({ statusCode })
+    const request = vi.mocked(localIonRequest).mockRejectedValue({ statusCode })
     const factory = vi.spyOn(BingMapsImageryProvider, 'fromUrl')
-    await expect(createIonAerial('public-token')).rejects.toEqual({
+    await expect(createIonAerial()).rejects.toEqual({
       statusCode,
     })
     expect(request).toHaveBeenCalledOnce()
@@ -61,11 +59,11 @@ it.each([401, 403, 429, 503])(
   },
 )
 it('rejects unsupported metadata without contacting another provider', async () => {
-  vi.spyOn(Resource.prototype, 'fetchJson').mockResolvedValue({
+  vi.mocked(localIonRequest).mockResolvedValue({
     type: 'IMAGERY',
     externalType: 'OTHER',
   })
   const factory = vi.spyOn(BingMapsImageryProvider, 'fromUrl')
-  await expect(createIonAerial('public-token')).rejects.toThrow('Unsupported')
+  await expect(createIonAerial()).rejects.toThrow('Unsupported')
   expect(factory).not.toHaveBeenCalled()
 })

@@ -30,6 +30,7 @@ vi.mock('cesium', async (original) => {
   }
 })
 afterEach(() => {
+  vi.clearAllMocks()
   vi.useRealTimers()
   vi.unstubAllEnvs()
   mocks.options.length = 0
@@ -177,7 +178,7 @@ it('replaces session credentials, discards stale responses and forgets without r
   const s = setup('old-public-token')
   s.controller.select('ion')
   s.controller.configure('new-public-token')
-  expect(createIonAerial).toHaveBeenLastCalledWith('new-public-token')
+  expect(createIonAerial).toHaveBeenCalledTimes(2)
   s.controller.configure('')
   resolve({ errorEvent: new Event() } as BingMapsImageryProvider)
   await Promise.resolve()

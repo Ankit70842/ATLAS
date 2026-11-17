@@ -3,14 +3,14 @@ import { afterEach, expect, it, vi } from 'vitest'
 import {
   CesiumTerrainProvider,
   EllipsoidTerrainProvider,
-  IonResource,
   Event,
   type Viewer,
 } from 'cesium'
 import { createTerrain } from './terrain'
+import { createIonTerrain } from './ionTerrain'
+vi.mock('./ionTerrain', () => ({ createIonTerrain: vi.fn() }))
 vi.mock('cesium', async (original) => ({
   ...(await original<typeof import('cesium')>()),
-  IonResource: { fromAssetId: vi.fn() },
   CesiumTerrainProvider: { fromUrl: vi.fn() },
 }))
 afterEach(() => {
@@ -29,7 +29,7 @@ it('requires an explicit opt-in and token without touching the camera', () => {
   const s = setup()
   s.terrain.select(false)
   s.terrain.select(true)
-  expect(IonResource.fromAssetId).not.toHaveBeenCalled()
+  expect(createIonTerrain).not.toHaveBeenCalled()
   expect(s.viewer.terrainProvider).toBeInstanceOf(EllipsoidTerrainProvider)
   expect(s.report).toHaveBeenLastCalledWith(
     expect.stringContaining('token required'),
@@ -37,7 +37,7 @@ it('requires an explicit opt-in and token without touching the camera', () => {
   s.terrain.destroy()
 })
 it('retains ellipsoid on authentication failure and ignores stale completion after Offline', async () => {
-  vi.mocked(IonResource.fromAssetId).mockRejectedValueOnce(new Error('401'))
+  vi.mocked(createIonTerrain).mockRejectedValueOnce(new Error('401'))
   const s = setup('public-test-token')
   s.terrain.select(true)
   await vi.waitFor(() =>
@@ -45,15 +45,15 @@ it('retains ellipsoid on authentication failure and ignores stale completion aft
       'Terrain unavailable · ellipsoid surface',
     ),
   )
-  let resolve!: (p: IonResource) => void
-  vi.mocked(IonResource.fromAssetId).mockReturnValueOnce(
+  let resolve!: (p: CesiumTerrainProvider) => void
+  vi.mocked(createIonTerrain).mockReturnValueOnce(
     new Promise((r) => {
       resolve = r
     }),
   )
   s.terrain.select(true)
   s.terrain.select(false)
-  resolve({} as IonResource)
+  resolve({} as CesiumTerrainProvider)
   await Promise.resolve()
   expect(s.viewer.terrainProvider).toBeInstanceOf(EllipsoidTerrainProvider)
   s.terrain.destroy()
@@ -61,8 +61,7 @@ it('retains ellipsoid on authentication failure and ignores stale completion aft
 it('falls back on failed terrain tiles and releases listeners and the deadline', async () => {
   vi.useFakeTimers()
   const provider = { errorEvent: new Event() } as CesiumTerrainProvider
-  vi.mocked(IonResource.fromAssetId).mockResolvedValue({} as IonResource)
-  vi.mocked(CesiumTerrainProvider.fromUrl).mockResolvedValue(provider)
+  vi.mocked(createIonTerrain).mockResolvedValue(provider)
   const s = setup('public-test-token')
   s.terrain.select(true)
   await vi.advanceTimersByTimeAsync(0)

@@ -14,6 +14,7 @@ import { SatelliteProvider } from './features/intelligence/SatelliteContext'
 import { useSatellites } from './features/intelligence/useSatellites'
 import { useAircraft } from './features/intelligence/useAircraft'
 import { useEffect, useState } from 'react'
+import { useLocalIon } from './hooks/useLocalIon'
 import { Icon } from './components/Icon'
 import { IconButton } from './components/ui'
 import { Modal } from './components/Modal'
@@ -61,7 +62,7 @@ export default function App() {
 }
 
 function Dashboard() {
-  const [ionToken, setIonToken] = useState('')
+  const ion = useLocalIon()
   const dataMode = useDataMode()
   const investigation = useInvestigation()
   const [region, setRegion] = useState<Region | null>(null)
@@ -284,7 +285,7 @@ function Dashboard() {
             />
           </div>
           <Viewport
-            ionToken={ionToken}
+            ionRevision={ion.revision}
             terrainEnabled={
               dataMode?.mode !== 'offline' && preferences.terrain === true
             }
@@ -397,8 +398,10 @@ function Dashboard() {
       {overlay === 'settings' && (
         <Modal title="Workspace settings" onClose={() => setOverlay(null)}>
           <SettingsPanel
-            ionConfigured={Boolean(ionToken)}
-            onIonToken={setIonToken}
+            ionConfigured={Boolean(ion.revision)}
+            ionError={ion.error}
+            ionBusy={ion.busy}
+            onIonToken={ion.saveToken}
             preferences={preferences}
             storageAvailable={storageAvailable}
             onChange={update}
