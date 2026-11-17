@@ -205,6 +205,42 @@ class SatelliteProvider:
                 points=points,
             )
 
+    def orbit(self, norad_id, at):
+        """Bounded, timestamped SGP4 ECEF path; no provider download."""
+        with self._compute_lock:
+            at = self.clock(at)
+            pair = next(
+                ((e, s) for e, s in self.elements if str(e.NORAD_CAT_ID) == norad_id),
+                None,
+            )
+            if pair is None:
+                return None
+            # Validate center first; invalid/expired elements never draw a path.
+            center = propagate(*pair, at, self.id, demo=self.demo)
+            points = []
+            for second in range(-2700, 5401, 30):
+                try:
+                    obj = propagate(
+                        *pair, at + timedelta(seconds=second), self.id, demo=self.demo
+                    )
+                except ValueError:
+                    continue
+                points.append(
+                    dict(
+                        latitude=obj.latitude,
+                        longitude=obj.longitude,
+                        altitude=obj.altitude,
+                        at=obj.observed_at,
+                    )
+                )
+            return dict(
+                norad_id=norad_id,
+                predicted=True,
+                start_at=at,
+                element_epoch=center.satellite.element_epoch,
+                points=points,
+            )
+
 
 def create_satellite_service():
     settings = SatelliteSettings.environment()

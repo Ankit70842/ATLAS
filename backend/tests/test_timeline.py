@@ -202,3 +202,50 @@ def test_demo_repeatable():
     assert a.observations == b.observations
     assert a.events == b.events
     assert a.start == b.start
+
+
+def test_selected_aircraft_trail_is_local_bounded_and_pruned(monkeypatch, aircraft):
+    from types import SimpleNamespace
+
+    now = datetime.now(UTC)
+    history = AircraftHistory()
+    points = [
+        aircraft.model_copy(update={"observed_at": now - timedelta(seconds=i * 10)})
+        for i in range(80)
+    ]
+    history.add(points, now)
+    service = SimpleNamespace(
+        aircraft_history=history,
+        snapshot=lambda: SimpleNamespace(
+            source=SimpleNamespace(demo=False), last_success_at=now
+        ),
+    )
+    monkeypatch.setattr(intelligence, "resolve", lambda *args: service)
+    response = client.get("/api/v1/intelligence/aircraft/test/abc123/trail")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["kind"] == "observed"
+    assert len(data["points"]) == 60
+    assert data["points"] == sorted(data["points"], key=lambda p: p["observed_at"])
+    assert (
+        client.get("/api/v1/intelligence/aircraft/test/ffffff/trail").json()["points"]
+        == []
+    )
+    assert (
+        client.get("/api/v1/intelligence/aircraft/test/invalid/trail").status_code
+        == 400
+    )
+    history.records = {
+        key: value.model_copy(
+            update={
+                "object": value.object.model_copy(
+                    update={"observed_at": now - timedelta(hours=3)}
+                )
+            }
+        )
+        for key, value in history.records.items()
+    }
+    assert (
+        client.get("/api/v1/intelligence/aircraft/test/abc123/trail").json()["points"]
+        == []
+    )

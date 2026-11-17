@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -8,6 +9,36 @@ from app.intelligence.service import RefreshLimited, create_service
 
 router = APIRouter(prefix="/api/v1/intelligence", tags=["intelligence"])
 service = create_service()
+
+
+@router.get("/aircraft/{source}/{icao24}/trail")
+async def trail(request: Request, source: str, icao24: str):
+    import re
+
+    if not re.fullmatch(r"[a-zA-Z0-9-]{1,40}", source) or not re.fullmatch(
+        r"[0-9a-fA-F]{6}", icao24
+    ):
+        raise HTTPException(400, "Invalid aircraft identity.")
+    selected = resolve(request, "aircraft", service)
+    snapshot = selected.snapshot()
+    selected.aircraft_history.prune(
+        snapshot.last_success_at
+        if snapshot.source.demo and snapshot.last_success_at
+        else datetime.now(UTC)
+    )
+    rows = sorted(
+        (
+            v.object
+            for v in selected.aircraft_history.records.values()
+            if v.object.source == source
+            and v.object.aircraft.icao24.lower() == icao24.lower()
+        ),
+        key=lambda o: o.observed_at,
+    )
+    return {
+        "kind": "synthetic" if selected.snapshot().source.demo else "observed",
+        "points": [o.model_dump(mode="json") for o in rows[-60:]],
+    }
 
 
 @router.get("/objects", response_model=Snapshot)

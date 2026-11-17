@@ -259,3 +259,58 @@ def test_off_api(monkeypatch):
         assert data["source"]["status"] == "unconfigured"
         assert data["objects"] == []
         assert client.get("/api/v1/intelligence/satellites/5/track").status_code == 404
+
+
+@pytest.mark.parametrize(
+    "motion,inclination,eccentricity",
+    [(15.5, 51.6, 0.001), (1.0027, 0.1, 0.001), (2.0, 63.4, 0.6)],
+)
+def test_orbit_samples_true_sgp4_at_altitude_without_download(
+    tmp_path, motion, inclination, eccentricity
+):
+    provider = SatelliteProvider(SatelliteSettings(mode="celestrak"), tmp_path / "none")
+    at = datetime.now(UTC)
+    provider._parse(
+        [
+            record(
+                EPOCH=at.isoformat(),
+                MEAN_MOTION=motion,
+                INCLINATION=inclination,
+                ECCENTRICITY=eccentricity,
+            )
+        ]
+    )
+    with patch.object(
+        provider, "fetch", side_effect=AssertionError("No upstream request")
+    ):
+        orbit = provider.orbit("5", at)
+    assert len(orbit["points"]) == 271
+    assert orbit["predicted"] is True
+    assert orbit["points"][0]["at"] == at - timedelta(minutes=45)
+    assert orbit["points"][-1]["at"] == at + timedelta(minutes=90)
+    center = orbit["points"][90]
+    expected = provider.positions(at)[0]
+    assert center["altitude"] == pytest.approx(expected.altitude)
+    assert center["latitude"] == pytest.approx(expected.latitude)
+    assert all(point["altitude"] > 0 for point in orbit["points"])
+    assert provider.orbit("999999", at) is None
+    with pytest.raises(ValueError):
+        provider.orbit("5", at + timedelta(days=15))
+
+
+def test_orbit_api_validation_and_offline(monkeypatch, tmp_path):
+    provider = SatelliteProvider(SatelliteSettings(mode="demo"), tmp_path / "none")
+    monkeypatch.setattr(api, "service", IngestionService(Settings(), provider))
+    with TestClient(app) as client:
+        response = client.get("/api/v1/intelligence/satellites/5/orbit")
+        assert response.status_code == 200
+        assert len(response.json()["points"]) == 271
+        assert client.get("/api/v1/intelligence/satellites/0/orbit").status_code == 422
+        assert client.get("/api/v1/intelligence/satellites/99/orbit").status_code == 404
+        assert (
+            client.get(
+                "/api/v1/intelligence/satellites/5/orbit",
+                headers={"X-Atlas-Data-Mode": "offline"},
+            ).status_code
+            == 404
+        )

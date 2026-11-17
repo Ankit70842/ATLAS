@@ -16,6 +16,24 @@ router = APIRouter(prefix="/api/v1/intelligence/satellites", tags=["satellites"]
 service = create_satellite_service()
 
 
+@router.get("/{norad_id}/orbit")
+async def orbit(
+    request: Request, norad_id: Annotated[str, Path(pattern=r"^[1-9][0-9]{0,8}$")]
+):
+    selected = resolve(request, "satellites", service)
+    if not selected.provider:
+        raise HTTPException(404, "Satellite source unavailable.")
+    try:
+        result = await run_in_threadpool(
+            selected.provider.orbit, norad_id, datetime.now(UTC)
+        )
+    except ValueError:
+        result = None
+    if not result or len(result["points"]) < 2:
+        raise HTTPException(404, "Orbital prediction unavailable.")
+    return result
+
+
 @router.get("/objects", response_model=Snapshot)
 async def objects(request: Request):
     selected = resolve(request, "satellites", service)
