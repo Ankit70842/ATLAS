@@ -22,8 +22,11 @@ async def trail(request: Request, source: str, icao24: str):
     selected = resolve(request, "aircraft", service)
     snapshot = selected.snapshot()
     selected.aircraft_history.prune(
-        snapshot.last_success_at
-        if snapshot.source.demo and snapshot.last_success_at
+        max(
+            (obj.observed_at for obj in snapshot.objects if obj.aircraft),
+            default=datetime.now(UTC),
+        )
+        if snapshot.source.demo
         else datetime.now(UTC)
     )
     rows = sorted(
@@ -36,7 +39,7 @@ async def trail(request: Request, source: str, icao24: str):
         key=lambda o: o.observed_at,
     )
     return {
-        "kind": "synthetic" if selected.snapshot().source.demo else "observed",
+        "kind": "synthetic" if snapshot.source.demo else "observed",
         "points": [o.model_dump(mode="json") for o in rows[-60:]],
     }
 

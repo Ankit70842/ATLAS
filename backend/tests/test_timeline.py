@@ -204,27 +204,32 @@ def test_demo_repeatable():
     assert a.start == b.start
 
 
-def test_selected_aircraft_trail_is_local_bounded_and_pruned(monkeypatch, aircraft):
+@pytest.mark.parametrize("demo", [False, True])
+def test_selected_aircraft_trail_is_local_bounded_and_pruned(
+    monkeypatch, aircraft, demo
+):
     from types import SimpleNamespace
 
-    now = datetime.now(UTC)
+    now = aircraft.observed_at if demo else datetime.now(UTC)
     history = AircraftHistory()
     points = [
         aircraft.model_copy(update={"observed_at": now - timedelta(seconds=i * 10)})
         for i in range(80)
     ]
-    history.add(points, now)
+    history.add(points, now, demo)
     service = SimpleNamespace(
         aircraft_history=history,
         snapshot=lambda: SimpleNamespace(
-            source=SimpleNamespace(demo=False), last_success_at=now
+            source=SimpleNamespace(demo=demo),
+            last_success_at=datetime.now(UTC),
+            objects=points,
         ),
     )
     monkeypatch.setattr(intelligence, "resolve", lambda *args: service)
     response = client.get("/api/v1/intelligence/aircraft/test/abc123/trail")
     assert response.status_code == 200
     data = response.json()
-    assert data["kind"] == "observed"
+    assert data["kind"] == ("synthetic" if demo else "observed")
     assert len(data["points"]) == 60
     assert data["points"] == sorted(data["points"], key=lambda p: p["observed_at"])
     assert (
