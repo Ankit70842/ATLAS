@@ -6,7 +6,8 @@ Offline disables remote imagery and terrain while retaining the camera. The clea
 ZIP has no ion token. Settings > Configure high-resolution imagery accepts your
 own public read-only ion token at runtime, without Node or rebuilding. It lasts
 only until this tab reloads/closes. See [Step 19 setup and visual verification
-status](STEP19-REVIEW.md). No worldwide building-detail success is claimed yet.
+status](STEP19-REVIEW.md). Real building detail is verified in Zurich, Dallas and
+Delhi; coverage and native detail vary elsewhere.
 
 ATLAS displays a Cesium Earth with aircraft, calculated satellite predictions,
 vessels, model weather and earthquakes, plus local search, Inspector, a shared

@@ -1920,3 +1920,64 @@ match the native-tested extraction, CRC/all manifest hashes/deterministic repeat
 and documentation links passed. Owned Chrome contexts and three owned QA servers
 closed; no listeners remained on 5173/8001/8002. Final archive SHA256 is in its
 sidecar. Step 19 remains visually incomplete pending the user's local token.
+
+## Step 19 - Verified high-resolution satellite/aerial imagery (2026-11-17)
+
+Completed Step 19 in the documented supported-location scope after the user
+supplied their own local public read-only ion token. The preparation entry above
+is historical; visual acceptance is now established with actual imagery. No
+uniform worldwide building-level resolution, live imagery or 3D building claim.
+No next milestone, push, tag or publication.
+
+- Real Bing Aerial through the official ion asset-2 endpoint visibly improves
+  matched Zurich, Dallas and Delhi city/neighborhood views over EOX. At 1.5 km,
+  individual roofs, roads, station/bridge geometry and parking layouts are clear.
+  Actual 150 m EOX/ion pairs also saved at identical settled numeric camera poses.
+  Zurich/Dallas show vehicle/roof detail; Delhi is softer at extreme close zoom.
+  Copyright years/tile levels do not establish native ground resolution or dates.
+- Found and fixed an actual close-camera preservation bug: choosing a coarse map
+  while at 150 m let Cesium's collision floor push the camera out to 1.5 km.
+  The floor now preserves an existing close camera and rises as the user zooms
+  out. North-up retains close altitude. Initial mislabeled maximum samples were
+  excluded and replaced with genuine 150 m evidence; no hidden app QA globals.
+- Real service metadata/imagery/terrain tile HTTP 200 responses, retained Bing
+  logo/ion/supplier credits, all four HD viewport sizes, repeated EOX/ion switches,
+  rapid zoom, one canvas, and World Terrain on/off passed. Blocked terrain metadata
+  restores ellipsoid without replacing aerial imagery or moving the camera;
+  blocked Bing tiles use local fallback. Offline schedules no new online imagery
+  or terrain requests. Fault injection is distinct from real authenticated access.
+- Final extracted build's existing feature regression passed both with local
+  imagery and with real ion/terrain enabled before populated Demo flows: five
+  synthetic layers, picking/Inspectors, timeline, bookmarks, synthetic exports,
+  keyboard focus, all four sizes and Offline. No normal-flow console/page errors.
+  No precise vertical-datum agreement or real-time observation accuracy claim.
+- Final full frontend lint/typecheck/format/build and **206 tests / 36 files**
+  passed. Backend remains unchanged from the prior full Ruff/format and
+  **252 passed / 2 expected skips** in this milestone. New rebuilt ZIP native
+  tests **16/16** passed after the camera fix, including fresh extraction, all
+  19 offline wheels, Setup/Start, production assets, graceful shutdown/free port.
+  Existing Cesium large-chunk and upstream backend deprecation warnings remain.
+- Authenticated matrix has 32 accepted samples across global/continental/city/
+  neighborhood scales and six corrected maximum-close samples. Ion switch-to-
+  settled 634-11,583 ms includes UI/wait overhead; first Delhi detail load was
+  slow, near the timeout. Real 150 m ion switches 795/825/1,222 ms. No claim that
+  HD imagery is faster than coarse imagery. Final populated scheduling med/p95/max
+  local 7.0/14.0/21.4 ms, ion+terrain 6.9/13.9/20.8 ms; uncontrolled warm-cache
+  runs, not draw FPS or a causal performance improvement.
+- docs/STEP19-REVIEW.md records the exact reference source files, Esri entitlement
+  decision, ion/MapTiler eligibility/limits, matched screenshots, reproducible QA,
+  measurements and known limits. README/preview/release/provider notices updated.
+  Windows ZIP/checksum refreshed with attributed review screenshots and no token,
+  raw provider tiles, credential file, environment or observation caches.
+- Application fix/real-imagery QA commit: c2a0a55 (following preparation commits
+  45fc2ed and df8cc83). Final documentation/evidence commit is in the completion
+  response. All owned browser contexts and three owned QA servers are closed;
+  no listener remains on 5173/8001/8002. User's token stays only in the ignored
+  local QA file; tab credentials are cleared on close/reload. No token was printed.
+
+Limits: variable source resolution/coverage/vintage, slower cold detailed loading,
+account eligibility/quotas, per-tab token re-entry, unmeasured long-duration GPU/
+memory/high-density and precise altitude-datum agreement; no physical-device,
+cross-browser, screen-reader or remote-CI evidence. Source detail outside tested
+cities needs its own visual check. Project public-redistribution license remains
+an owner decision. Step 19 stops here; no Step 20 authorization is inferred.

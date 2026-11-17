@@ -1,13 +1,14 @@
 # ATLAS
 
-## v0.2.0 Windows Local Preview (Step 19 preparation)
+## v0.2.0 Windows Local Preview (Step 19)
 
-Step 19 prepares optional **Bing Maps Aerial through Cesium ion** with a
-runtime, tab-only public-token configuration in Settings. No token goes into
-Git, browser storage or the ZIP. **Building-level visual improvement is pending
-an authorized token and matched real imagery verification; Step 19 is not
-visually complete.** Existing global/offline imagery, camera and minimalist UI
-remain. See the [Step 19 review and setup](docs/STEP19-REVIEW.md).
+Step 19 enables optional **Bing Maps Aerial through Cesium ion** using your own
+runtime, tab-only public read-only token in Settings. Matched real ATLAS images
+show substantially sharper buildings and roads in Zurich, Dallas and Delhi.
+Resolution/vintage vary; worldwide uniform building detail is not claimed.
+Existing global/offline imagery, minimalist UI and camera are preserved, including
+close-camera switching. No token enters Git, browser storage or the Windows ZIP.
+See the [Step 19 comparison, setup and verification](docs/STEP19-REVIEW.md).
 
 ### Previous Step 18 delivery
 
@@ -148,7 +149,7 @@ reload. Forget token releases the active online layer. Existing basemap preferen
 persist without credentials. `VITE_CESIUM_ION_TOKEN` is no longer read, and no
 personal token-enabled build is needed. Terrain uses the same session token with
 asset 1 authorization. [Account eligibility, origin restrictions, quotas,
-fallbacks and unverified visual limits](docs/STEP19-REVIEW.md) apply. This is
+fallbacks, verified comparisons and remaining limits](docs/STEP19-REVIEW.md) apply. This is
 historical aerial/satellite imagery with varying coverage, not live imagery or
 3D buildings. The default remains bundled NASA, preserving existing choices.
 

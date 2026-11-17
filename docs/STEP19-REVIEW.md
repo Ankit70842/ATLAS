@@ -1,18 +1,20 @@
-﻿# Step 19 - High-resolution imagery preparation (2026-11-17)
+# Step 19 - Verified high-resolution imagery (2026-11-17)
 
-**Status: integration/configuration prepared; visual acceptance PENDING.** The
-user selected worldwide imagery through an eligible personal Cesium ion account
-rather than regional-only public aerial coverage. No valid token has been supplied
-during this verification. No authenticated ion success, HD after screenshots,
-worldwide building-level detail or completed Step 19 is claimed. Stop at Step 19.
+**Status: completed in the verified supported-location scope.** The user's local
+public read-only ion token successfully loaded real Bing Maps Aerial and World
+Terrain. Matched ATLAS screenshots show substantially sharper roads/buildings in
+Zurich, Dallas and Delhi. Detail and vintage vary globally; this does **not** claim
+worldwide uniform building-level resolution. The token is excluded from Git,
+logs, browser storage, built assets and the Windows ZIP. Stop after Step 19.
 
 ## Provider decision and legitimate access
 
-Selected **Bing Maps Aerial through Cesium ion, asset 2**, initially, because ATLAS
+Selected **Bing Maps Aerial through Cesium ion, asset 2**, because ATLAS
 already uses Cesium and optional ion terrain. This is a historical aerial/satellite
 mosaic with geographically varying detail, vintage and coverage. It is not live
 imagery or 3D buildings. A successful metadata request or tile response would not
-by itself prove building-level detail. Test actual cities before accepting it.
+by itself prove building-level detail. Actual matched city views below provide
+the visual acceptance evidence, independently of metadata/HTTP success.
 
 Current official [ion plans](https://cesium.com/platform/cesium-ion/pricing/)
 allow eligible personal/non-commercial individual projects and evaluation under
@@ -170,58 +172,100 @@ unit tests or mocked failure verification.
   oversample coarse imagery or use parent tiles. Provider missing-tile handling
   cannot manufacture detail; acceptance must inspect each supported location.
 - Terrain remains independent with ellipsoid fallback. Unit lifecycle tests pass;
-  real authenticated terrain, marker placement over it, rapid HD zoom, repeated
-  HD switching, GPU cost and long-duration behavior remain pending credentials.
+  authenticated terrain metadata/tiles, terrain on/off, rapid HD zoom and repeated
+  HD switches now passed in the actual extracted preview. Marker altitude code is
+  unchanged (absolute aircraft/satellite heights, surface clamping); precise
+  terrain/source vertical-datum agreement remains unverified. GPU costs and
+  long-duration high-density behavior remain outside measured evidence.
 
 ## Actual visual evidence and measurements
 
-[Recorded baseline measurements](STEP19-MEASUREMENTS.json) contain 24 provider/scale
-samples in running ATLAS, installed Chrome, 1366x768, Demo with all data layers off.
-They compare NASA, Natural Earth, OSM and EOX at global, continental and Zurich
-city/neighborhood scales; NASA/EOX additionally at Dallas and Delhi. Search puts
-city cameras at 30 km, north/down; seven zoom steps reach 1.5 km. Each provider
-switch asserts exact unchanged numeric latitude/longitude/altitude/heading via the
-dev telemetry store. No camera/Viewer instrumentation was added to production.
+**The image detail is visibly better.** The same 1.5 km cameras that previously
+showed blurred EOX blocks now resolve individual buildings, roads, bridges and
+rail infrastructure. These are actual ATLAS Chrome screenshots of real service
+tiles, not demo imagery, reference-project captures or enhanced/generated images.
 
-Matched close-up **baselines only**, all at 1.5 km and identical camera pose within
-each location:
-
-| Location | NASA | EOX Sentinel-2 | Observation |
+| Location, 1.5 km camera height | Before: EOX Sentinel-2 | After: Bing Aerial through ion | Visible difference |
 | --- | --- | --- | --- |
-| Zurich 47.3769, 8.5417 | [NASA](screenshots/step19-zurich-neighborhood-blue-marble.png) | [EOX](screenshots/step19-zurich-neighborhood-sentinel.png) | Coarse NASA; EOX has urban pattern but blurred roofs/roads. |
-| Dallas 32.7767, -96.7970 | [NASA](screenshots/step19-dallas-neighborhood-blue-marble.png) | [EOX](screenshots/step19-dallas-neighborhood-sentinel.png) | EOX downtown blocks visible; building detail remains soft. |
-| Delhi 28.6139, 77.2090 | [NASA](screenshots/step19-delhi-neighborhood-blue-marble.png) | [EOX](screenshots/step19-delhi-neighborhood-sentinel.png) | EOX geography visible; not building-level image sharpness. |
+| Zurich 47.3769, 8.5417 | [Before](screenshots/step19-zurich-neighborhood-sentinel.png) | [After](screenshots/step19-zurich-neighborhood-ion.png) | Roof outlines, station tracks, bridges and street alignments become distinct. |
+| Dallas 32.7767, -96.7970 | [Before](screenshots/step19-dallas-neighborhood-sentinel.png) | [After](screenshots/step19-dallas-neighborhood-ion.png) | Individual roofs, parking layouts, road lanes and vehicles replace blurred city blocks. |
+| Delhi 28.6139, 77.2090 | [Before](screenshots/step19-delhi-neighborhood-sentinel.png) | [After](screenshots/step19-delhi-neighborhood-ion.png) | Building complexes, road geometry and landscaped areas become recognizable. |
 
-[Zurich OSM](screenshots/step19-zurich-neighborhood-osm.png) resolves drawn roads
-and building footprints but is a cartographic map, not an imagery improvement.
-[Natural Earth](screenshots/step19-zurich-neighborhood-offline.png) is local coarse
-reference geography. EOX [global](screenshots/step19-earth-global-sentinel.png) and
-[continental](screenshots/step19-earth-continental-sentinel.png) remain useful.
-EOX is approximately 10 m historical Sentinel imagery; NASA is one 2048x1024
-composite, Natural Earth levels 0-2. Neither close-up interpolation nor more
-rendering pixels can create source detail.
+Genuine matched **150 m** inspection views after fixing close-camera preservation:
 
-**No ion after images yet.** Maximum-useful-HD-zoom, identical-location HD
-comparisons and actual building recognition are pending. The screenshot pairs
-above compare existing providers only and are not Step 19 visual success.
+| Location | EOX at 150 m | Bing at 150 m | Practical limit |
+| --- | --- | --- | --- |
+| Zurich | [Before](screenshots/step19-zurich-maximum-sentinel.png) | [After](screenshots/step19-zurich-maximum-ion.png) | Roads, tram tracks and vehicles visible; interpolation still apparent at extreme close-up. |
+| Dallas | [Before](screenshots/step19-dallas-maximum-sentinel.png) | [After](screenshots/step19-dallas-maximum-ion.png) | Roof equipment, parked vehicles and plaza details visible. |
+| Delhi | [Before](screenshots/step19-delhi-maximum-sentinel.png) | [After](screenshots/step19-delhi-maximum-ion.png) | Clearly better than EOX, but softer at 150 m; zoom out for a sharper overall view. |
 
-UI switch-to-settled times (includes modal interaction and 250 ms settling wait,
-not pure network latency, cold cache or a benchmark): Natural Earth 435-454 ms,
-OSM 451-592 ms, EOX 436-1,989 ms in this single run. NASA had a 12-second false
-readiness timeout in the Dallas city sample, now covered by a cached-completion
-regression; that original sample remains recorded honestly as fallback. There is
-no measured ion load speed, rendering FPS/GPU improvement or causal performance
-speedup claim. Initial baseline harness ended on a collapsed Forget disclosure;
-the corrected targeted workflow pass is recorded separately, without claiming
-that initial harness completed all checks.
+150 m is the navigation floor, **not a universal useful/native resolution**.
+Native ground sample distance and capture dates are not established by these
+screenshots, tile levels or copyright years. Building recognition is verified in
+these supported views only. No 3D buildings or live/current imagery claim.
+
+[Measurement records](STEP19-MEASUREMENTS.json) retain the original 24-sample
+baseline and 32 valid authenticated provider/scale samples, plus six final matched
+150 m samples. The first authenticated harness mislabeled three 1.5 km pairs as
+maximum because a coarse basemap's collision floor pushed the camera outward.
+Those six invalid maximum samples are explicitly excluded from accepted evidence.
+The fix preserves an existing closer camera when changing basemaps and raises its
+control floor as the user zooms out. North-up also preserves a close altitude.
+
+The three-city 150 m comparison asserts identical numeric latitude, longitude,
+altitude and heading after full loading/telemetry settlement. The search camera
+is north-up, straight down (-90 degree pitch); no angle controls are used between
+paired shots. At 1.5 km, comparisons come from the same stationary camera in one
+session. The original 100 ms camera check missed the delayed collision clamp;
+the corrected check waits for settlement. No diagnostic globals are shipped.
+
+| Mode | Visual quality / availability | Measured switch-to-settled range |
+| --- | --- | --- |
+| NASA Blue Marble | Bundled 2048x1024 composite; global context, no city detail | 428-491 ms (8 samples) |
+| Natural Earth | Bundled levels 0-2; offline geography, no close detail | 426-440 ms (4 samples) |
+| OSM Streets | Drawn roads/building footprints, not satellite/aerial image detail | 438-973 ms (4 samples) |
+| EOX Sentinel-2 | Roughly 10 m historical global mosaic; blurred at close zoom | 759-1,825 ms (8 samples) |
+| Bing Aerial via ion | Real detailed imagery in all three tested cities; coverage/vintage/resolution vary | 634-11,583 ms (8 city/global/continental/neighborhood samples) |
+
+These single-run times include modal interaction and settling waits. They are
+not pure network latency, cold-cache benchmarks or proof of a rendering speedup.
+Delhi's first neighborhood load took 11.6 seconds, near the 12-second deadline;
+subsequent loads were faster. High detail costs network/decoding time; no claim
+that it is faster than coarse imagery. Final 150 m ion switches took 795/825/1,222
+ms in Zurich/Dallas/Delhi; their paired EOX switches took 1,169/942/800 ms.
+
+The authenticated matrix includes real global/continental/city/neighborhood
+views: [Bing orbit](screenshots/step19-earth-global-ion.png),
+[Bing continental](screenshots/step19-earth-continental-ion.png),
+[EOX orbit](screenshots/step19-earth-global-sentinel.png),
+[EOX continental](screenshots/step19-earth-continental-sentinel.png).
+[Zurich OSM](screenshots/step19-zurich-neighborhood-osm.png) is a cartographic
+comparison; [NASA](screenshots/step19-zurich-neighborhood-blue-marble.png) and
+[Natural Earth](screenshots/step19-zurich-neighborhood-offline.png) remain coarse.
+
+Real HD views passed at [1920x1080](screenshots/step19-hd-1920.png),
+[1366x768](screenshots/step19-hd-1366.png),
+[1280x800](screenshots/step19-hd-1280.png) and
+[390x844](screenshots/step19-hd-390.png), without overflow. Required ion account
+credit stays visible; [Data attribution](screenshots/step19-hd-attribution.png)
+retains the Bing logo and Microsoft, Maxar, CNES/Airbus and Mapbox credits from the
+actual displayed tiles. Their copyright year does not establish image vintage.
+[World Terrain enabled](screenshots/step19-terrain.png) uses real asset-1 metadata
+and successful terrain tile responses. Terrain is independent of aerial imagery.
+
+The additional authenticated browser harness is `scripts/verify-step19-hd.cjs`.
+`ATLAS_QA_PHASE=packaged` skips previously accepted 150 m captures while checking
+production imagery, four sizes, attribution, repeated switching, rapid zoom,
+terrain and blocked-tile/Offline fallback. Credentials are read only from the
+ignored file and redacted from error/URL evidence. One initial harness used an
+incorrect North-up label; another assertion had an encoding error in its expected
+terrain text. Corrected targeted checks passed; neither was an app terrain failure.
 
 ## Verification and delivery
 
-- Full frontend lint/typecheck/format checks, **203 tests / 36 files**, and build
-  passed. Subsequent error-guidance/cached-readiness regressions passed with the
-  affected imagery/configuration suite (19 tests); 205 unique tests overall.
-  Final static checks/build passed after the changes. Existing >500 kB Cesium
-  warning remains; no dependency changes.
+- Final frontend lint/typecheck/format checks, **206 tests / 36 files**, and
+  production build passed after the real-browser camera fix. Existing >500 kB
+  Cesium warning remains; no dependency changes.
 - Backend Ruff lint/format and **252 passed, 2 skipped**. Existing Windows symlink
   privilege and opt-in native release skips; two existing upstream deprecations.
 - Chrome configuration workflow at **1920x1080, 1366x768, 1280x800, 390x844**:
@@ -247,9 +291,20 @@ that initial harness completed all checks.
   Expected injected failures remain separate from zero normal-flow console errors.
   Repeating only the affected Dallas city EOX/NASA switch twice confirmed the
   cached-completion fix in the final production build, without another timeout.
-- Packaged controls ready **1,315 ms**, NASA response complete **2,233 ms**;
-  populated Demo camera scheduling median/p95/max **7.0/13.9/20.8 ms**, 296 samples.
-  Scheduling intervals are not draw FPS or a matched performance improvement.
+- The populated five-layer Demo regression additionally passed with real ion
+  imagery and World Terrain enabled before exercising aircraft/satellite/quake
+  picking, Inspectors, timeline, bookmarks/exports, four sizes and Offline. Demo
+  positions remain explicitly synthetic; this verifies rendering integration,
+  not source observation accuracy. Zero normal-flow console/page errors.
+- Final production local-imagery regression: controls ready **317 ms**, NASA
+  response complete **860 ms**; populated Demo camera scheduling median/p95/max
+  **7.0/14.0/21.4 ms**, 283 samples. With ion/terrain enabled, scheduling was
+  **6.9/13.9/20.8 ms**, 291 samples. Runs include warm machine/browser caches and
+  are not controlled comparisons or draw FPS; no causal speedup is claimed.
+- Real asset-2 metadata/Bing tile and asset-1 metadata/terrain tile responses were
+  HTTP 200. Blocked terrain metadata restored the ellipsoid while aerial imagery
+  and camera stayed intact. Blocked Bing tiles fell back to local imagery. These
+  outages are injected failures, separately recorded from successful real access.
 - Updated archive: `dist/ATLAS-v0.2.0-Windows-Local-Preview.zip` and checksum sidecar.
   Documentation/measurements were refreshed after native QA; exact packaged runtime
   equality with the native-tested extraction (406 runtime/wheel files) and
@@ -257,10 +312,14 @@ that initial harness completed all checks.
   all three QA servers are closed; ports 5173/8001/8002 have no listener.
   No push, tag, publication or next milestone.
 
-Remaining acceptance work: supply an eligible restricted local token, verify
-Bing metadata/actual tiles/credits in ATLAS, capture matched HD after views in
-Zurich, Dallas and Delhi (without assuming all have fine detail), assess maximum
-useful zoom, compare speed/request counts and terrain on/off, rapid zoom and
-repeated switches. If image detail is still insufficient, investigate an eligible
-MapTiler account or other properly authorized global provider instead of declaring
-success. No token has been fabricated, borrowed or extracted from another app.
+Known limits: coverage, acquisition dates and native resolution vary; the
+three-city evidence does not prove worldwide building detail. Delhi is softer at
+150 m, and the first detailed load was slow. User eligibility/quotas and service
+availability still apply. No private token is embedded or stored; runtime entry
+must be repeated after reload. Exact vertical-datum agreement, long-duration
+high-density/GPU/memory behavior, physical mobile, cross-browser, screen-reader
+and remote-CI evidence remain unverified. Account-free installs retain local NASA
+and optional EOX; the ZIP does not gain HD without the recipient's eligible token.
+If another location is still coarse, its source imagery may be the limitation;
+an authorized alternative can be evaluated for that location without claiming
+uniform resolution. No borrowed credentials, tiles or default shared token used.

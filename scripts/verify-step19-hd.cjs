@@ -279,7 +279,10 @@ const redact = (v) =>
         (await status()).includes("elevation"),
       "authenticated World Terrain initialization succeeds",
     );
-    assert(!(await status()).includes('Loading'), 'terrain and imagery queues settled');
+    assert(
+      !(await status()).includes("Loading"),
+      "terrain and imagery queues settled",
+    );
     assert(
       JSON.stringify(await camera()) === JSON.stringify(beforeTerrain),
       "terrain toggle preserves 30 km camera",
@@ -297,6 +300,35 @@ const redact = (v) =>
     report.checks.push(
       "Real asset-1 World Terrain initialization and terrain off preserve camera.",
     );
+    expected = true;
+    await p.route("**/layer.json*", (r) => r.abort());
+    await settings();
+    await p.locator("#terrain-preference").check();
+    await p.keyboard.press("Escape");
+    await p.waitForFunction(() => {
+      const s = document.querySelector(
+        '[aria-label="Basemap status"]',
+      ).textContent;
+      return (
+        s.includes("Terrain unavailable") || s.includes("Terrain timed out")
+      );
+    });
+    assert(
+      (await status()).includes("Cesium ion"),
+      "terrain outage leaves aerial imagery active",
+    );
+    assert(
+      JSON.stringify(await camera()) === JSON.stringify(beforeTerrain),
+      "terrain outage preserves camera",
+    );
+    report.terrainFailure = { simulated: true, status: await status() };
+    report.checks.push(
+      "Blocked terrain metadata restores ellipsoid while aerial imagery remains active.",
+    );
+    await settings();
+    await p.locator("#terrain-preference").uncheck();
+    await p.keyboard.press("Escape");
+    await p.unroute("**/layer.json*");
     // Failure comes from an actual selected layer, not invented successful imagery.
     expected = true;
     await p.route(/https:\/\/[^/]*virtualearth\.net\/.*\/tiles\//, (r) =>
