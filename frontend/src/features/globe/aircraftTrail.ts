@@ -15,7 +15,9 @@ export function recordedSegments(points: IntelligenceObject[]) {
     if (
       !last ||
       gap <= 0 ||
-      gap > 240 ||
+      // Four-minute regional polling includes provider/network latency.
+      // Never bridge a five-minute outage, an implausible jump or the dateline.
+      gap >= 300 ||
       Math.abs(point.longitude - last.longitude) > 180 ||
       Cartesian3.distance(
         Cartesian3.fromDegrees(point.longitude, point.latitude),

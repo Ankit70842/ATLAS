@@ -25,6 +25,11 @@ it('uses only bounded recorded segments and clears only its own geometry', () =>
       { ...points[1], longitude: -179.99 },
     ]),
   ).toEqual([])
+  const delayed = [
+    points[0],
+    { ...points[1], observed_at: new Date(at + 277004).toISOString() },
+  ]
+  expect(recordedSegments(delayed)).toEqual([delayed])
   const entities = new EntityCollection()
   entities.add({ id: 'bookmark' })
   const layer = createAircraftTrail(entities, vi.fn())
