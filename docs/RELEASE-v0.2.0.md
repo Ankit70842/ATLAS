@@ -139,3 +139,15 @@ remote CI, authenticated OpenSky/ion or public-release verification is implied.
 - Deep extraction paths can exceed this Windows machine's legacy path-length
   limit during Python ensurepip. Use a short writable extraction path; spaces are
   supported. System settings are unchanged.
+
+
+### Step 21 aircraft coverage update
+
+Aircraft navigation now proposes one settled camera region; **Refresh Region**
+queries it explicitly. Regional caches cannot return a different region's
+observations during cooldown. Pinned four-minute polling preserves follow,
+recorded trails tolerate normal polling latency, and persistent per-user quota
+accounting/backoff respects the limited keyless provider. Coverage, source,
+count, bounds, freshness and wait/rate-limit status remain in the layer manager.
+Real London/Delhi/Dallas positioning and the fresh Windows ZIP are verified;
+see [Step 21 review](STEP21-REVIEW.md) for counts, screenshots and limits.

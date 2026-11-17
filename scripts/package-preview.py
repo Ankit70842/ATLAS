@@ -23,6 +23,9 @@ REQUIRED_RELEASE_FILES = (
     "backend/app/local_access.py",
     "backend/app/api/local_ion.py",
     "backend/app/intelligence/satellite-demo.json",
+    "backend/app/intelligence/aircraft_regions.py",
+    "backend/app/intelligence/aircraft_quota.py",
+    "backend/app/intelligence/adsblol.py",
     "frontend/dist/index.html",
     "frontend/dist/imagery/blue-marble.png",
     "frontend/dist/cesium/LICENSE.md",
@@ -75,6 +78,9 @@ def collect_files(root: Path) -> dict[str, bytes]:
         "docs/STEP18-MEASUREMENTS.json",
         "docs/STEP19-REVIEW.md",
         "docs/STEP19-MEASUREMENTS.json",
+        "docs/STEP21-DIAGNOSIS.md",
+        "docs/STEP21-REVIEW.md",
+        "docs/STEP21-MEASUREMENTS.json",
         "docs/STEP20-REVIEW.md",
         "docs/STEP20-MEASUREMENTS.json",
         "docs/SIMPLIFICATION-REVIEW.md",
@@ -94,6 +100,8 @@ def collect_files(root: Path) -> dict[str, bytes]:
         files[path.relative_to(root).as_posix()] = path.read_bytes()
     for path in sorted((root / "docs/screenshots").glob("step19-*.png")):
         files[path.relative_to(root).as_posix()] = path.read_bytes()
+    for path in sorted((root / "docs/screenshots").glob("step21-*.png")):
+        files[path.relative_to(root).as_posix()] = path.read_bytes()
     for path in sorted((root / "docs/screenshots").glob("step20-*.png")):
         files[path.relative_to(root).as_posix()] = path.read_bytes()
     for path in sorted((root / "docs/screenshots").glob("simplification-*.png")):
@@ -101,7 +109,9 @@ def collect_files(root: Path) -> dict[str, bytes]:
     for path in sorted((root / "docs/screenshots").glob("ion-persistence-*.png")):
         files[path.relative_to(root).as_posix()] = path.read_bytes()
     # Include actual dependency license texts, with package metadata identifying them.
-    files["README.md"] = files["docs/LOCAL-PREVIEW.md"]
+    files["README.md"] = files["docs/LOCAL-PREVIEW.md"].replace(
+        b"(STEP21-REVIEW.md)", b"(docs/STEP21-REVIEW.md)"
+    )
     files["docs/PROJECT-README.md"] = (root / "README.md").read_bytes()
     modules = root / "frontend/node_modules"
     pending = ["cesium", "react", "react-dom"]

@@ -4,6 +4,13 @@ The current application has four layers: aircraft, satellites, earthquakes and
 weather. Ships/Vessels are removed; AIS code remains isolated and disabled for
 future use. Old AIS settings do not activate it. Step 21 has not started.
 
+Step 21 adds camera-region aircraft selection: open Layers after navigation,
+then use **Refresh Region**. Coverage is one four-by-four-degree box, not global.
+The chosen region stays pinned during follow, polls every four minutes, and
+honors a shared three-minute minimum and persistent local daily budget. New
+regions can remain empty during cooldown; provider coverage may legitimately
+contain zero observations. See [Step 21 review](STEP21-REVIEW.md).
+
 Step 20 adds compact aircraft/satellite Follow controls, selected-only recorded
 trails and SGP4 altitude orbits. Search loaded callsigns/ICAO24 and names/NORAD IDs.
 Exit or manual camera movement restores navigation without resetting the view.

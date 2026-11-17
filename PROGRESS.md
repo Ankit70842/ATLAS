@@ -2156,3 +2156,74 @@ included in Git or the clean Windows archive. Stop at this follow-up.
   Current process-local history disappears on restart, limiting existing trails,
   timeline and investigations. No implementation of that recommendation included.
   No push, tag or publication.
+
+
+## Step 21 - Aircraft coverage and positioning (completed 2026-11-17)
+
+- Diagnosed the apparent cluster before changing behavior: fixed initial Home
+  focus at 47 N, 8 E, regional 180-NM request clipped to a four-degree box,
+  shown at global zoom. Position order/feet conversion were already correct;
+  there is no aircraft clustering layer. OpenSky/adsb.lol are primary/fallback,
+  not merged. The genuine bug was one shared snapshot returning previous-region
+  objects during cooldown; camera timers could also fire during follow/slow drags.
+- Added settled, debounced viewport-center candidates with explicit Refresh Region,
+  pole/dateline guards and no invented sky focus. Global zoom never scans many
+  regions. The committed box stays pinned during follow and polls every four
+  minutes; manual motion pauses loads. Same-region selection persists; leaving
+  coverage/expiry stops follow honestly. Old region markers clear on a switch.
+- Eight bounded region snapshots, serialized provider/deduplication and shared
+  history preserve provenance. A new uncached region during cooldown is empty
+  with a wait message. Compact layer-row bounds, count, source, last success,
+  quota/backoff and stale/rate-limit states distinguish regional coverage.
+- Reviewed official adsb.lol 500/day/IP access/ODbL terms and 250-NM schema maximum,
+  and OpenSky OAuth/area-credit limits. Persisted per-user SQLite reservations cap
+  local requests at 480/day UTC across processes/restarts, share a three-minute
+  minimum, fail closed and persist 429 Retry-After (seconds/HTTP date). Other
+  apps sharing the IP remain outside local accounting. No new dependencies,
+  credentials, endpoint rotation, default-port or system-setting changes.
+- Real queries: London 51 N/0 E returned 274 raw / 150 displayed; Delhi 29 N/77 E
+  20 / 16; Dallas 33 N/-97 E 525 / 326. Every displayed identity/coordinate and
+  altitude matched raw provider data and rendered Cesium positions; all were
+  geographically distinct, max numeric horizontal error below 2.2e-14 degrees.
+  Switching regions removed previous markers; cooldown did not mislabel old data.
+- Real a1427f follow stayed selected across source observations 277.004 seconds
+  apart, retained two real samples and kept polling pinned to Dallas. Found the
+  old four-minute trail gap cutoff incompatible with polling latency; extended
+  recorded-segment tolerance below five minutes, preserving jump/dateline/outage
+  guards. Actual retained points rendered as a two-vertex trail. No extrapolation.
+- Full frontend lint/typecheck/format/build and 228 tests/44 files passed; final
+  trail correction passed all 27 affected tracking tests plus lint/build/format.
+  Backend full Ruff/format and 290 passed/2 opt-in skips; region/provider regressions
+  passed after metadata clarification. Expanded ZIP guards/native suite 22/22
+  passed from the final trail-fix runtime, with new fresh extraction, all 19 offline
+  wheels, Setup/Start, assets, graceful Ctrl+Break shutdown and port release.
+  Existing Cesium chunk and two backend deprecation warnings remain.
+- Chromium checked all four viewports, focus, overflow, dragging, antimeridian,
+  extreme global zoom and looking into space. Development/extracted-production
+  Demo regressions cover aircraft/satellite follow, orbits, weather/earthquakes,
+  search/bookmarks, analytics, timeline and modes. Production synthetic CSV and
+  GeoJSON downloads passed. Live controls used cache-only responses to conserve
+  quota; real-provider checks are recorded separately. No normal-flow page errors.
+- Saved DPAPI HD configuration and terrain survived refresh: development 116 aerial
+  / 104 terrain responses; final fresh-extracted app automatically used preserved
+  port 8002 and returned 100 aerial / 104 terrain responses. Tracking layers were
+  disabled for HD per existing imagery terms; token/settings stayed intact.
+- Instrumented updated app made five successful observation GETs, plus one direct
+  diagnostic and two normally spaced unchanged-app baseline captures (eight
+  total). No live 429; quota exhaustion, restart, date/seconds Retry-After and
+  fail-closed behavior are mocked tests. Before/after screenshots and aggregate
+  evidence are in docs/STEP21-REVIEW.md and STEP21-MEASUREMENTS.json. No raw feeds,
+  credentials, quota ledger or user configuration enter Git/ZIP. QA globals are
+  test-browser injections and never enter frontend bundles.
+- Windows ZIP/checksum rebuilt at the existing dist path; final evidence-only
+  serialization preserves 409 native-tested runtime/wheel members. Implementation
+  commits 8cfde8f and 219ed7d; final evidence/package commit is in the completion
+  response. All owned browsers/servers closed; no listeners on 5173/8001/8002 or
+  temporary 8004/8005. No push, tag, publication or next milestone.
+
+Limits: regional volunteer coverage, fixed cell/500-object cap, shared-IP quotas,
+process-local history, session-local chosen region and no aircraft chasing outside
+it; OpenSky successful live access and real weather were unconfigured. Existing
+satellite prediction/freshness, imagery rights and redistribution-license limits
+remain. No physical-device/cross-browser, remote-CI or long-duration GPU claim.
+Stopped after Step 21.

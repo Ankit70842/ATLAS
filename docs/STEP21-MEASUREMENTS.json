@@ -1,0 +1,797 @@
+{
+  "completedDate": "2026-11-17",
+  "regions": [
+    {
+      "name": "london",
+      "lat": 51,
+      "lon": 0,
+      "radiusNm": 180,
+      "bounds": {
+        "south": 49,
+        "north": 53,
+        "west": -2,
+        "east": 2,
+        "radius_nm": 180,
+        "retry_after_seconds": 178,
+        "requests_today": 2,
+        "daily_budget": 480
+      },
+      "source": {
+        "id": "adsblol",
+        "demo": false,
+        "status": "ready",
+        "error": null,
+        "rejected_records": 0,
+        "coverage": "adsb.lol contributors (ODbL 1.0); bounded region {\"south\":49.0,\"west\":-2.0,\"north\":53.0,\"east\":2.0}; not worldwide coverage."
+      },
+      "lastSuccess": "2026-11-17T17:08:54.226958Z",
+      "observations": 150,
+      "rawCount": 274,
+      "distinctPositions": 150,
+      "maxCoordinateErrorDegrees": 1.4210854715202004e-14,
+      "rendered": 150
+    },
+    {
+      "name": "delhi",
+      "lat": 29,
+      "lon": 77,
+      "radiusNm": 180,
+      "bounds": {
+        "south": 27,
+        "north": 31,
+        "west": 75,
+        "east": 79,
+        "radius_nm": 180,
+        "retry_after_seconds": 0,
+        "requests_today": 3,
+        "daily_budget": 480
+      },
+      "source": {
+        "id": "adsblol",
+        "demo": false,
+        "status": "ready",
+        "error": null,
+        "rejected_records": 0,
+        "coverage": "adsb.lol contributors (ODbL 1.0); bounded region {\"south\":27.0,\"west\":75.0,\"north\":31.0,\"east\":79.0}; not worldwide coverage."
+      },
+      "lastSuccess": "2026-11-17T17:13:29.344618Z",
+      "observations": 16,
+      "rawCount": 20,
+      "distinctPositions": 16,
+      "maxCoordinateErrorDegrees": 1.0658141036401503e-14,
+      "rendered": 16
+    },
+    {
+      "name": "dallas",
+      "lat": 33,
+      "lon": -97,
+      "radiusNm": 180,
+      "bounds": {
+        "south": 31,
+        "north": 35,
+        "west": -99,
+        "east": -95,
+        "radius_nm": 180,
+        "retry_after_seconds": 178,
+        "requests_today": 4,
+        "daily_budget": 480
+      },
+      "source": {
+        "id": "adsblol",
+        "demo": false,
+        "status": "ready",
+        "error": null,
+        "rejected_records": 0,
+        "coverage": "adsb.lol contributors (ODbL 1.0); bounded region {\"south\":31.0,\"west\":-99.0,\"north\":35.0,\"east\":-95.0}; not worldwide coverage."
+      },
+      "lastSuccess": "2026-11-17T17:16:33.619303Z",
+      "observations": 326,
+      "rawCount": 525,
+      "distinctPositions": 326,
+      "maxCoordinateErrorDegrees": 2.1316282072803006e-14,
+      "rendered": 326
+    }
+  ],
+  "liveFollow": {
+    "identity": "a1427f",
+    "startedAt": "2026-11-17T17:16:32.001000Z",
+    "source": "adsblol",
+    "region": {
+      "lat": 33,
+      "lon": -97
+    },
+    "noCameraRequests": true,
+    "updatedAt": "2026-11-17T17:21:09.005000Z",
+    "status": "following",
+    "trailPoints": 2,
+    "preserved": true,
+    "requestRegions": [
+      {
+        "lat": "33",
+        "lon": "-97"
+      },
+      {
+        "lat": "33",
+        "lon": "-97"
+      }
+    ]
+  },
+  "apiUsage": {
+    "instrumentedAppSuccessfulObservationGets": 5,
+    "directDiagnosticSuccessfulGets": 1,
+    "baselineSuccessfulGets": 2,
+    "knownSuccessfulObservationGets": 8,
+    "requests": [
+      {
+        "url": "https://api.adsb.lol/v2/lat/47.00/lon/8.00/dist/180",
+        "status": 200,
+        "providerTimeUtc": "2026-11-17T17:03:57.011000+00:00",
+        "rawObservations": 220
+      },
+      {
+        "url": "https://api.adsb.lol/v2/lat/51.00/lon/0.00/dist/180",
+        "status": 200,
+        "providerTimeUtc": "2026-11-17T17:08:53.001000+00:00",
+        "rawObservations": 274
+      },
+      {
+        "url": "https://api.adsb.lol/v2/lat/29.00/lon/77.00/dist/180",
+        "status": 200,
+        "providerTimeUtc": "2026-11-17T17:13:27.502000+00:00",
+        "rawObservations": 20
+      },
+      {
+        "url": "https://api.adsb.lol/v2/lat/33.00/lon/-97.00/dist/180",
+        "status": 200,
+        "providerTimeUtc": "2026-11-17T17:16:32.001000+00:00",
+        "rawObservations": 525
+      },
+      {
+        "url": "https://api.adsb.lol/v2/lat/33.00/lon/-97.00/dist/180",
+        "status": 200,
+        "providerTimeUtc": "2026-11-17T17:21:09.501000+00:00",
+        "rawObservations": 567
+      }
+    ],
+    "live429Responses": 0,
+    "dailyLocalBudget": 480,
+    "documentedDailyIpQuota": 500,
+    "minimumIntervalSeconds": 180,
+    "automaticPollingSeconds": 240,
+    "appRequestSpacingMinimumSeconds": 184.499,
+    "notes": "Startup/cooldown/cache POSTs are local API calls, not provider GETs. Earlier sandbox-blocked connections and one schema-path timeout produced no usable data. Official schema obtained from /api/openapi.json. Baseline and diagnostic calls are counted separately from the new per-user ledger. Two baseline captures were spaced over 180 seconds; the first image caught imagery loading, the accepted retake waited for settled imagery. Baseline local refresh POSTs include a cooldown cache response."
+  },
+  "liveControls": {
+    "errors": [],
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "overflow": false,
+        "button": {
+          "x": 105,
+          "y": 346.1875,
+          "width": 109.25,
+          "height": 28
+        }
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "overflow": false,
+        "button": {
+          "x": 105,
+          "y": 346.1875,
+          "width": 109.25,
+          "height": 28
+        }
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false,
+        "button": {
+          "x": 105,
+          "y": 346.1875,
+          "width": 109.25,
+          "height": 28
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false,
+        "button": {
+          "x": 25,
+          "y": 401.90625,
+          "width": 109.25,
+          "height": 28
+        }
+      }
+    ],
+    "checks": [
+      "Drag and settle do not fetch aircraft",
+      "Real Cesium antimeridian center, explicit refresh and empty region status",
+      "Global zoom performs no regional sweep; looking away from Earth disables region choice"
+    ],
+    "cacheOnlyRefresh": true,
+    "success": true
+  },
+  "developmentRegression": {
+    "errors": [],
+    "checks": [
+      {
+        "control": "Aircraft layer",
+        "present": true
+      },
+      {
+        "control": "Satellite layer",
+        "present": true
+      },
+      {
+        "control": "Weather layer",
+        "present": true
+      },
+      {
+        "control": "Earthquake layer",
+        "present": true
+      },
+      "Aircraft search, Inspector, follow and exit",
+      "Satellite search, Inspector, orbit and follow",
+      "Coordinate search and saved bookmark",
+      "Regional analytics has four remaining layers",
+      "Shared timeline, playback and return to current",
+      "Offline/Demo and old preference ignore AIS"
+    ],
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "rows": [
+          {
+            "text": "Aircraft\n4",
+            "top": 202.1875,
+            "bottom": 283.1875
+          },
+          {
+            "text": "Satellites\n1",
+            "top": 283.1875,
+            "bottom": 364.1875
+          },
+          {
+            "text": "Earthquakes\n41",
+            "top": 364.1875,
+            "bottom": 445.1875
+          },
+          {
+            "text": "Weather\n1",
+            "top": 445.1875,
+            "bottom": 526.1875
+          }
+        ],
+        "overflow": false
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "rows": [
+          {
+            "text": "Aircraft\n4",
+            "top": 202.1875,
+            "bottom": 283.1875
+          },
+          {
+            "text": "Satellites\n1",
+            "top": 283.1875,
+            "bottom": 364.1875
+          },
+          {
+            "text": "Earthquakes\n41",
+            "top": 364.1875,
+            "bottom": 445.1875
+          },
+          {
+            "text": "Weather\n1",
+            "top": 445.1875,
+            "bottom": 526.1875
+          }
+        ],
+        "overflow": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "rows": [
+          {
+            "text": "Aircraft\n4",
+            "top": 202.1875,
+            "bottom": 283.1875
+          },
+          {
+            "text": "Satellites\n1",
+            "top": 283.1875,
+            "bottom": 364.1875
+          },
+          {
+            "text": "Earthquakes\n41",
+            "top": 364.1875,
+            "bottom": 445.1875
+          },
+          {
+            "text": "Weather\n1",
+            "top": 445.1875,
+            "bottom": 526.1875
+          }
+        ],
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "rows": [
+          {
+            "text": "Aircraft\n4",
+            "top": 406.90625,
+            "bottom": 487.90625
+          },
+          {
+            "text": "Satellites\n1",
+            "top": 487.90625,
+            "bottom": 568.90625
+          },
+          {
+            "text": "Earthquakes\n41",
+            "top": 568.90625,
+            "bottom": 649.90625
+          },
+          {
+            "text": "Weather\n1",
+            "top": 649.90625,
+            "bottom": 730.90625
+          }
+        ],
+        "overflow": false
+      }
+    ],
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/api/v1/local/ion/status"
+      },
+      {
+        "method": "GET",
+        "path": "/api/health"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/local/ion/status"
+      },
+      {
+        "method": "GET",
+        "path": "/api/health"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/seismic/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/satellites/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/weather/query"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/aircraft/demo-fixture/000001/trail"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/satellites/5/track"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/satellites/5/orbit"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/weather/query"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/satellites/objects"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/timeline/history"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/timeline/satellites"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/seismic/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/satellites/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/refresh"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/seismic/events"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/satellites/objects"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/objects"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/seismic/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/satellites/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/refresh"
+      }
+    ],
+    "analyticsCategories": [
+      "aircraft",
+      "satellite",
+      "seismic",
+      "Weather samples (not events)"
+    ],
+    "success": true
+  },
+  "productionRegression": {
+    "errors": [],
+    "checks": [
+      {
+        "control": "Aircraft layer",
+        "present": true
+      },
+      {
+        "control": "Satellite layer",
+        "present": true
+      },
+      {
+        "control": "Weather layer",
+        "present": true
+      },
+      {
+        "control": "Earthquake layer",
+        "present": true
+      },
+      "Aircraft search, Inspector, follow and exit",
+      "Satellite search, Inspector, orbit and follow",
+      "Coordinate search and saved bookmark",
+      "Regional analytics and CSV/GeoJSON downloads with synthetic sources",
+      "Shared timeline, playback and return to current",
+      "Offline/Demo and old preference ignore AIS"
+    ],
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "rows": [
+          {
+            "text": "Aircraft\n4",
+            "top": 202.1875,
+            "bottom": 283.1875
+          },
+          {
+            "text": "Satellites\n1",
+            "top": 283.1875,
+            "bottom": 364.1875
+          },
+          {
+            "text": "Earthquakes\n41",
+            "top": 364.1875,
+            "bottom": 445.1875
+          },
+          {
+            "text": "Weather\n1",
+            "top": 445.1875,
+            "bottom": 526.1875
+          }
+        ],
+        "overflow": false
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "rows": [
+          {
+            "text": "Aircraft\n4",
+            "top": 202.1875,
+            "bottom": 283.1875
+          },
+          {
+            "text": "Satellites\n1",
+            "top": 283.1875,
+            "bottom": 364.1875
+          },
+          {
+            "text": "Earthquakes\n41",
+            "top": 364.1875,
+            "bottom": 445.1875
+          },
+          {
+            "text": "Weather\n1",
+            "top": 445.1875,
+            "bottom": 526.1875
+          }
+        ],
+        "overflow": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "rows": [
+          {
+            "text": "Aircraft\n4",
+            "top": 202.1875,
+            "bottom": 283.1875
+          },
+          {
+            "text": "Satellites\n1",
+            "top": 283.1875,
+            "bottom": 364.1875
+          },
+          {
+            "text": "Earthquakes\n41",
+            "top": 364.1875,
+            "bottom": 445.1875
+          },
+          {
+            "text": "Weather\n1",
+            "top": 445.1875,
+            "bottom": 526.1875
+          }
+        ],
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "rows": [
+          {
+            "text": "Aircraft\n4",
+            "top": 406.90625,
+            "bottom": 487.90625
+          },
+          {
+            "text": "Satellites\n1",
+            "top": 487.90625,
+            "bottom": 568.90625
+          },
+          {
+            "text": "Earthquakes\n41",
+            "top": 568.90625,
+            "bottom": 649.90625
+          },
+          {
+            "text": "Weather\n1",
+            "top": 649.90625,
+            "bottom": 730.90625
+          }
+        ],
+        "overflow": false
+      }
+    ],
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/api/v1/local/ion/status"
+      },
+      {
+        "method": "GET",
+        "path": "/api/health"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/seismic/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/satellites/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/weather/query"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/aircraft/demo-fixture/000001/trail"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/satellites/5/track"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/satellites/5/orbit"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/satellites/objects"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/weather/query"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/weather/query"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/timeline/history"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/timeline/satellites"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/timeline/satellites"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/seismic/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/satellites/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/refresh"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/seismic/events"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/satellites/objects"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/objects"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/seismic/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/satellites/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/refresh"
+      }
+    ],
+    "analyticsCategories": [
+      "aircraft",
+      "satellite",
+      "seismic",
+      "Weather samples (not events)"
+    ],
+    "success": true
+  },
+  "recordedTrail": {
+    "errors": [],
+    "polylines": [
+      {
+        "id": "atlas-recorded-aircraft:0",
+        "vertices": 2
+      }
+    ],
+    "cacheOnly": true,
+    "identity": "a1427f",
+    "success": true
+  },
+  "developmentHD": {
+    "errors": [],
+    "aerialTiles": 116,
+    "terrainResponses": 104,
+    "refreshRestoredHD": true,
+    "port": "http://127.0.0.1:5173",
+    "success": true
+  },
+  "productionHD": {
+    "errors": [],
+    "aerialTiles": 100,
+    "terrainResponses": 104,
+    "refreshRestoredHD": true,
+    "port": "http://127.0.0.1:8002",
+    "success": true
+  },
+  "baseline": {
+    "baselineCommit": "55729c83d70d69597d2f17eef95bae0958a45d0f",
+    "region": {
+      "lat": 47,
+      "lon": 8,
+      "radiusNm": 180
+    },
+    "total": 106,
+    "source": {
+      "id": "adsblol",
+      "demo": false,
+      "status": "ready",
+      "error": null,
+      "rejected_records": 0,
+      "coverage": "adsb.lol contributors (ODbL 1.0); bounded region {\"south\":45.0,\"west\":6.0,\"north\":49.0,\"east\":10.0}; not worldwide coverage."
+    },
+    "lastSuccess": "2026-11-17T17:33:32.610917Z",
+    "success": true,
+    "localRefreshPostsInFinalCapture": 2,
+    "successfulProviderGetsAcrossBothCaptures": 2
+  },
+  "nativeZip": {
+    "passed": 22,
+    "freshExtraction": true,
+    "offlineWheels": 19,
+    "finalTrailFixRuntime": true
+  },
+  "frontend": {
+    "tests": 228,
+    "files": 44,
+    "affectedTrackingTestsAfterTrailFix": 27,
+    "lint": "passed",
+    "typecheck": "passed",
+    "format": "passed",
+    "build": "passed",
+    "warning": "Existing Cesium chunk larger than 500 kB"
+  },
+  "backend": {
+    "fullSuitePassed": 290,
+    "fullSuiteSkipped": 2,
+    "updatedPackageSuitePassed": 22,
+    "ruff": "passed",
+    "format": "passed",
+    "warnings": "Existing FastAPI/httpx and Starlette/anyio deprecations"
+  },
+  "browserErrors": [],
+  "browserConsoleErrors": [],
+  "limits": [
+    "OpenSky unconfigured: successful live primary not verified",
+    "Real weather requires existing non-commercial confirmation; Demo/unit regressions passed",
+    "No claim of worldwide coverage, authoritative ground truth, precise altitude datum agreement or uninterrupted updates",
+    "No physical-device, cross-browser, remote-CI or long-duration GPU/performance testing",
+    "Raw observation feeds, credentials and user config are excluded from Git/ZIP"
+  ],
+  "qaCleanup": {
+    "browsersClosed": true,
+    "serversClosed": true,
+    "noListenersOn": [
+      5173,
+      8001,
+      8002,
+      8004,
+      8005
+    ]
+  }
+}

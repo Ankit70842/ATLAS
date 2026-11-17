@@ -30,12 +30,35 @@ Offline never substitutes Demo. Historical gaps remain missing.
 
 | Layer | Provider/access | Bounds and refresh policy |
 | --- | --- | --- |
-| Aircraft | adsb.lol, limited keyless API; OpenSky is primary when explicitly authorized and configured | Four-degree latitude/longitude cell around the settled camera focus, clipped at poles and wrapped at the dateline. adsb.lol point query radius 180 nautical miles; results clipped to the cell, capped at 500. Three-minute minimum across regions/tabs; process-local 480/day UTC budget below the documented 500/day/IP allowance. Failures back off up to one hour; Retry-After can extend to one day. |
+| Aircraft | adsb.lol, limited keyless API; OpenSky is primary when explicitly authorized and configured | Explicit Refresh Region commits the settled viewport-center focus to a four-degree latitude/longitude cell, clipped at poles and wrapped at the dateline. adsb.lol point query radius 180 nautical miles; results clipped to the cell, capped at 500. Three-minute minimum across regions/tabs; persisted per-user 480/day UTC budget below the documented 500/day/IP allowance. Failures back off up to one hour; Retry-After can extend to one day. |
 | Satellites | CelesTrak keyless STATIONS group | Up to 50 stations by default (existing maximum 100), not a complete satellite catalog. One persisted two-hour download guard. Local SGP4 position calculation every ten seconds while active. Non-200 responses halt downloads for operator review, preserving the existing restriction. |
 | Earthquakes | USGS keyless public catalog | Past 24 hours initially; advanced 1/7/30-day windows, depth/magnitude/search filters and clustering retained. Latest 1000 events, so long windows can truncate. Five-minute automatic refresh; one upstream request/minute shared across windows. |
 | Weather | Open-Meteo keyless **non-commercial use only**, explicit server confirmation retained | Settled camera focus or selected location. Camera cells rounded to degrees; backend cache keys to 0.1 degree for manual queries. 1.2-second camera debounce and 1.2-second weather debounce; ten-minute/32-cell cache. Existing 60-second global request guard and conservative 180-cost/day budget remain. Regional overlay can request nine discrete samples, not global coverage. |
 
-The home camera faces central Europe at 15,000 km altitude. Aircraft coverage is
+Home is 47 N, 8 E at 12,500 km altitude. Aircraft initially query this region.
+Navigation debounces for 1.5 seconds after camera motion settles, then presents a
+candidate without fetching. **Refresh Region** applies it; a camera center looking
+into space cannot choose a region. At global zoom this is still one local cell,
+never a scan of all visible countries. Polling stays on the selected region every
+four minutes (at most about 360/day without manual changes), and pauses during
+manual camera motion. Follow movement does not choose regions. The three-minute
+minimum is global across local ATLAS processes using this Windows account.
+Eight process-local regional snapshots retain separate bounds/timestamps with a
+three-minute freshness TTL; a new region never receives another region's objects.
+An uncached region during cooldown is empty with an explicit wait message.
+
+The adsb.lol usage ledger is `%LOCALAPPDATA%/ATLAS/aircraft-usage.sqlite3`, containing
+only UTC day, request count and next allowed time, not observations or secrets.
+SQLite reservations serialize processes, fail closed on errors and survive
+restarts. 429 Retry-After (seconds or HTTP date) persists; provider-side IP quota
+is authoritative and other users/apps can consume it. Local requests cap at 480,
+leaving 20 below the documented 500/day/IP allowance, not reserving those 20.
+The provider point radius is 180 NM, below its schema maximum of 250 NM, then
+results are clipped to the selected 16-square-degree box. OpenSky requests that
+box directly (one credit per non-wrapping part); it is a primary/fallback choice,
+not a merged feed. Separate source identities/history remain intact.
+
+The home camera faces central Europe. Aircraft coverage is
 regional even when the whole Earth is visible. Motion is not extrapolated into
 invented paths. Heading-aware markers, observation timestamps/age and source names
 remain available in the Inspector. No military filter is offered because this
@@ -53,7 +76,7 @@ controls resumes automatic camera sampling.
 
 Status meanings: LIVE means a successful real-source snapshot, including zero
 results; it does not certify uninterrupted coverage or each object's freshness.
-LOADING, STALE, ERROR, DEMO, OFFLINE and KEY REQUIRED are distinct. Observation and
+LOADING, STALE, ERROR, DEMO, OFFLINE, KEY REQUIRED, REFRESH REGION, WAIT and RATE LIMITED are distinct. Observation and
 element timestamps provide finer freshness information. Stale snapshots are retained
 after provider failures within existing observation retention limits. Unconfigured
 weather explicitly requests configuration rather than claiming a live connection.
@@ -82,8 +105,9 @@ for a successful live check during that milestone.
 Real aircraft, orbital and weather exports remain conservatively disabled.
 The existing USGS and synthetic-source export allowlist, 1000-record/2 MiB limits
 and CSV formula protection remain. An adsb.lol ODbL license is not silently treated
-as authorization to redistribute a mixed database. No actual provider observations,
-credentials, caches or online tiles belong in the Windows archive.
+as authorization to redistribute a mixed database. No raw provider observation feeds/caches, credentials or online tile files belong
+in the Windows archive. Attributed review screenshots and aggregate verification
+counts are included.
 
 adsb.lol data: **adsb.lol contributors, ODbL 1.0**. The globe/Inspector show credit
 with source/license links. CelesTrak, USGS and Open-Meteo attribution is retained. Esri World Imagery was investigated but **not enabled**: a publicly

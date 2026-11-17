@@ -1,13 +1,21 @@
 # ATLAS
 
-## v0.2.0 Windows Local Preview (after Step 20)
+## v0.2.0 Windows Local Preview (after Step 21)
 
 The current app focuses on **aircraft, satellites, earthquakes and weather**.
 Ships/Vessels controls, status, search/analytics rows and history are removed.
 AIS integration code remains [isolated and disabled](docs/ARCHIVED-AIS.md) for
 possible future work. Saved vessel preferences and AIS environment settings are
-ignored by the active app. Step 21 has not started. See the
+ignored by the active app. Step 21 adds explicit camera-region aircraft queries and quota accounting. See the
 [simplification verification](docs/SIMPLIFICATION-REVIEW.md).
+
+Aircraft coverage is **regional**. Home initially queries 47 N, 8 E. After
+moving the globe, open Layers and use **Refresh Region** to query the settled
+viewport center. The selected four-by-four-degree box remains pinned during
+follow and refreshes every four minutes; navigation alone spends no aircraft
+quota. Cooldowns can leave a new region empty until another refresh is allowed.
+See the [Step 21 diagnosis](docs/STEP21-DIAGNOSIS.md) and
+[verification and limits](docs/STEP21-REVIEW.md).
 
 Select an aircraft or satellite, then use **Follow** in the compact Inspector.
 Above, behind-ground-track (when reliable), zoom, Exit Follow and overview share

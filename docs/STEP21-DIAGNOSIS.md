@@ -38,4 +38,6 @@ Official references reviewed 2026-11-17:
 - https://openskynetwork.github.io/opensky-api/rest.html — OAuth2, small-area credit
   cost 1 (<=25 square degrees), quota buckets, rate-limit headers and units.
 
-This diagnosis precedes runtime behavior changes. Screenshot: screenshots/step21-before.png.
+This diagnosis precedes runtime behavior changes. Initial screenshot: screenshots/step21-before-unavailable.png (sandbox denied provider access).
+The populated before image in STEP21-REVIEW.md was later captured from the unchanged
+pre-Step-21 commit in an isolated checkout, without changing development history.
