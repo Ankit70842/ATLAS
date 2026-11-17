@@ -33,7 +33,12 @@ it('uses ion-issued Bing credentials over HTTPS and keeps both attribution chain
     .spyOn(BingMapsImageryProvider, 'fromUrl')
     .mockResolvedValue(provider)
   await createIonAerial()
-  expect(endpoint).toHaveBeenCalledWith('endpoint/2')
+  expect(endpoint).toHaveBeenCalledWith(
+    'endpoint/2',
+    'POST',
+    undefined,
+    undefined,
+  )
   expect(factory).toHaveBeenCalledWith(
     'https://dev.virtualearth.net',
     expect.objectContaining({
@@ -65,5 +70,18 @@ it('rejects unsupported metadata without contacting another provider', async () 
   })
   const factory = vi.spyOn(BingMapsImageryProvider, 'fromUrl')
   await expect(createIonAerial()).rejects.toThrow('Unsupported')
+  expect(factory).not.toHaveBeenCalled()
+})
+
+it('does not start Bing metadata requests when local provisioning finishes after cancellation', async () => {
+  const controller = new AbortController()
+  vi.mocked(localIonRequest).mockImplementation(async () => {
+    controller.abort()
+    return { type: 'IMAGERY', externalType: 'BING' }
+  })
+  const factory = vi.spyOn(BingMapsImageryProvider, 'fromUrl')
+  await expect(createIonAerial(controller.signal)).rejects.toMatchObject({
+    name: 'AbortError',
+  })
   expect(factory).not.toHaveBeenCalled()
 })

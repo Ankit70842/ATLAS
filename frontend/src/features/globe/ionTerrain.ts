@@ -1,8 +1,14 @@
 import { CesiumTerrainProvider, Credit, Resource } from 'cesium'
 import { localIonRequest } from './localIon'
 
-export async function createIonTerrain() {
-  const endpoint = await localIonRequest('endpoint/1')
+export async function createIonTerrain(signal?: AbortSignal) {
+  const endpoint = await localIonRequest(
+    'endpoint/1',
+    'POST',
+    undefined,
+    signal,
+  )
+  signal?.throwIfAborted()
   if (
     endpoint?.type !== 'TERRAIN' ||
     typeof endpoint.url !== 'string' ||
@@ -17,6 +23,7 @@ export async function createIonTerrain() {
     retryCallback: async (failed, error) => {
       if (
         !failed ||
+        signal?.aborted ||
         !error ||
         !('statusCode' in error) ||
         error.statusCode !== 401 ||
@@ -24,7 +31,13 @@ export async function createIonTerrain() {
       )
         return false
       try {
-        const refreshed = await localIonRequest('endpoint/1')
+        const refreshed = await localIonRequest(
+          'endpoint/1',
+          'POST',
+          undefined,
+          signal,
+        )
+        signal?.throwIfAborted()
         if (
           refreshed.url !== endpoint.url ||
           typeof refreshed.accessToken !== 'string'

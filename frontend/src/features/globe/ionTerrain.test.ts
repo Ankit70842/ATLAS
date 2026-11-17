@@ -51,3 +51,23 @@ it('refreshes a provider-scoped terrain key only for an unauthorized tile, not r
   ).toBe(true)
   expect(resource.headers.Authorization).toBe('Bearer renewed')
 })
+
+it('never renews provider credentials after terrain is disabled, even while the browser is online', async () => {
+  vi.mocked(localIonRequest).mockResolvedValue({
+    type: 'TERRAIN',
+    url: 'https://assets.ion.cesium.com/terrain/',
+    accessToken: 'initial',
+    attributions: [],
+  })
+  const factory = vi
+    .spyOn(CesiumTerrainProvider, 'fromUrl')
+    .mockResolvedValue({} as CesiumTerrainProvider)
+  const controller = new AbortController()
+  await createIonTerrain(controller.signal)
+  const resource = factory.mock.calls[0][0] as Resource
+  controller.abort()
+  expect(
+    await resource.retryCallback!(resource, { statusCode: 401 } as never),
+  ).toBe(false)
+  expect(localIonRequest).toHaveBeenCalledTimes(1)
+})

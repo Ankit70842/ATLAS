@@ -34,6 +34,7 @@ const report = {
   packaged,
   checks: [],
   errors: [],
+  expectedRestartErrors: [],
   statuses: [],
   imageryResponses: 0,
   terrainResponses: 0,
@@ -51,6 +52,7 @@ const assert = (v, m) => {
   if (!v) throw Error(m);
 };
 let server;
+let restarting = false;
 const logPath = `.tools/ion-persistence-${packaged ? "packaged" : "dev"}.log`;
 const log = fs.openSync(logPath, "w");
 async function stop() {
@@ -96,6 +98,12 @@ async function start() {
   }
   throw Error("Backend readiness timed out.");
 }
+async function restart() {
+  restarting = true;
+  await stop();
+  await start();
+  report.restarts++;
+}
 (async () => {
   let browser;
   try {
@@ -128,11 +136,19 @@ async function start() {
     });
     const p = await context.newPage();
     const pending = [];
+    let externalRequests = 0;
     p.on("pageerror", (e) => report.errors.push(redact(e.message)));
     p.on("console", (m) => {
-      if (m.type() === "error") report.errors.push(redact(m.text()));
+      if (m.type() === "error") {
+        const target =
+          restarting && m.text().includes("ERR_CONNECTION_REFUSED")
+            ? report.expectedRestartErrors
+            : report.errors;
+        target.push(redact(m.text()));
+      }
     });
     p.on("request", (r) => {
+      if (new URL(r.url()).origin !== new URL(url).origin) externalRequests++;
       if (token && r.url().includes(token))
         report.errors.push("Original token appeared in browser request URL.");
     });
@@ -184,6 +200,7 @@ async function start() {
         !(await status()).includes("Using offline"),
         "real ion remains active",
       );
+      restarting = false;
     };
     const settings = () =>
       p.getByRole("button", { name: "Change basemap", exact: true }).click();
@@ -212,7 +229,9 @@ async function start() {
         "DPAPI file contains no plaintext token",
       );
       report.checks.push(
-          importing ? "Development plaintext file migrated to current-user DPAPI and removed." : "Existing protected configuration restored without a plaintext import file.",
+        importing
+          ? "Development plaintext file migrated to current-user DPAPI and removed."
+          : "Existing protected configuration restored without a plaintext import file.",
       );
     }
     await p.keyboard.press("Control+k");
@@ -238,9 +257,7 @@ async function start() {
     report.checks.push(
       "HD restored after browser refresh without token entry.",
     );
-    await stop();
-    await start();
-    report.restarts++;
+    await restart();
     await p.reload();
     await ready();
     report.checks.push(
@@ -278,9 +295,7 @@ async function start() {
         "Remove disables saved ion",
       );
       await p.keyboard.press("Escape");
-      await stop();
-      await start();
-      report.restarts++;
+      await restart();
       const before = report.imageryResponses;
       await p.reload();
       await p.waitForTimeout(1600);
@@ -306,9 +321,7 @@ async function start() {
       report.checks.push(
         "Settings removal survives restart, suppresses re-import; original token restored through Settings.",
       );
-      await stop();
-      await start();
-      report.restarts++;
+      await restart();
       await p.reload();
       await ready();
     }
@@ -360,6 +373,29 @@ async function start() {
       JSON.stringify({ ...localStorage, ...sessionStorage }),
     );
     if (token) assert(!state.includes(token), "no token in browser storage");
+    await settings();
+    await p.locator("#terrain-preference").uncheck();
+    await p.locator("#imagery-preference").selectOption("blue-marble");
+    await p.keyboard.press("Escape");
+    await p.route("**/api/v1/local/ion/endpoint/2", async (r) => {
+      await new Promise((resolve) => setTimeout(resolve, 1600));
+      await r.continue().catch(() => {});
+    });
+    await settings();
+    await p.locator("#imagery-preference").selectOption("ion");
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(100);
+    await p.getByLabel("Data mode", { exact: true }).selectOption("offline");
+    await p.waitForTimeout(400);
+    const offlineRequests = externalRequests;
+    await p.waitForTimeout(2100);
+    assert(
+      externalRequests === offlineRequests,
+      "Offline cancels delayed credential provisioning without new provider requests",
+    );
+    report.checks.push(
+      "Offline cancels deferred credential provisioning without new provider requests.",
+    );
     await Promise.all(pending);
     assert(report.errors.length === 0, "no browser errors or token disclosure");
   } finally {

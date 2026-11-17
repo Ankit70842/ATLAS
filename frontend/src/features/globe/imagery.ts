@@ -39,6 +39,7 @@ export function createImagery(
   let timer: ReturnType<typeof setTimeout> | undefined
   let loading = false
   let localFailed = false
+  let provisioning: AbortController | undefined
   const publish = (phase: ImageryState['phase'], message: string) => {
     report({
       active: phase === 'fallback' ? 'offline' : (mode ?? 'offline'),
@@ -52,6 +53,7 @@ export function createImagery(
     loading = false
   }
   const fallback = (message: string) => {
+    provisioning?.abort()
     stop()
     generation++
     if (mode && mode !== 'offline') {
@@ -131,6 +133,7 @@ export function createImagery(
   }
   function select(selected: ImageryMode) {
     if (destroyed || selected === mode) return
+    provisioning?.abort()
     stop()
     mode = selected
     const version = ++generation
@@ -230,7 +233,8 @@ export function createImagery(
         provider.enablePickFeatures = false
         attach(provider, selected, version)
       } else {
-        void createIonAerial()
+        provisioning = new AbortController()
+        void createIonAerial(provisioning.signal)
           .then((provider) => attach(provider, selected, version))
           .catch((error: unknown) => {
             if (!destroyed && generation === version)
@@ -259,6 +263,7 @@ export function createImagery(
     destroy() {
       if (destroyed) return
       destroyed = true
+      provisioning?.abort()
       generation++
       stop()
       window.removeEventListener('offline', offline)

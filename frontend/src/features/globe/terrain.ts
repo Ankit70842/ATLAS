@@ -10,12 +10,14 @@ export function createTerrain(
   let destroyed = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let removeError: (() => void) | undefined
+  let provisioning: AbortController | undefined
   const clear = () => {
     clearTimeout(timer)
     removeError?.()
     removeError = undefined
   }
   const fallback = (message: string) => {
+    provisioning?.abort()
     generation++
     clear()
     viewer.terrainProvider = new EllipsoidTerrainProvider()
@@ -39,12 +41,13 @@ export function createTerrain(
         return
       }
       const version = generation
+      provisioning = new AbortController()
       report('Loading Cesium World Terrain · ellipsoid underneath')
       timer = setTimeout(
         () => fallback('Terrain timed out · ellipsoid surface'),
         12000,
       )
-      void createIonTerrain()
+      void createIonTerrain(provisioning.signal)
         .then((provider) => {
           if (!provider || destroyed || version !== generation) return
           clear()
@@ -63,6 +66,7 @@ export function createTerrain(
     },
     destroy() {
       destroyed = true
+      provisioning?.abort()
       generation++
       clear()
       window.removeEventListener('offline', offline)

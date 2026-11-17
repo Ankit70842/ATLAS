@@ -15,8 +15,14 @@ export function ionFailureMessage(error: unknown): string {
 
 // Use ion-issued credentials, never a shared Bing key or Cesium default token.
 // Explicit HTTPS is necessary for the loopback HTTP Windows preview.
-export async function createIonAerial() {
-  const endpoint = await localIonRequest('endpoint/2')
+export async function createIonAerial(signal?: AbortSignal) {
+  const endpoint = await localIonRequest(
+    'endpoint/2',
+    'POST',
+    undefined,
+    signal,
+  )
+  signal?.throwIfAborted()
   if (
     endpoint?.type !== 'IMAGERY' ||
     endpoint.externalType !== 'BING' ||
