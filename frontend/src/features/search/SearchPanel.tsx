@@ -178,7 +178,7 @@ export function SearchPanel({
             maxLength={200}
             placeholder={
               mode === 'intelligence'
-                ? 'Callsign, NORAD ID, MMSI, event place / ID…'
+                ? 'Callsign, NORAD ID, event place / ID…'
                 : 'Location or latitude, longitude…'
             }
             value={query}

@@ -25,7 +25,6 @@ import {
   satelliteCameraPlan,
 } from './camera'
 import { validPoint } from './telemetry'
-import { createVesselLayer } from './vesselLayer'
 import { createSatelliteLayer } from './satelliteLayer'
 import { createAircraftLayer } from './aircraftLayer'
 import { createFollow } from './follow'
@@ -229,10 +228,6 @@ export async function createGlobe(
     cleanups.push(() => weather.destroy())
     let seismic: ReturnType<typeof createSeismicLayer> | null = null
     cleanups.push(() => seismic?.destroy())
-    const vessels = createVesselLayer(active.entities, () =>
-      scene.requestRender(),
-    )
-    cleanups.push(() => vessels.destroy())
     handler.setInputAction((event: { position: Cartesian2 }) => {
       if (region.pick(event.position)) return
       const picks = scene.drillPick(event.position, 8)
@@ -248,11 +243,6 @@ export async function createGlobe(
         if (quake) {
           if (quake.kind === 'event') options.onSeismicSelect?.(quake.id)
           else options.onSeismicClusterSelect?.(quake.ids)
-          break
-        }
-        const vessel = picked?.id?.id ? vessels.pick(picked.id.id) : null
-        if (vessel) {
-          options.onVesselSelect?.(vessel)
           break
         }
         const satellite = picked?.id?.id ? satellites.pick(picked.id.id) : null
@@ -420,9 +410,6 @@ export async function createGlobe(
         seismic?.zoom(ids, reducedMotion),
       weather: (points, opacity) => {
         if (!destroyed && !failed) weather.update(points, opacity)
-      },
-      vessels: (objects, selected, trail, now) => {
-        if (!destroyed && !failed) vessels.update(objects, selected, trail, now)
       },
       satellites: (objects, selected, track, pending, orbit, showOrbit) => {
         if (!destroyed && !failed)

@@ -190,12 +190,12 @@ export function TimelinePanel({
                 ))}
               </div>
               <p>
-                Last actual sample held up to 60 s for aircraft / 120 s for
-                vessels; no interpolation. Older gaps are unavailable.
-                Earthquakes: (selected time − window, selected time], latest
-                catalog revisions. Weather has no recorded historical series.
-                Satellites are SGP4 predictions, limited to −1 hour / +14 days
-                of element epoch; uncertainty rises after 3 days.
+                Last actual aircraft sample held up to 60 s; no interpolation.
+                Older gaps are unavailable. Earthquakes: (selected time −
+                window, selected time], latest catalog revisions. Weather has no
+                recorded historical series. Satellites are SGP4 predictions,
+                limited to −1 hour / +14 days of element epoch; uncertainty
+                rises after 3 days.
               </p>
               <p>
                 History read: {history?.retrieved_at}. Process-local

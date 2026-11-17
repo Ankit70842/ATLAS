@@ -236,7 +236,7 @@ it('opens search via keyboard, accepts and clears input, then restores focus', a
   expect(document.activeElement).toBe(button('Open global search'))
 })
 
-it('exposes all five implemented layer controls', async () => {
+it('exposes all four active layer controls', async () => {
   await mount()
   await click('Manage layers')
   expect(
@@ -247,7 +247,7 @@ it('exposes all five implemented layer controls', async () => {
       '.layer-summary [role="switch"]',
     ),
   )
-  expect(switches).toHaveLength(5)
+  expect(switches).toHaveLength(4)
   expect(switches.every((input) => !input.disabled)).toBe(true)
   expect(container.textContent).toContain('Enabled layers load automatically')
 })
@@ -413,19 +413,44 @@ it('renders reusable inspector and search loading/error states without invented 
   )
 })
 
-it('reports an enabled maritime layer in the source status when aircraft is disabled', async () => {
+it('ignores old vessel preferences and keeps four active layers and HD eligibility', async () => {
+  localStorage.setItem('atlas.layer.maritime.v1', 'true')
+  localStorage.setItem(
+    preferenceKey,
+    JSON.stringify({
+      imagery: 'ion',
+      sidebar: 'compact',
+      motion: 'reduce',
+      density: 'comfortable',
+    }),
+  )
+  const imagery = vi.fn()
+  vi.mocked(createGlobe).mockImplementationOnce(async (_host, options) => {
+    options.onStatus({ kind: 'ready' })
+    return { command: vi.fn(), destroy: vi.fn(), imagery }
+  })
   await mount()
+  expect(imagery).toHaveBeenLastCalledWith('ion')
   await click('Manage layers')
+  expect(container.querySelectorAll('.layer-summary-row')).toHaveLength(4)
+  expect(container.querySelector('.layer-panel')?.textContent).not.toMatch(
+    /ship|vessel|maritime|AIS|MMSI/i,
+  )
+  expect(container.querySelector('.layer-list')).toBeNull()
   const toggle = container.querySelector<HTMLInputElement>(
-    '[aria-label="Maritime layer"] input[role="switch"]',
+    '[aria-label="Enable Aircraft"]',
   )!
   await act(async () => toggle.click())
-  expect(container.querySelector('.feed-status')?.textContent).toContain(
-    'Maritime layer enabled',
-  )
+  expect(imagery).toHaveBeenLastCalledWith('sentinel')
   await act(async () => toggle.click())
-  expect(container.querySelector('.feed-status')?.textContent).toContain(
-    'Feeds not connected',
+  expect(imagery).toHaveBeenLastCalledWith('ion')
+  expect(
+    vi
+      .mocked(fetch)
+      .mock.calls.every(([url]) => !String(url).includes('/maritime')),
+  ).toBe(true)
+  expect(container.querySelector('.feed-status')?.textContent).not.toMatch(
+    /ship|vessel|maritime/i,
   )
 })
 
@@ -451,7 +476,7 @@ it('starts with a compact rail and collapsed Inspector, and opens analytics with
   ).toBe(false)
   expect(
     container.querySelectorAll('.layer-summary [role="switch"]'),
-  ).toHaveLength(5)
+  ).toHaveLength(4)
   expect(container.querySelector('.cesium-host')).toBe(viewer)
   await act(async () =>
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),

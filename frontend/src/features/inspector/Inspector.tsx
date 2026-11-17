@@ -4,8 +4,6 @@ import { SeismicInspector } from './SeismicInspector'
 import { useSeismic } from '../intelligence/useSeismic'
 import { WeatherInspector } from './WeatherInspector'
 import { useWeather } from '../intelligence/useWeather'
-import { MaritimeInspector } from './MaritimeInspector'
-import { useMaritime } from '../intelligence/useMaritime'
 import { SatelliteInspector } from './SatelliteInspector'
 import { useSatellites } from '../intelligence/useSatellites'
 import { Icon } from '../../components/Icon'
@@ -25,9 +23,7 @@ function InspectorDetails({
   const weather = useWeather()
   const data = useAircraft()
   const satellites = useSatellites()
-  const maritime = useMaritime()
   if (seismic?.selected) return <SeismicInspector />
-  if (maritime?.selected) return <MaritimeInspector />
   if (satellites?.selected) return <SatelliteInspector />
   if (data?.selected) {
     const obj = data.selection
@@ -212,30 +208,20 @@ export function InspectorContent({
 }) {
   const timeline = useTimeline()
   const aircraft = useAircraft()
-  const maritime = useMaritime()
   const satellites = useSatellites()
   const seismic = useSeismic()
   const weather = useWeather()
   const historical = timeline?.clock.mode === 'historical'
   const selected = seismic?.selected
     ? seismic.selection
-    : maritime?.selected
-      ? maritime.selection
-      : satellites?.selected
-        ? satellites.selection
-        : aircraft?.selected
-          ? aircraft.selection
-          : null
-  const hasSelection =
-    seismic?.selected ||
-    maritime?.selected ||
-    satellites?.selected ||
-    aircraft?.selected
-  const obj = maritime?.selected
-    ? maritime.selection
     : satellites?.selected
       ? satellites.selection
-      : aircraft?.selection
+      : aircraft?.selected
+        ? aircraft.selection
+        : null
+  const hasSelection =
+    seismic?.selected || satellites?.selected || aircraft?.selected
+  const obj = satellites?.selected ? satellites.selection : aircraft?.selection
   const record = timeline?.history?.observations.find(
     (v) =>
       v.object.source === obj?.source &&

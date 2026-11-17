@@ -288,9 +288,9 @@ export function RegionalPanel({
           )}
           <p>
             Export: maximum 1000 records / 2 MiB. Synthetic fixtures and
-            public-domain USGS catalog only. Real aircraft, vessels, orbital and
-            weather exports are disabled pending redistribution review. Exports
-            include attribution and timestamp semantics.
+            public-domain USGS catalog only. Real aircraft, orbital and weather
+            exports are disabled pending redistribution review. Exports include
+            attribution and timestamp semantics.
           </p>
           {restricted && (
             <p role="status">

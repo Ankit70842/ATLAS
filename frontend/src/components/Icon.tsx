@@ -11,7 +11,6 @@ const paths = {
   timeline: 'M6 4v16M6 7h13M6 12h9M6 17h11',
   plane:
     'm3 13 7-3V5a2 2 0 0 1 4 0v5l7 3v3l-7-2v4l2 2v1l-4-1-4 1v-1l2-2v-4l-7 2Z',
-  ship: 'm3 15 9-4 9 4-3 5H6Zm4-2V7h10v6M10 7V4h4v3M2 22l3-1 3 1 4-1 4 1 3-1 3 1',
   satellite:
     'm8 8 8 8M8 6l4-4 3 3-4 4Zm7 7 4-4 3 3-4 4ZM4 10l4 4-4 4-3-3ZM10 18l4-4 4 4-3 3ZM4 4l2 2',
   weather:

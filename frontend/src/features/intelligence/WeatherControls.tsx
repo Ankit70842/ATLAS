@@ -2,7 +2,6 @@ import { useTimeline } from '../timeline/useTimeline'
 import type { Location } from '../search/locations'
 import { useAircraft } from './useAircraft'
 import { useSatellites } from './useSatellites'
-import { useMaritime } from './useMaritime'
 import { useState } from 'react'
 import { useWeather } from './useWeather'
 import { parseCoordinates } from '../search/locations'
@@ -16,7 +15,6 @@ export function WeatherControls({
   const weather = useWeather()
   const aircraft = useAircraft()
   const satellites = useSatellites()
-  const maritime = useMaritime()
   const [coordinates, setCoordinates] = useState('47, 8')
   const [invalid, setInvalid] = useState(false)
   if (!weather) return null
@@ -52,7 +50,6 @@ export function WeatherControls({
                 onLocate?.(point)
                 aircraft?.select(null)
                 satellites?.select(null)
-                maritime?.select(null)
               }
             }}
           >

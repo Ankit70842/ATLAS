@@ -19,7 +19,6 @@ import { telemetryStore } from './telemetry'
 import type { CameraCommand, GlobeHandle, GlobeStatus } from './types'
 import './globe.css'
 import type { Location } from '../search/locations'
-import { useMaritime } from '../intelligence/useMaritime'
 import { useSatellites } from '../intelligence/useSatellites'
 import { useAircraft } from '../intelligence/useAircraft'
 import type { Region } from '../search/investigation'
@@ -108,17 +107,6 @@ export function GlobeViewer({
   }, [weather])
   const aircraft = useAircraft()
   const satellites = useSatellites()
-  const maritime = useMaritime()
-  const maritimeRef = useRef(maritime)
-  useEffect(() => {
-    maritimeRef.current = maritime
-    handle.current?.vessels?.(
-      maritime?.visible ?? [],
-      maritime?.selected ?? null,
-      maritime?.trail ?? null,
-      maritime?.now ?? Date.now(),
-    )
-  }, [maritime])
   const satelliteRef = useRef(satellites)
   useEffect(() => {
     satelliteRef.current = satellites
@@ -264,29 +252,19 @@ export function GlobeViewer({
           onSeismicSelect: (id) => {
             aircraftRef.current?.select(null)
             satelliteRef.current?.select(null)
-            maritimeRef.current?.select(null)
             seismicRef.current?.select(id)
             selectRef.current?.()
           },
           onSeismicClusterSelect: (ids) =>
             handle.current?.focusSeismicCluster?.(ids, motion.current),
-          onVesselSelect: (key) => {
-            seismicRef.current?.select(null)
-            aircraftRef.current?.select(null)
-            satelliteRef.current?.select(null)
-            maritimeRef.current?.select(key)
-            selectRef.current?.()
-          },
           onSatelliteSelect: (key) => {
             seismicRef.current?.select(null)
-            maritimeRef.current?.select(null)
             aircraftRef.current?.select(null)
             satelliteRef.current?.select(key)
             selectRef.current?.()
           },
           onAircraftSelect: (key) => {
             seismicRef.current?.select(null)
-            maritimeRef.current?.select(null)
             satelliteRef.current?.select(null)
             aircraftRef.current?.select(key)
             selectRef.current?.()
@@ -357,12 +335,6 @@ export function GlobeViewer({
           globe?.weather?.(
             weatherRef.current?.points ?? [],
             weatherRef.current?.opacity ?? 0.7,
-          )
-          globe?.vessels?.(
-            maritimeRef.current?.visible ?? [],
-            maritimeRef.current?.selected ?? null,
-            maritimeRef.current?.trail ?? null,
-            maritimeRef.current?.now ?? Date.now(),
           )
           globe?.satellites?.(
             satelliteRef.current?.visible ?? [],

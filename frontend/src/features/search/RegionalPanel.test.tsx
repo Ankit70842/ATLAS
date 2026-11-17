@@ -19,17 +19,17 @@ it('reports coverage, scopes visible/filtered counts, validates manual bounds an
     { ...a, id: 'hidden', visible: false },
     { ...a, id: 'filtered', visible: false, filtered: false },
   ]
-  const layers = (
-    ['aircraft', 'satellite', 'maritime', 'seismic', 'weather'] as const
-  ).map((category) => ({
-    category,
-    enabled: true,
-    source: 'demo-fixture',
-    demo: true,
-    status: 'ready',
-    stale: false,
-    coverage: 'Bounded fixture coverage',
-  }))
+  const layers = (['aircraft', 'satellite', 'seismic', 'weather'] as const).map(
+    (category) => ({
+      category,
+      enabled: true,
+      source: 'demo-fixture',
+      demo: true,
+      status: 'ready',
+      stale: false,
+      coverage: 'Bounded fixture coverage',
+    }),
+  )
   const onRegion = vi.fn(),
     onSelect = vi.fn(),
     draw = vi.fn(),

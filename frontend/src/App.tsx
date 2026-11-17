@@ -8,8 +8,6 @@ import { SeismicProvider } from './features/intelligence/SeismicContext'
 import { useSeismic } from './features/intelligence/useSeismic'
 import { WeatherProvider } from './features/intelligence/WeatherContext'
 import { useWeather } from './features/intelligence/useWeather'
-import { MaritimeProvider } from './features/intelligence/MaritimeContext'
-import { useMaritime } from './features/intelligence/useMaritime'
 import { SatelliteProvider } from './features/intelligence/SatelliteContext'
 import { useSatellites } from './features/intelligence/useSatellites'
 import { useAircraft } from './features/intelligence/useAircraft'
@@ -48,15 +46,13 @@ export default function App() {
       <TimelineProvider>
         <AircraftProvider>
           <SatelliteProvider>
-            <MaritimeProvider>
-              <WeatherProvider>
-                <SeismicProvider>
-                  <TrackingProvider>
-                    <Dashboard />
-                  </TrackingProvider>
-                </SeismicProvider>
-              </WeatherProvider>
-            </MaritimeProvider>
+            <WeatherProvider>
+              <SeismicProvider>
+                <TrackingProvider>
+                  <Dashboard />
+                </TrackingProvider>
+              </SeismicProvider>
+            </WeatherProvider>
           </SatelliteProvider>
         </AircraftProvider>
       </TimelineProvider>
@@ -75,9 +71,7 @@ function Dashboard() {
   const timeline = useTimeline()
   const aircraft = useAircraft()
   const satellites = useSatellites()
-  const maritime = useMaritime()
-  const mobileTracking =
-    aircraft?.enabled || satellites?.enabled || maritime?.enabled
+  const mobileTracking = aircraft?.enabled || satellites?.enabled
   const seismic = useSeismic()
   const weather = useWeather()
   const { preferences, storageAvailable, update, reset } = usePreferences()
@@ -95,7 +89,6 @@ function Dashboard() {
     satellites?.setWorkspaceVisible(
       next === 'Global View' || next === 'Timeline',
     )
-    maritime?.setWorkspaceVisible(next === 'Global View' || next === 'Timeline')
   }
   const [overlay, setOverlay] = useState<Overlay>(null)
   const [location, setLocation] = useState<Location | null>(null)
@@ -113,7 +106,6 @@ function Dashboard() {
       setInspectorOpen(true)
       aircraft?.select(null)
       satellites?.select(null)
-      maritime?.select(null)
     }
     const next = insertLocation(recents, item)
     setRecents(next)
@@ -132,7 +124,6 @@ function Dashboard() {
     }
     aircraft?.select(null)
     satellites?.select(null)
-    maritime?.select(null)
     seismic?.select(null)
     if (current.category === 'aircraft') aircraft?.select(current.target)
     else if (current.category === 'satellite') {
@@ -141,8 +132,7 @@ function Dashboard() {
         (o) => o.id === current.target && o.source === current.source,
       )
       if (object) satellites?.focus(object)
-    } else if (current.category === 'maritime') maritime?.select(current.target)
-    else if (current.category === 'seismic') seismic?.select(current.target)
+    } else if (current.category === 'seismic') seismic?.select(current.target)
     else
       weather?.inspectLocation({
         name: current.label,
@@ -333,8 +323,8 @@ function Dashboard() {
               <details className="tracking-imagery-note">
                 <summary>Tracking imagery</summary>
                 <p>
-                  EOX is used while aircraft, satellite or ship layers are
-                  enabled because Bing terms restrict asset tracking. Your HD
+                  EOX is used while aircraft or satellite layers are enabled
+                  because Bing terms restrict asset tracking. Your HD
                   exploration preference and encrypted credentials are
                   preserved.
                 </p>
@@ -440,7 +430,6 @@ function Dashboard() {
             onSeismicLocate={(event) => {
               aircraft?.select(null)
               satellites?.select(null)
-              maritime?.select(null)
               seismic?.select(event.id)
               setLocation({
                 focusOnly: true,
@@ -455,11 +444,6 @@ function Dashboard() {
             onWeatherLocate={selectLocation}
             onLocate={(obj) => {
               seismic?.select(null)
-              if (obj.category !== 'maritime') maritime?.select(null)
-              if (obj.category === 'maritime') {
-                aircraft?.select(null)
-                satellites?.select(null)
-              }
               if (obj.category === 'satellite') aircraft?.select(null)
               else {
                 satellites?.select(null)

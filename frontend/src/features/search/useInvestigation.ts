@@ -1,12 +1,10 @@
 ﻿import { useMemo } from 'react'
 import { useAircraft } from '../intelligence/useAircraft'
 import { useSatellites } from '../intelligence/useSatellites'
-import { useMaritime } from '../intelligence/useMaritime'
 import { useSeismic } from '../intelligence/useSeismic'
 import { useWeather } from '../intelligence/useWeather'
 import { matchesAircraft, observationStale } from '../intelligence/aircraft'
 import { matchesSatellite } from '../intelligence/satellites'
-import { matchesVessel } from '../intelligence/maritime'
 import { matchesSeismic } from '../intelligence/seismic'
 import { weatherFreshness } from '../intelligence/weather'
 import { useTimeline } from '../timeline/useTimeline'
@@ -27,12 +25,11 @@ export function useInvestigation() {
     timeline?.clock.mode === 'historical' ? timeline.predictionError : ''
   const a = useAircraft(),
     s = useSatellites(),
-    m = useMaritime(),
     e = useSeismic(),
     w = useWeather()
   return useMemo(() => {
     const rows: Result[] = []
-    for (const layer of [a, s, m]) {
+    for (const layer of [a, s]) {
       if (!layer) continue
       const visible = new Set(
         layer.visible.map((o) => resultId(o.category, o.source, o.id)),
@@ -40,9 +37,7 @@ export function useInvestigation() {
       for (const o of layer.total) {
         const filtered = !!(o.category === 'aircraft'
           ? !!a && matchesAircraft(o, a.filters)
-          : o.category === 'satellite'
-            ? !!s && matchesSatellite(o, s.query, s.category)
-            : !!m && matchesVessel(o, m.filters))
+          : !!s && matchesSatellite(o, s.query, s.category))
         rows.push(
           objectResult(
             o,
@@ -50,8 +45,6 @@ export function useInvestigation() {
             !!layer.error ||
               !!layer.snapshot?.stale ||
               (o.category === 'aircraft' && observationStale(o, layer.now)) ||
-              (o.category === 'maritime' &&
-                layer.now - Date.parse(o.observed_at) > 120000) ||
               (o.category === 'satellite' && !!s?.positionStale),
             filtered,
             visible.has(resultId(o.category, o.source, o.id)),
@@ -97,7 +90,6 @@ export function useInvestigation() {
         [
           ['aircraft', a],
           ['satellite', s],
-          ['maritime', m],
           ['seismic', e],
         ] as const
       ).map(([category, layer]) => ({
@@ -141,5 +133,5 @@ export function useInvestigation() {
       },
     ]
     return { rows: uniqueResults(rows), layers }
-  }, [a, s, m, e, w, historyLoading, predictionPending, predictionError])
+  }, [a, s, e, w, historyLoading, predictionPending, predictionError])
 }

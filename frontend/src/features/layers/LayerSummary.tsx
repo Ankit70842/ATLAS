@@ -1,7 +1,6 @@
 import { Icon, type IconName } from '../../components/Icon'
 import { useAircraft } from '../intelligence/useAircraft'
 import { useSatellites } from '../intelligence/useSatellites'
-import { useMaritime } from '../intelligence/useMaritime'
 import { useWeather } from '../intelligence/useWeather'
 import { useSeismic } from '../intelligence/useSeismic'
 import { useDataMode } from '../intelligence/DataModeContext'
@@ -12,7 +11,6 @@ import { sourceLabel } from './layerStatus'
 export function LayerSummary() {
   const aircraft = useAircraft(),
     satellites = useSatellites(),
-    ships = useMaritime(),
     seismic = useSeismic(),
     weather = useWeather()
   const mode = useDataMode()?.mode ?? 'live'
@@ -29,15 +27,6 @@ export function LayerSummary() {
       state: satellites,
       source: 'CelesTrak · calculated SGP4 positions · Stations',
       count: satellites?.visible.length ?? 0,
-    },
-    {
-      name: 'Ships',
-      state: ships,
-      source:
-        ships?.snapshot?.source.id === 'none' || !ships?.snapshot
-          ? 'AISStream · API key required (or configure AISHub)'
-          : ships.snapshot.source.id,
-      count: ships?.visible.length ?? 0,
     },
     {
       name: 'Earthquakes',
@@ -61,7 +50,6 @@ export function LayerSummary() {
                       {
                         Aircraft: 'plane',
                         Satellites: 'satellite',
-                        Ships: 'ship',
                         Earthquakes: 'seismic',
                       } as Record<string, IconName>
                     )[name]

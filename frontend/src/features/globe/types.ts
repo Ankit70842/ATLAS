@@ -36,12 +36,6 @@ export type GlobeHandle = {
     points: import('../intelligence/weather').WeatherPoint[],
     opacity: number,
   ) => void
-  vessels?: (
-    objects: import('../intelligence/api').IntelligenceObject[],
-    selected: string | null,
-    trail: import('../intelligence/maritime').VesselTrail | null,
-    now: number,
-  ) => void
   satellites?: (
     objects: import('../intelligence/api').IntelligenceObject[],
     selected: string | null,
@@ -73,7 +67,6 @@ export type GlobeOptions = {
   onImagery?: (state: import('./imageryConfig').ImageryState) => void
   onSeismicSelect?: (id: string) => void
   onSeismicClusterSelect?: (ids: string[]) => void
-  onVesselSelect?: (key: string) => void
   onSatelliteSelect?: (key: string) => void
   onAircraftSelect?: (key: string) => void
   signal: AbortSignal

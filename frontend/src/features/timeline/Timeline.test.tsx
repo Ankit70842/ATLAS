@@ -8,12 +8,10 @@ import { TimelinePanel } from './TimelinePanel'
 import { useTimeline, type Timeline } from './useTimeline'
 import type { History } from './model'
 import { AircraftProvider } from '../intelligence/AircraftContext'
-import { MaritimeProvider } from '../intelligence/MaritimeContext'
 import { SatelliteProvider } from '../intelligence/SatelliteContext'
 import { SeismicProvider } from '../intelligence/SeismicContext'
 import { WeatherProvider } from '../intelligence/WeatherContext'
 import { useAircraft } from '../intelligence/useAircraft'
-import { useMaritime } from '../intelligence/useMaritime'
 import { useSatellites } from '../intelligence/useSatellites'
 import { useSeismic } from '../intelligence/useSeismic'
 import { useWeather } from '../intelligence/useWeather'
@@ -48,7 +46,6 @@ const history: History = {
 }
 let timeline: Timeline
 let aircraft: NonNullable<ReturnType<typeof useAircraft>>
-let maritime: NonNullable<ReturnType<typeof useMaritime>>
 let satellites: NonNullable<ReturnType<typeof useSatellites>>
 let seismic: NonNullable<ReturnType<typeof useSeismic>>
 let weather: NonNullable<ReturnType<typeof useWeather>>
@@ -57,14 +54,12 @@ function Probe() {
   const investigationValue = useInvestigation()
   const timelineValue = useTimeline()!
   const aircraftValue = useAircraft()!
-  const maritimeValue = useMaritime()!
   const satellitesValue = useSatellites()!
   const seismicValue = useSeismic()!
   const weatherValue = useWeather()!
   useEffect(() => {
     timeline = timelineValue
     aircraft = aircraftValue
-    maritime = maritimeValue
     satellites = satellitesValue
     seismic = seismicValue
     weather = weatherValue
@@ -116,13 +111,11 @@ beforeEach(async () => {
       <TimelineProvider>
         <AircraftProvider>
           <SatelliteProvider>
-            <MaritimeProvider>
-              <WeatherProvider>
-                <SeismicProvider>
-                  <Probe />
-                </SeismicProvider>
-              </WeatherProvider>
-            </MaritimeProvider>
+            <WeatherProvider>
+              <SeismicProvider>
+                <Probe />
+              </SeismicProvider>
+            </WeatherProvider>
           </SatelliteProvider>
         </AircraftProvider>
       </TimelineProvider>,
@@ -143,7 +136,6 @@ it('derives cross-layer regional counts, filters and search from the shared cloc
   await enter()
   await act(async () => {
     aircraft.toggle(true)
-    maritime.toggle(true)
     satellites.toggle(true)
     seismic.toggle(true)
   })
@@ -154,6 +146,14 @@ it('derives cross-layer regional counts, filters and search from the shared cloc
     visible: 1,
   })
   expect(searchResults(investigation.rows, 'demo101')[0]?.demo).toBe(true)
+  expect(investigation.layers.map((layer) => layer.category)).toEqual([
+    'aircraft',
+    'satellite',
+    'seismic',
+    'weather',
+  ])
+  // Old retained vessel records are ignored by the active investigation surface.
+  expect(searchResults(investigation.rows, vesselFixture.id)).toEqual([])
   expect(
     investigation.rows.find((r) => r.category === 'satellite'),
   ).toMatchObject({
@@ -163,7 +163,6 @@ it('derives cross-layer regional counts, filters and search from the shared cloc
   })
   await act(async () => {
     aircraft.setFilters({ ...aircraft.filters, callsign: 'absent' })
-    maritime.toggle(false)
   })
   expect(summarize(investigation.rows, world, 'aircraft')).toEqual({
     total: 1,
@@ -171,8 +170,8 @@ it('derives cross-layer regional counts, filters and search from the shared cloc
     visible: 0,
   })
   expect(summarize(investigation.rows, world, 'maritime')).toEqual({
-    total: 1,
-    filtered: 1,
+    total: 0,
+    filtered: 0,
     visible: 0,
   })
   await act(async () => timeline.seek(at + 5 * 60000))
@@ -268,14 +267,12 @@ it('loads labelled history, preserves layer controls, selected-time values and g
   await enter()
   await act(async () => {
     aircraft.toggle(true)
-    maritime.toggle(true)
     seismic.toggle(true)
     weather.setEnabled(true)
     weather.setLocation({ name: 'Test', latitude: 47, longitude: 8 })
   })
   expect(host.textContent).toContain('DEMO historical · synthetic')
   expect(aircraft.visible).toHaveLength(1)
-  expect(maritime.visible).toHaveLength(1)
   expect(seismic.visible).toHaveLength(1)
   expect(weather.points).toHaveLength(0)
   expect(weather.error).toContain('unavailable at selected time')
@@ -286,7 +283,6 @@ it('loads labelled history, preserves layer controls, selected-time values and g
   expect(host.textContent).toContain(aircraftFixture.observed_at)
   await act(async () => timeline.seek(at + 5 * 60000))
   expect(aircraft.visible).toHaveLength(0)
-  expect(maritime.visible).toHaveLength(0)
   expect(aircraft.selected).not.toBeNull()
   expect(host.textContent).toContain(
     'Selected entity has no data at the selected time',
