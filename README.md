@@ -3,12 +3,14 @@
 ## v0.2.0 Windows Local Preview (Step 19)
 
 Step 19 enables optional **Bing Maps Aerial through Cesium ion** using your own
-runtime, tab-only public read-only token in Settings. Matched real ATLAS images
+public read-only token saved with Windows per-user DPAPI protection in Settings.
+Matched real ATLAS images
 show substantially sharper buildings and roads in Zurich, Dallas and Delhi.
 Resolution/vintage vary; worldwide uniform building detail is not claimed.
 Existing global/offline imagery, minimalist UI and camera are preserved, including
 close-camera switching. No token enters Git, browser storage or the Windows ZIP.
-See the [Step 19 comparison, setup and verification](docs/STEP19-REVIEW.md).
+See the [Step 19 imagery comparison](docs/STEP19-REVIEW.md) and
+[current persistent Windows configuration](docs/LOCAL-ION-CONFIG.md).
 
 ### Previous Step 18 delivery
 
@@ -142,16 +144,17 @@ place its raster/vector data in the public domain and permit redistribution.
 The viewport retains Cesium's credits and displays “Made with Natural Earth.”
 No external tile service, token, account or paid credential is needed by default.
 
-Optional Bing Maps Aerial (ion asset 2) uses a **runtime public read-only token**:
-open **Settings > Configure high-resolution imagery**, enter your restricted token
-and select **Apply and load aerial**. It is held only in this tab's memory; re-enter after
-reload. Forget token releases the active online layer. Existing basemap preferences
-persist without credentials. `VITE_CESIUM_ION_TOKEN` is no longer read, and no
-personal token-enabled build is needed. Terrain uses the same session token with
-asset 1 authorization. [Account eligibility, origin restrictions, quotas,
-fallbacks, verified comparisons and remaining limits](docs/STEP19-REVIEW.md) apply. This is
-historical aerial/satellite imagery with varying coverage, not live imagery or
-3D buildings. The default remains bundled NASA, preserving existing choices.
+Optional Bing Maps Aerial (ion asset 2) uses a **Windows-protected per-user token**.
+Settings > Configure high-resolution imagery saves or removes it; refreshes and
+ATLAS restarts restore the saved setting without token entry. Development can
+migrate `.tools/step19-ion-token.txt` once, verifying the encrypted save before
+removing the plaintext file. The packaged app uses the same user-specific storage
+outside the ZIP. The original token is never returned by an API or stored in the
+browser; provider-issued tile credentials stay in browser memory. Existing map
+preferences and Offline behavior remain independent. [Current protected setup,
+restricted origins and per-user preview port](docs/LOCAL-ION-CONFIG.md) apply.
+`VITE_CESIUM_ION_TOKEN` remains unused. [Verified imagery comparisons and limits](docs/STEP19-REVIEW.md)
+remain available; detail/vintage vary and there are no 3D buildings.
 
 | Control | Behavior |
 | --- | --- |
@@ -327,7 +330,7 @@ No settings or credentials are required. Defaults work without `.env`.
 | --- | --- | --- |
 | `ATLAS_BACKEND_PORT` | `8001` | Shell environment, by `app.dev` |
 | `ATLAS_API_TARGET` | `http://127.0.0.1:8001` | Root `.env` or shell environment, by Vite |
-| ion session token (Settings) | blank / local imagery | Optional public read-only token, tab memory only; no build-time token |
+| protected ion token (Settings) | not configured / local imagery | Public read-only token in Windows DPAPI user storage; no build-time or browser-stored token |
 | `OPENCAGE_API_KEY` | blank / place search unconfigured | Optional private backend shell environment variable |
 
 The backend intentionally does **not** load `.env`. Port precedence is CLI `--port`,

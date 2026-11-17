@@ -1981,3 +1981,79 @@ memory/high-density and precise altitude-datum agreement; no physical-device,
 cross-browser, screen-reader or remote-CI evidence. Source detail outside tested
 cities needs its own visual check. Project public-redistribution license remains
 an owner decision. Step 19 stops here; no Step 20 authorization is inferred.
+
+## Step 19 follow-up - Persistent Windows ion configuration (2026-11-17)
+
+Completed only the requested token-persistence follow-up; no Step 20, push, tag or
+publication. Existing history/provider behavior and imagery quality are preserved.
+
+- Original ion token saved outside checkout/ZIP in
+  `%LOCALAPPDATA%\ATLAS\credentials\cesium-ion.dpapi`, using Windows DPAPI
+  CurrentUser, not machine-wide protection. Encrypted atomic writes/read-back,
+  bounded input, corruption/failure handling and serialized migration. No new
+  dependencies, environment secrets, hardcoded key or browser storage.
+- Development automatically imports `.tools/step19-ion-token.txt` once when no
+  saved state exists, verifies the protected read-back, then removes only the
+  exact imported plaintext file. The user's real file was migrated and removed.
+  The packaged application reads the same user-specific protected configuration.
+- Settings replacement/removal persist. A removal marker prevents development
+  re-import after restart; explicit save restores access. Invalid saves/errors
+  never echo credential bodies. The user's original token was restored after
+  destructive-state QA and remains protected for normal startup.
+- The frontend receives only configured state/non-secret revision, never the
+  original saved token. Same-origin loopback-only, unlisted, no-store operations
+  accept updates and broker fixed ion asset 1/2 metadata. Original token stays
+  backend-side, sent to Cesium over HTTPS Authorization; the validated Origin is
+  forwarded, preserving account URL restrictions. Only provider-issued imagery/
+  asset credentials and credits reach the browser. No tile proxy/cache or public
+  original-token read API. Local same-user/admin software remains a trust limit.
+- Existing token accepted 5173/8002 but its default-port-8001 metadata probe returned
+  403. Kept that token and its permissions/origins unchanged. Saved non-secret
+  `%LOCALAPPDATA%\ATLAS\preview.json` with port 8002, which the normal Windows
+  launcher now honors for this user. CLI --port wins; unconfigured installs retain
+  8001, development remains frontend 5173/backend 8001. No global system setting.
+- Abort guards stop deferred local provisioning/scoped terrain renewal after
+  Offline, removal, replacement or destruction. Existing camera, credits, local
+  imagery and terrain fallbacks remain. Loading/save errors are explicit.
+- Full final frontend lint/typecheck/format/build and **213 tests / 39 files**
+  passed. Backend Ruff/format and **277 passed / 2 expected skips** passed;
+  two pre-existing upstream deprecation warnings remain. Real current-user DPAPI
+  encryption/decryption/tamper rejection tested with fixture credentials. Storage,
+  atomic failure, concurrency, persistent removal, origin/Host/Fetch Metadata,
+  bounded-body/error privacy, scoped metadata, no-store and port guards covered.
+  Initial Dashboard health tests assumed all fetches were health calls; isolated
+  the separately tested credential hook and reran successfully. Formatting fixed.
+- Actual installed Chrome against development: **400 real imagery responses**,
+  **27 terrain responses**, automatic load, browser refresh, **three owned process
+  restarts**, Settings replace/remove/restart/restore, no browser-stored token or
+  original token in API responses/URLs/logs. No plaintext import file remains.
+- Actual final fresh-extracted Windows application: normal launcher used per-user
+  port 8002 without --port; HD automatically loaded, survived refresh and restart,
+  **282 real imagery responses / 27 terrain responses**, zero normal-flow errors.
+  All four sizes passed without overflow. A delayed metadata request cancelled on
+  Offline with no new external provider requests. Real screenshots inspected.
+  First packaged QA saw one expected connection-refused error while deliberately
+  terminating the server for restart; the corrected harness records that narrow
+  restart window separately. Final run had zero console/page errors.
+- Final actual ZIP native tests **18/18**: fresh outside-checkout extraction,
+  quoted paths, offline Setup using all 19 existing wheels, Start/production assets,
+  Ctrl+Break graceful shutdown and released port. Required release guards now
+  include both local-ion backend modules. Final documentation-only serialization
+  preserves byte-identical native-tested runtime; CRC/manifest/determinism and
+  original-token/user-settings/archive exclusions are checked on final delivery.
+- Updated README, LOCAL-PREVIEW, release/provider notices, current setup guide
+  `docs/LOCAL-ION-CONFIG.md`, sanitized verification JSON and attributed screenshots.
+  Step 19's session-only setup/QA is marked historical; visual evidence retained.
+  Implementation commits: f2155db, 7b1b921. Final evidence/package commit is in the
+  completion response. ZIP stays at the existing dist path with updated checksum.
+- Owned Chrome contexts and backend processes closed by the QA harness; owned Vite
+  stopped. No listeners remain on 5173/8001/8002; unrelated processes untouched.
+
+Limits: Windows-user DPAPI context required; lost/inaccessible protected state
+needs a new Settings save. Removing local configuration does not revoke the Cesium
+account token or immediately expire credentials in another tab. Personal loopback
+boundary is not authentication against malicious local software. Account quotas,
+allowed origins and variable imagery detail/vintage remain; no new broad license,
+uniform-resolution, physical-device, cross-browser or remote-CI claims. Existing
+Cesium large-chunk warning remains. User token and preview settings are never
+included in Git or the clean Windows archive. Stop at this follow-up.

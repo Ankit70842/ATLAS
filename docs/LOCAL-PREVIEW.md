@@ -4,9 +4,9 @@ Step 18 keeps NASA and Natural Earth fully local. Settings optionally selects EO
 Sentinel-2 2016 (historical satellite imagery; online, attributed, fair use).
 Offline disables remote imagery and terrain while retaining the camera. The clean
 ZIP has no ion token. Settings > Configure high-resolution imagery accepts your
-own public read-only ion token at runtime, without Node or rebuilding. It lasts
-only until this tab reloads/closes. See [Step 19 setup and visual verification
-status](STEP19-REVIEW.md). Real building detail is verified in Zurich, Dallas and
+own public read-only ion token, saved with Windows DPAPI outside the ZIP. It
+loads again after refresh/restart without Node or rebuilding. See [protected local
+setup and per-user preview ports](LOCAL-ION-CONFIG.md). Real building detail is verified in Zurich, Dallas and
 Delhi; coverage and native detail vary elsewhere.
 
 ATLAS displays a Cesium Earth with aircraft, calculated satellite predictions,
@@ -24,7 +24,8 @@ production intelligence service. It does not provide real-time global coverage.
    Setup creates `backend/.venv` and installs pinned bundled wheels without network
    access. It does not install Python or require administrator privileges.
 3. Run **Start ATLAS.cmd**. Your default browser opens after the server is ready at
-   `http://127.0.0.1:8001`. Keep that window open; **Ctrl+C** stops the server.
+   `http://127.0.0.1:8001` by default (or the per-user `preview.json` port).
+   This user uses 8002 to preserve the existing token-origin restriction. Keep that window open; **Ctrl+C** stops the server.
    No Node installation or second terminal is needed at runtime.
 
 Windows **Ctrl+Break** is also supported. If the shell asks “Terminate batch job?”,

@@ -20,7 +20,7 @@ Natural Earth is public domain; attribution remains visible in the application.
 | Open-Meteo | Non-commercial free API with explicit confirmation and CC BY attribution. Step 16 bounded real model-current response verified in QA; synthetic demo remains separate. Real export conservatively disabled. |
 | USGS | Optional bounded public catalog; attribution preserved and export allowed within limits. Step 16 real catalog retrieval verified; synthetic demo available. |
 | OpenStreetMap | Optional online tiles; Step 14 verified six headed city tiles. No release-specific live request claimed. Visible contributors/ODbL credit, native HTTP caching, no scraping/bulk download. No tiles bundled. |
-| Cesium ion | Optional eligible account/public read-only session token. Step 19 verifies real Bing Aerial and World Terrain; detail/vintage/quotas vary. Bing/ion/supplier credits retained. No token or tile cache bundled; attributed application review screenshots included. See STEP19-REVIEW.md. |
+| Cesium ion | Optional eligible account/public read-only token saved with Windows DPAPI per user. Step 19 verifies real Bing Aerial and World Terrain; detail/vintage/quotas vary. Bing/ion/supplier credits retained. No token or tile cache bundled; attributed application review screenshots included. See STEP19-REVIEW.md and LOCAL-ION-CONFIG.md. |
 | Natural Earth | Bundled offline public-domain imagery with visible credit. No account required. |
 
 Provider access, rate limits and terms can change. Existing README links describe

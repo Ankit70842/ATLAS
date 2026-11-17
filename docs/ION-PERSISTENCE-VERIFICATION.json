@@ -1,0 +1,177 @@
+{
+  "development": {
+    "packaged": false,
+    "checks": [
+      "Automatic protected configuration loads real HD imagery.",
+      "Development plaintext file migrated to current-user DPAPI and removed.",
+      "HD restored after browser refresh without token entry.",
+      "HD restored after ATLAS process restart without token entry.",
+      "Settings replacement persists across refresh.",
+      "Settings removal survives restart, suppresses re-import; original token restored through Settings.",
+      "World Terrain still loads with provider-scoped credentials."
+    ],
+    "errors": [],
+    "statuses": [
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/credential",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/credential",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/credential",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/1",
+        "status": 200
+      }
+    ],
+    "imageryResponses": 400,
+    "terrainResponses": 27,
+    "restarts": 3,
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "overflow": false
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "overflow": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false
+      }
+    ]
+  },
+  "packaged": {
+    "packaged": true,
+    "checks": [
+      "Automatic protected configuration loads real HD imagery.",
+      "HD restored after browser refresh without token entry.",
+      "HD restored after ATLAS process restart without token entry.",
+      "World Terrain still loads with provider-scoped credentials.",
+      "Offline cancels deferred credential provisioning without new provider requests."
+    ],
+    "errors": [],
+    "statuses": [
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/1",
+        "status": 200
+      }
+    ],
+    "imageryResponses": 282,
+    "terrainResponses": 27,
+    "restarts": 1,
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "overflow": false
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "overflow": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false
+      }
+    ]
+  },
+  "method": "Installed Chrome; isolated Demo contexts; real provider metadata and tiles; owned backend process restarts; encrypted user store outside ZIP; original-token privacy assertions in development; packaged launcher uses per-user default port 8002."
+}

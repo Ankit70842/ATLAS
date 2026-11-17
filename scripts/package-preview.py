@@ -19,6 +19,8 @@ REQUIRED_RELEASE_FILES = (
     "backend/app/main.py",
     "backend/app/preview.py",
     "backend/app/dev.py",
+    "backend/app/local_ion.py",
+    "backend/app/api/local_ion.py",
     "backend/app/intelligence/satellite-demo.json",
     "frontend/dist/index.html",
     "frontend/dist/imagery/blue-marble.png",
@@ -72,6 +74,8 @@ def collect_files(root: Path) -> dict[str, bytes]:
         "docs/STEP18-MEASUREMENTS.json",
         "docs/STEP19-REVIEW.md",
         "docs/STEP19-MEASUREMENTS.json",
+        "docs/LOCAL-ION-CONFIG.md",
+        "docs/ION-PERSISTENCE-VERIFICATION.json",
         "docs/screenshots/step17-desktop.png",
         "docs/screenshots/step17-layers.png",
         "docs/screenshots/step17-390.png",
@@ -83,6 +87,8 @@ def collect_files(root: Path) -> dict[str, bytes]:
     for path in sorted((root / "docs/screenshots").glob("step18-*.png")):
         files[path.relative_to(root).as_posix()] = path.read_bytes()
     for path in sorted((root / "docs/screenshots").glob("step19-*.png")):
+        files[path.relative_to(root).as_posix()] = path.read_bytes()
+    for path in sorted((root / "docs/screenshots").glob("ion-persistence-*.png")):
         files[path.relative_to(root).as_posix()] = path.read_bytes()
     # Include actual dependency license texts, with package metadata identifying them.
     files["README.md"] = files["docs/LOCAL-PREVIEW.md"]

@@ -1,5 +1,12 @@
 # Step 19 - Verified high-resolution imagery (2026-11-17)
 
+**Configuration follow-up:** the session-only workflow recorded in this visual
+review has been superseded by [Windows-protected persistent local configuration](LOCAL-ION-CONFIG.md).
+Use that setup guide for current credential storage, refresh/restart behavior,
+metadata brokering and per-user preview ports. The comparisons below remain
+actual Step 19 visual evidence; original direct-token QA scripts are historical.
+
+
 **Status: completed in the verified supported-location scope.** The user's local
 public read-only ion token successfully loaded real Bing Maps Aerial and World
 Terrain. Matched ATLAS screenshots show substantially sharper roads/buildings in
