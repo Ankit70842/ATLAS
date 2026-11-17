@@ -52,7 +52,7 @@ export function planCamera(
       kind: 'flight',
       pose: {
         ...pose,
-        altitude: Math.min(MAX_ALTITUDE, Math.max(MIN_ALTITUDE, pose.altitude)),
+        altitude: Math.min(MAX_ALTITUDE, pose.altitude),
         heading: 0,
       },
       duration,

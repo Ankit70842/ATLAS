@@ -92,7 +92,7 @@ const redact = (value) => {
       await settings();
       await page.locator("#imagery-preference").selectOption(mode);
       await page.keyboard.press("Escape");
-      await page.waitForTimeout(100);
+      await page.waitForTimeout(350);
       assert(
         JSON.stringify(await camera()) === JSON.stringify(before),
         "basemap preserves exact camera telemetry",
@@ -179,13 +179,11 @@ const redact = (value) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     const apply = async (value) => {
       await settings();
-      const details = page
-        .locator("details")
-        .filter({
-          has: page.getByText("Configure high-resolution imagery", {
-            exact: true,
-          }),
-        });
+      const details = page.locator("details").filter({
+        has: page.getByText("Configure high-resolution imagery", {
+          exact: true,
+        }),
+      });
       if (!(await details.evaluate((e) => e.open)))
         await details.locator("summary").click();
       await page.locator("#ion-session-token").fill(value);

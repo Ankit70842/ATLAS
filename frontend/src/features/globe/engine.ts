@@ -95,13 +95,21 @@ export async function createGlobe(
     active.useBrowserRecommendedResolution = true
     active.resolutionScale = 1
     let minimumAltitude = MIN_ALTITUDE
+    const preserveCloseCamera = () => {
+      // A coarser basemap must not make Cesium's collision controller push an
+      // existing close camera outward. Raise the floor as the user zooms out.
+      scene.screenSpaceCameraController.minimumZoomDistance = Math.max(
+        1,
+        Math.min(minimumAltitude, camera.positionCartographic.height),
+      )
+    }
     const imagery = createImagery(
       active,
       (state) => {
         if (state.active !== 'ion' || state.phase === 'fallback')
           minimumAltitude = MIN_ALTITUDE
         else if (state.phase === 'ready') minimumAltitude = 150
-        scene.screenSpaceCameraController.minimumZoomDistance = minimumAltitude
+        preserveCloseCamera()
         options.onImagery?.(state)
       },
       options.ionToken,
@@ -186,7 +194,12 @@ export async function createGlobe(
         telemetryTimer = setTimeout(publish, 200)
     }
     cleanups.push(() => clearTimeout(telemetryTimer))
-    cleanups.push(camera.changed.addEventListener(schedule))
+    cleanups.push(
+      camera.changed.addEventListener(() => {
+        preserveCloseCamera()
+        schedule()
+      }),
+    )
     const handler = new ScreenSpaceEventHandler(scene.canvas)
     const region = createRegionLayer(active)
     cleanups.push(() => region.destroy())

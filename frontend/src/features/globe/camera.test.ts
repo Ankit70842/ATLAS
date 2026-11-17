@@ -13,6 +13,11 @@ describe('camera command planning', () => {
       planCamera('zoom-in', { ...HOME, altitude: 150 }, null, false, 150),
     ).toMatchObject({ distance: 0 })
   })
+  it('orients a close camera north without pushing it out to a different basemap floor', () => {
+    expect(
+      planCamera('north', { ...HOME, altitude: 150, heading: 70 }, null, true),
+    ).toMatchObject({ pose: { altitude: 150, heading: 0 } })
+  })
   it('provides a deterministic home, cancelling prior pose and motion when requested', () => {
     expect(planCamera('home', { ...HOME, latitude: -30 }, null, true)).toEqual({
       kind: 'flight',
