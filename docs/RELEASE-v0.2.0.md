@@ -1,13 +1,17 @@
 # ATLAS v0.2.0 — Live data local preview
 
+The current post-Step-20 preview removes Ships/Vessels from UI, startup, search,
+analytics and timeline. Existing AIS code is retained but disconnected; environment
+values cannot enable it. This is a simplification follow-up, not Step 21.
+
 Step 20 adds compact aircraft/satellite Follow controls, selected-only recorded
 trails and SGP4 altitude orbits. Search loaded callsigns/ICAO24 and names/NORAD IDs.
 Exit or manual camera movement restores navigation without resetting the view.
 Follow reports old/unavailable data honestly; no flight routes or telemetry are
 invented. See [tracking verification](STEP20-REVIEW.md).
 
-Bing's terms restrict asset tracking. ATLAS uses EOX while aircraft, satellite or
-ship layers are enabled, including Demo. Disable all three for saved HD exploration;
+Bing's terms restrict asset tracking. ATLAS uses EOX while aircraft or satellite
+layers are enabled, including Demo. Disable both for saved HD exploration;
 your DPAPI token and restricted packaged origin on port 8002 remain unchanged.
 Offline uses local imagery. No credentials enter this ZIP.
 
@@ -41,8 +45,7 @@ measurements, verification and imagery decisions. The Step 16 evidence below is
 retained as prior provider/launcher evidence, not a new Step 17 test claim.
 
 Step 16 adds persisted Live/Demo/Offline modes, independent automatic layer startup,
-a compact five-layer manager, regional aircraft fallback, camera-focused weather
-and optional server-side AISStream. The home globe now faces central Europe at
+a compact four-layer manager, regional aircraft fallback, camera-focused weather. The home globe now faces central Europe at
 15,000 km at that milestone. Existing search, timeline, Inspector, analytics, exports, clustering,
 filters, bookmarks and offline Natural Earth remain.
 
@@ -51,15 +54,14 @@ live dataset is part of this delivery. The absent project-wide license remains a
 owner decision before public redistribution. Provider terms remain independent.
 
 Read [LIVE-DATA.md](LIVE-DATA.md) for access/coverage/quota details and secure
-weather/AISStream configuration. Read [LOCAL-PREVIEW.md](LOCAL-PREVIEW.md) for
+weather configuration. Read [LOCAL-PREVIEW.md](LOCAL-PREVIEW.md) for
 Windows setup/start/stop instructions. Setup installs 19 pinned runtime wheels
 offline; Windows x64 CPython 3.12 is still required. Node 22.17+ is build-only.
 
 Live aircraft (adsb.lol), CelesTrak stations and USGS need no key within provider
 limits. Weather needs the retained non-commercial-use confirmation; no key is
-needed for that eligible free API. Ships need a free AISStream key or authorized
-AISHub account. OpenSky needs its existing license/OAuth configuration. No
-authenticated OpenSky, AISStream, AISHub or ion success is claimed without access.
+needed for that eligible free API. OpenSky needs its existing license/OAuth configuration. No
+authenticated OpenSky or ion success is claimed without access.
 Esri was investigated and deferred because unrestricted authorization was not
 established. All real-data export holds remain except the existing USGS allowance.
 
@@ -91,7 +93,7 @@ established. All real-data export holds remain except the existing USGS allowanc
   real elements; no second download or guard bypass is claimed.
 - Real aircraft focus and **canvas click** reopened its Inspector with identifier,
   callsign, source, observation age, altitude, speed, heading and vertical rate.
-  Missing ship key displayed KEY REQUIRED. Explicit Demo loaded all five synthetic
+  Explicit Demo loaded synthetic
   layers; shared UTC playback worked. Offline selection persisted across reload.
 - Desktop/laptop/mobile **1440x900, 1366x768, 390x844**: compact manager, one-click
   switches, disabled Offline refresh, keyboard Escape/focus return and no document
@@ -114,7 +116,7 @@ established. All real-data export holds remain except the existing USGS allowanc
 [Compact live layer manager](screenshots/step16-live-layers.png)
 
 See the repository's PROGRESS.md for final archive/shutdown and commit details. No
-remote CI, authenticated ship/OpenSky/ion or public-release verification is implied.
+remote CI, authenticated OpenSky/ion or public-release verification is implied.
 
 ## Remaining limits
 
@@ -127,9 +129,6 @@ remote CI, authenticated ship/OpenSky/ion or public-release verification is impl
   empty result is valid; long windows can truncate.
 - Weather is a small set of model-current estimates. No live weather historical
   archive, forecast animation or continuous global weather raster is provided.
-- AISStream was implemented against official documentation and tested with mock
-  streams. Real ships/authentication/reconnect require a user-provided key.
-  Metadata unavailable in position reports remains unknown.
 - Offline retained observations/weather are process-local and can be empty after
   restart. Demo remains an explicit synthetic choice; no service worker is added.
 - Production Cesium remains a large lazy chunk; its existing build-size warning

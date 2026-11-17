@@ -1,13 +1,17 @@
 # ATLAS v0.2.0 — Windows Local Preview
 
+The current application has four layers: aircraft, satellites, earthquakes and
+weather. Ships/Vessels are removed; AIS code remains isolated and disabled for
+future use. Old AIS settings do not activate it. Step 21 has not started.
+
 Step 20 adds compact aircraft/satellite Follow controls, selected-only recorded
 trails and SGP4 altitude orbits. Search loaded callsigns/ICAO24 and names/NORAD IDs.
 Exit or manual camera movement restores navigation without resetting the view.
 Follow reports old/unavailable data honestly; no flight routes or telemetry are
 invented. See [tracking verification](STEP20-REVIEW.md).
 
-Bing's terms restrict asset tracking. ATLAS uses EOX while aircraft, satellite or
-ship layers are enabled, including Demo. Disable all three for saved HD exploration;
+Bing's terms restrict asset tracking. ATLAS uses EOX while aircraft or satellite
+layers are enabled, including Demo. Disable both for saved HD exploration;
 your DPAPI token and restricted packaged origin on port 8002 remain unchanged.
 Offline uses local imagery. No credentials enter this ZIP.
 
@@ -21,7 +25,7 @@ setup and per-user preview ports](LOCAL-ION-CONFIG.md). Real building detail is 
 Delhi; coverage and native detail vary elsewhere.
 
 ATLAS displays a Cesium Earth with aircraft, calculated satellite predictions,
-vessels, model weather and earthquakes, plus local search, Inspector, a shared
+model weather and earthquakes, plus local search, Inspector, a shared
 UTC timeline, regional summaries and bounded CSV/GeoJSON exports.
 
 ATLAS v0.2.0 is a local preview, not an official monitoring, emergency warning or
@@ -55,7 +59,6 @@ an unrelated application. To use another port, run `"Start ATLAS.cmd" --port 800
 Default startup chooses **Live** in the top toolbar's **Data** selector and loads
 keyless regional aircraft, CelesTrak satellite predictions and USGS earthquakes
 automatically. Camera weather requires the existing non-commercial-use confirmation.
-Ships are off initially and require a free AISStream key or authorized AISHub access.
 Provider failures show errors/stale data and never silently substitute fixtures.
 
 Choose **Demo** to load explicitly synthetic fixtures with no external provider
@@ -93,7 +96,7 @@ model, not a station observation. Regional summaries describe available samples,
 not complete coverage or risk. USGS revisions cannot reconstruct earlier reporting.
 
 Exports are limited to approved synthetic fixtures and USGS events, at most 1000
-records / 2 MiB. Restricted mixed sets fail closed. Real aircraft, vessel, orbital
+records / 2 MiB. Restricted mixed sets fail closed. Real aircraft, orbital
 and weather exports remain disabled. CSV formula protection and coordinate/time
 validation do not replace independent review of exported data.
 

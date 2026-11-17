@@ -1,5 +1,8 @@
 # Step 20: Aircraft and satellite tracking
 
+> Historical Step 20 evidence: the later [application simplification](SIMPLIFICATION-REVIEW.md) removes Ships and limits current tracking-imagery gating to aircraft and satellites.
+
+
 ## Behavior and boundaries
 
 The compact Inspector offers Follow/Stop, above or behind-ground-track for

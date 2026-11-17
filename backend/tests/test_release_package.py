@@ -8,7 +8,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, build_opener
 from zipfile import ZipFile
 
@@ -172,6 +172,15 @@ def test_windows_extracted_release_setup_start_and_shutdown(tmp_path):
             ):
                 with opener.open(f"http://127.0.0.1:{port}{path}") as response:
                     assert response.status == 200 and len(response.read()) > 1000
+            with opener.open(f"http://127.0.0.1:{port}/openapi.json") as response:
+                assert not any(
+                    "maritime" in path for path in json.load(response)["paths"]
+                )
+            with pytest.raises(HTTPError) as retired:
+                opener.open(
+                    f"http://127.0.0.1:{port}/api/v1/intelligence/maritime/objects"
+                )
+            assert retired.value.code == 404
         finally:
             # Signal only this owned console group. The helper attaches to it so
             # GenerateConsoleCtrlEvent can deliver Ctrl+Break on native Windows.

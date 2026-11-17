@@ -2109,3 +2109,50 @@ included in Git or the clean Windows archive. Stop at this follow-up.
   Original-token, debug-instrumentation and user-config exclusion scans pass.
 - Local implementation commits: 3e32504, fc4dea8, 05b7e0a, 087980c, 683293a.
   No push, tag or publication. Stopped after Step 20.
+
+
+## Post-Step-20 simplification ? Ships removed (completed 2026-11-17)
+
+- Removed Ships/Vessels from the active provider tree, layer catalog and manager,
+  globe rendering/picking, Inspector, feed counts/status, search placeholder/results,
+  analytics and timeline wording/data. Four remaining layers use the existing UI
+  spacing; the empty planned-layer container and unused ship icon are removed.
+- Retained AIS/AISHub/AISStream modules, fixtures, bounded-history implementation
+  and tests. Backend activation now lives in an isolated optional module; no router
+  is registered and no Live/Demo pool or history read imports/creates AIS providers.
+  Shared loopback checks moved to app/local_access.py without broadening access.
+  Fresh-interpreter tests prove existing AIS environment values cannot activate it.
+  Legacy API tests mount their own isolated FastAPI app rather than the product.
+- Old enabled vessel preferences are ignored, produce no requests and do not block
+  HD. The tracking-imagery policy now considers aircraft/satellites only. Windows
+  DPAPI, credential Settings controls and the configured packaged origin at 8002
+  are preserved. No credentials, dependencies or system settings were changed.
+- Updated current README, live-data/configuration/release instructions and .env
+  examples; moved historical Step 9 setup notes into docs/ARCHIVED-AIS.md with an
+  explicit disabled status. Historical Step 20 evidence is marked as superseded
+  for current feature scope. No maritime tracking or other Step 21 work started.
+- Frontend lint, strict TypeScript, format, 224 tests/42 files and production build
+  passed. Initial format warnings in two edited files were corrected and rechecked.
+  Backend Ruff lint/format and 286 tests passed (two opt-in tests skipped). Existing
+  Cesium large-chunk and two backend deprecation warnings remain.
+- Real Chromium verified 1920x1080, 1366x768, 1280x800 and 390x844: exactly four
+  layer rows/advanced controls, no overflow or unused row; aircraft/satellite search,
+  Inspector/follow/orbit, coordinate search/bookmark, four-category analytics,
+  timeline/playback and Offline/Demo all passed. Fixtures were explicitly Demo;
+  this is not a new live-provider coverage/performance claim. No AIS requests or
+  page errors occurred with the old vessel preference enabled.
+- Development HD loaded 93 real aerial tiles and restored after refresh with the
+  old vessel preference true. Fresh packaged runtime loaded 280 aerial / 27 terrain
+  responses, restored after refresh/restart on port 8002 and passed all four sizes.
+  Native Windows ZIP tests passed 19/19: offline Setup, Start, assets/health,
+  no maritime OpenAPI route, retired-route 404, graceful shutdown and port release.
+  Final documentation serialization preserves all 407 native-tested runtime/wheel
+  members. Original-token and QA-debug exclusions, CRC and manifest are checked.
+- Evidence: docs/SIMPLIFICATION-REVIEW.md, SIMPLIFICATION-MEASUREMENTS.json and
+  simplification screenshots. Rebuilt dist/ATLAS-v0.2.0-Windows-Local-Preview.zip
+  retains a SHA256 sidecar. Local implementation commits: d6777fa and a283634.
+- Recommended next milestone only: persistent tracking history and saved
+  aircraft/satellite investigations, within provider licensing/retention bounds.
+  Current process-local history disappears on restart, limiting existing trails,
+  timeline and investigations. No implementation of that recommendation included.
+  No push, tag or publication.

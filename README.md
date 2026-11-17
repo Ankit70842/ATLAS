@@ -1,6 +1,13 @@
 # ATLAS
 
-## v0.2.0 Windows Local Preview (Step 20)
+## v0.2.0 Windows Local Preview (after Step 20)
+
+The current app focuses on **aircraft, satellites, earthquakes and weather**.
+Ships/Vessels controls, status, search/analytics rows and history are removed.
+AIS integration code remains [isolated and disabled](docs/ARCHIVED-AIS.md) for
+possible future work. Saved vessel preferences and AIS environment settings are
+ignored by the active app. Step 21 has not started. See the
+[simplification verification](docs/SIMPLIFICATION-REVIEW.md).
 
 Select an aircraft or satellite, then use **Follow** in the compact Inspector.
 Above, behind-ground-track (when reliable), zoom, Exit Follow and overview share
@@ -9,9 +16,9 @@ Search loaded callsigns/ICAO24 or names/NORAD IDs using Global search's Intellig
 scope. Selected-only recorded aircraft trails and SGP4 altitude orbits are optional.
 Freshness and provenance remain explicit; no flight routes or telemetry are invented.
 
-**Tracking uses a permitted basemap.** While aircraft, satellite or ship layers are
+**Tracking uses a permitted basemap.** While aircraft or satellite layers are
 enabled, a saved ion/Bing preference uses EOX instead because Bing terms restrict
-asset tracking. Disable all three mobile layers for HD map exploration; your saved
+asset tracking. Disable both tracking layers for HD map exploration; your saved
 preference and DPAPI credential remain intact. Offline retains local imagery.
 See [tracking verification and limitations](docs/STEP20-REVIEW.md).
 
@@ -68,7 +75,6 @@ Steps 1–4 establish the engineering foundation, responsive dashboard and real
 interactive CesiumJS Earth. Geographic search and a backend intelligence feed foundation are implemented;
 Step 7 adds an opt-in OpenSky aircraft adapter and explicitly synthetic aircraft demonstration layer.
 Step 8 adds bounded CelesTrak orbital elements and calculated SGP4 satellite predictions.
-Step 9 adds optional AISHub vessel observations and bounded historical trails with a synthetic demo.
 Step 10 adds optional Open-Meteo model-current weather and bounded regional temperature samples.
 Step 11 adds optional USGS earthquake catalog events, filters and Cesium clustering.
 Step 12 adds a shared UTC timeline for retained observations, occurrence windows and selected-time SGP4 predictions.
@@ -81,7 +87,7 @@ the existing FastAPI endpoint reports backend health separately.
 
 The top toolbar **Data** selector chooses Live, Demo or Offline, independently of
 UTC timeline Live/current. Aircraft, satellites, earthquakes and camera weather
-start automatically; ships remain off until configured. Mode and layer switches
+start automatically. Mode and layer switches
 persist per browser origin. Failed Live providers never silently substitute fixtures.
 A valid empty response is LIVE with zero objects. Offline forces local imagery and
 uses retained local data; Demo uses separate explicitly synthetic fixtures.
@@ -90,8 +96,6 @@ uses retained local data; Demo uses separate explicitly synthetic fixtures.
   CelesTrak Stations predictions and USGS past-24-hour earthquakes.
 - Weather: Open-Meteo needs the existing non-commercial-use confirmation in the
   backend shell. Camera updates are debounced and cached; manual locations remain.
-- Ships: configure `ATLAS_AISSTREAM_API_KEY` server-side, or retain authorized
-  AISHub configuration. Without configuration the UI states **API key required**.
 - See [provider access, rates, provenance and secure setup](docs/LIVE-DATA.md).
   Esri imagery was reviewed and deferred pending suitable authorization.
 
@@ -111,7 +115,7 @@ bar and camera controls. Automatic navigation now uses the rail at every desktop
 width; explicit Expanded/Compact preferences still work. Earth fits the shorter
 viewport dimension at Home (8 E, 47 N, 12,500 km). Panels never resize the canvas.
 
-- Layers opens a floating five-layer manager on desktop and a modal sheet on small
+- Layers opens a floating four-layer manager on desktop and a modal sheet on small
   screens. Switches, counts, truthful source status and UTC updates stay visible;
   advanced filters and object lists are under a disclosure.
 - Inspector starts collapsed. Selecting a marker opens floating details on desktop
@@ -126,7 +130,7 @@ viewport dimension at Home (8 E, 47 N, 12,500 km). Panels never resize the canva
   the desktop layer panel allows interaction with the globe while open.
 - Fresh consecutive aircraft observations can visually settle over 650 ms, with
   a 60-second gap limit and distance guard. No extrapolation or historical tweening.
-  Directional aircraft/vessel markers, satellite predictions/tracks, quake clustering
+  Directional aircraft markers, satellite predictions/tracks, quake clustering
   and adjustable weather overlays retain their existing data semantics.
 - Live/Demo/Offline, source attribution, export restrictions, optional providers and
   Windows launchers remain. No live data is replaced by demo data on failure.
@@ -246,7 +250,7 @@ requests or buildings are added; marker altitude semantics remain intact. No
 unrestricted high-resolution satellite source is claimed or undocumented endpoint used.
 
 Native atmosphere, a quiet background and unshadowed imagery preserve readability
-without added post-processing. Aircraft/satellites/vessels gain distance scaling and
+without added post-processing. Aircraft/satellites gain distance scaling and
 selected-only contrast-backed labels. Selected earthquakes gain white outlines;
 weather samples gain explicit center marks. Existing magnitude scales, clustering,
 filters and weather opacity remain. Intelligence focus avoids duplicate geographic
@@ -555,7 +559,7 @@ The Layers panel labels fixture data and supports manual aircraft refresh. The f
 contains four synthetic aircraft and the original synthetic weather record.
 
 The Pydantic object contract contains `id`, `category` (aircraft, satellite,
-maritime, seismic, weather), `name`, latitude/longitude, optional `altitude` in
+seismic, weather), `name`, latitude/longitude, optional `altitude` in
 metres, `observed_at`, `source`, optional `heading` in degrees and `speed` in m/s,
 and bounded JSON `metadata`. Coordinates must be in range; +180 longitude becomes
 -180. Numeric fields reject booleans, non-finite values and numeric strings.
@@ -778,88 +782,6 @@ on 2026-11-15 (17 parsed and propagated records, zero rejected). This verifies a
 and integration, not ground-truth orbital accuracy. Chromium UI verification used
 the deterministic demo; reference-vector tests establish numerical regression evidence.
 
-## Maritime observations and historical trails (Step 9)
-
-The maritime provider independently uses the Step 6 normalized models, provider
-protocol, ingestion/cooldown service and source-status contracts. No new dependencies
-or database were added. Set these in the **backend shell**; the backend does not load
-root `.env` files:
-
-```powershell
-$env:ATLAS_MARITIME_MODE = 'demo' # off (default), demo, or aishub
-```
-
-Enable Maritime in Layers, then **Check maritime status** for the retained cache or
-**Refresh vessels** for an explicit ingestion cycle. Neither enabling the layer nor
-moving the camera contacts the AIS provider. There is no automatic maritime polling.
-Demo mode contains six labelled synthetic identities: cargo, tanker, passenger,
-fishing, unspecified and an antimeridian example. Five synthetic historical samples
-per vessel use a fixed 2026-01-01 UTC clock; they never represent live AIS and are
-never substituted automatically after live-source failure.
-
-Provider choice: [AISHub's documented HTTP snapshot API](https://www.aishub.net/api)
-fits the existing ingestion boundary and includes static/voyage fields alongside
-positions. [AISStream](https://aisstream.io/documentation) was considered; its
-server-side WebSocket subscription requires a connection/reconnect lifecycle that
-is unnecessary for this manual-refresh milestone. AISHub supplies latest reports,
-not complete historical voyages; ATLAS history starts with observations it ingests.
-Coverage depends on volunteer receivers, not a guarantee of free global service.
-
-For optional AISHub access, set `ATLAS_MARITIME_MODE=aishub`, a server-only
-`ATLAS_AISHUB_API_KEY`, `ATLAS_AISHUB_LICENSE_CONFIRMED=true`, and
-`ATLAS_AISHUB_BBOX='{"south":51.0,"west":4.0,"north":52.0,"east":5.0}'`.
-An eligible contributor account/approved API access is required. Confirm that your
-account terms authorize this private use, history and display; the flag is not a
-licence. [AISHub terms](https://www.aishub.net/terms), reviewed 2026-11-15, require
-credit near public displays and prohibit redistribution of raw messages, vessel
-positions and tracks. Live data displays include **Data: AISHub contributors** with
-a link. The maritime API is local-only, including reads/history, and is not an
-export or public redistribution API. Public hosting requires separate provider-use
-review and an authenticated gateway. Do not share the key or log upstream URLs,
-which contain its provider-required query parameter. No live credentials or live
-AIS response were available for verification.
-
-The fixed HTTPS endpoint uses human-readable JSON, no redirects, an eight-second
-HTTP timeout, a 2 MB/500-record ceiling and no automatic retries. Provider requests
-are at least 60 seconds apart; `ATLAS_AISHUB_DAILY_REQUESTS` defaults to 100 (1–1440).
-429/Retry-After, provider errors, cancellation and malformed batches retain previous
-observations without synthetic fallback. Local quota/cache state resets on restart;
-run one live process and coordinate the account quota with other clients. Do not
-restart to bypass limits. Configured bounds are at most 25 square degrees, with
-spans at most 10 degrees. Crossing the antimeridian alternates one half per manual
-cycle to preserve the account's one-request/minute allowance. Recent observations
-from both halves remain available; coverage is disclosed in Layers.
-
-Models validate nine-digit nonzero MMSIs, finite bounded coordinates/numbers, UTC
-observation times and IMO checksums. MMSI is a tracking identity, not a verified
-registry allocation or permanent physical-vessel identity. Missing/invalid optional
-AIS fields and sentinels become unavailable. SOG is converted from knots to **m/s**;
-COG and true heading remain separate degrees. AIS's maximum encoded 102.2 knots can
-mean that speed or higher. ETA preserves **UTC month-day/time without a year**;
-no year, destination, vessel name or route is invented. Names fall back to MMSI.
-
-Reusable ship symbols prefer true heading, then course; an unoriented circle means
-neither is known. Selection is yellow; stale positions are orange. The existing
-Inspector shows available vessel fields, observation time, units, source and
-freshness. Local name/MMSI, type, speed and navigation-status filters report actual
-visible/retained counts; unknown values are excluded when that filter is active.
-Real positions become stale at five minutes and disappear after 30 minutes, while
-retained source/Inspector states explain errors or expiry. Fixed demo positions
-remain visible and explicitly historical. Aircraft and satellite controls coexist.
-
-History retains up to **500 identities × 60 observations, two hours**, lazily pruned
-on ingestion/read. It is in memory and is lost on restart. Duplicate times collapse
-to a deterministic record, delayed observations sort chronologically and never move
-the latest marker backwards. Selected trails connect retained historical samples,
-not predicted routes. Lines break at antimeridian crossings, gaps over ten minutes
-or implied speeds over 100 m/s; source coordinates are not rewritten. A gap may
-also reflect missing coverage or insufficient retained samples. Disabling, hiding
-selection by filters, changing selection or leaving the visible globe clears the
-trail. All marker/trail resources, clocks and requests clean up on disable/unmount;
-hidden tabs pause age work and abort browser requests. Cancellation cannot guarantee
-that an already accepted bounded server request stops immediately. AIS is incomplete,
-self-reported and unsuitable for navigation or safety decisions.
-
 ## Weather intelligence (Step 10)
 
 Weather is off by default. Set backend **shell** variables before starting the
@@ -875,7 +797,7 @@ $env:ATLAS_WEATHER_MODE = 'demo' # off | demo | live
 
 Enable Weather in Layers, then use geographic search or enter explicit coordinates
 in its controls. Location inspection opens the existing Inspector; picking an aircraft,
-satellite or vessel restores its existing details. Temperature samples, opacity and
+satellite restores its existing details. Temperature samples, opacity and
 visibility are independent of the other layers. The globe legend remains visible
 with model validity time, units, source and coverage while samples are displayed.
 
@@ -1034,15 +956,13 @@ time, updates at most once per second, and does not follow system-clock jumps.
 | Layer | Historical behavior |
 | --- | --- |
 | Aircraft | Last retained source observation at/before selection, held at its actual position for at most 60 seconds; older gaps are empty. Stable source/ICAO identity; no invented paths or interpolation. |
-| Maritime | Reads the existing AIS history store, with a 120-second sample hold. Selected-time trails exclude future samples and retain existing gap/speed/dateline segmentation. Lines connect samples, not verified traveled routes or predictions. |
 | Earthquakes | Occurrence within `(selected UTC - window, selected UTC]`; choose 15 minutes, 1 hour or 24 hours. Magnitude/depth/place/region filters still apply. Latest retained revisions are used, including removals from newer cached windows; this does not reconstruct the catalog as known at an earlier date. |
 | Satellites | Local SGP4 calculations at exactly the selected UTC using cached elements. Supported from one hour before through 14 days after element epoch, including synthetic mode. Epoch, signed age and prediction time remain visible; uncertainty increases after three days. Failures/out-of-window positions are unavailable. Existing 90-minute ground tracks remain a live-mode feature and are explicitly disabled during historical playback. |
 | Weather | No recorded historical series from the current adapter, so real weather is unavailable. Current weather is never replayed as historical weather. Only the explicit synthetic timeline fixture supplies a timestamped model sample with a bounded validity interval. |
 
 Inspector identifies live/historical mode, selected UTC, original source times,
 source, observation/event/model/prediction semantics and unavailable selections.
-Aircraft ingestion time is retained separately. Individual AIS ingestion time is
-unknown and remains unavailable. Source cache freshness and history-read time are
+Aircraft ingestion time is retained separately. Source cache freshness and history-read time are
 separate metadata; neither is an event occurrence time or a prediction epoch.
 Selection survives missing intervals. Source refresh buttons are disabled in
 historical mode; local filters and visibility controls remain available.
@@ -1050,17 +970,14 @@ historical mode; local filters and visibility controls remain available.
 Aircraft history is **process-local and non-durable**: two hours, 60 samples per
 source/ICAO identity, 5000 records total and an 8 MiB serialized-payload budget.
 Out-of-order samples are sorted; duplicates/conflicts resolve deterministically.
-AIS retains its two-hour/500-vessel/60-samples-per-vessel limits, now also capped at
-8 MiB of serialized payload and 16 KiB per record. Python/browser heap overhead is
-additional; these are payload budgets, not exact measured heap sizes. No database,
-Redis, new aviation provider or new dependency was introduced.
+
 
 **Synthetic timeline demo** works with every external provider off. Enable the
 wanted layers in Layers after loading it. Its reproducible 15-minute range starts
 at the existing reference orbit's October 2020 epoch; the orbit is never re-epoched.
-All aircraft, vessel and earthquake records in this dedicated fixture are synthetic
+All aircraft and earthquake records in this dedicated fixture are synthetic
 and newly assigned demonstration timestamps. Aircraft samples occur at minutes
-0/1/2 and 10/11/12, vessels at 0/3/9/12, and earthquakes just after 0/5/10. Gaps
+0/1/2 and 10/11/12, and earthquakes just after 0/5/10. Gaps
 remain visible. A synthetic weather point near 47 N, 8 E is available only in the
 first two minutes. The demo is separate from recorded observations and is never
 an automatic fallback after an error.
@@ -1098,7 +1015,7 @@ warning system.
 
 Global search retains geographic coordinates and optional place geocoding as its
 default scope. Choose **Available intelligence objects / events** to search names,
-aircraft callsigns/ICAO24, satellite NORAD IDs, vessel MMSIs and earthquake places/IDs.
+aircraft callsigns/ICAO24, satellite NORAD IDs and earthquake places/IDs.
 Matching is case-insensitive and accepts partial identifiers, over currently loaded
 or retained data only. Submit explicitly; intelligence search never contacts a
 provider. Results include hidden/filtered records, source, stable source/category
@@ -1124,8 +1041,8 @@ Weather counts are samples, not events or continuous area coverage. Provider cap
 sparse sampling, source freshness and retention gaps constrain all summaries.
 
 The existing timeline supplies all positions and times: live uses available current
-snapshots; history uses recorded aircraft/vessel observations with the existing
-60/120-second holds, supported cached-element SGP4 predictions and earthquake
+snapshots; history uses recorded aircraft observations with the existing
+60-second hold, supported cached-element SGP4 predictions and earthquake
 occurrence windows. Weather requires timestamped validity; real historical weather
 remains unavailable. No interpolation, extra timeline, history archive, provider
 refresh per tick or new analytics endpoint exists. Selecting a result focuses its
@@ -1146,8 +1063,7 @@ oversized or mixed restricted sets cannot export; narrow filters/visibility firs
 Only the explicit synthetic source allowlist and
 [USGS public-domain earthquake catalog](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)
 can export, with attribution embedded. Real OpenSky observations remain disabled
-under their disclosure/licensing restrictions; [AISHub terms](https://www.aishub.net/terms)
-prohibit passing on raw vessel positions and tracks. Real orbital exports remain
+under their disclosure/licensing restrictions. Real orbital exports remain
 disabled pending redistribution review. Real weather export is also conservatively
 disabled: [Open-Meteo's CC BY 4.0 data licence](https://open-meteo.com/en/terms) does
 not prohibit redistribution, but this export path does not yet package its full

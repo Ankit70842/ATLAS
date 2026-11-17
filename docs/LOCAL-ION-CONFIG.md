@@ -114,8 +114,8 @@ and upstream backend deprecation warnings remain. Nothing is pushed or published
 
 The original credential, CurrentUser DPAPI store, automatic development migration,
 replace/remove controls and packaged origin on port **8002** are unchanged.
-Whenever aircraft, satellite or maritime layers are enabled, ATLAS substitutes EOX
-for a saved ion/Bing preference, including Demo. Disable all three mobile layers
+Whenever aircraft or satellite layers are enabled, ATLAS substitutes EOX
+for a saved ion/Bing preference, including Demo. Disable both tracking layers
 for HD exploration; no token re-entry is needed. Offline retains local imagery.
 This respects Cesium's [content usage guide](https://cesium.com/learn/ion/content-usage-and-attribution-guide/)
 and [Bing terms](https://cesium.com/legal/terms-for-bing/), which restrict asset

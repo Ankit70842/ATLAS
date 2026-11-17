@@ -1,0 +1,346 @@
+{
+  "scope": "Post-Step-20 four-layer simplification; no Step 21 work",
+  "browser": {
+    "errors": [],
+    "checks": [
+      {
+        "control": "Aircraft layer",
+        "present": true
+      },
+      {
+        "control": "Satellite layer",
+        "present": true
+      },
+      {
+        "control": "Weather layer",
+        "present": true
+      },
+      {
+        "control": "Earthquake layer",
+        "present": true
+      },
+      "Aircraft search, Inspector, follow and exit",
+      "Satellite search, Inspector, orbit and follow",
+      "Coordinate search and saved bookmark",
+      "Regional analytics has four remaining layers",
+      "Shared timeline, playback and return to current",
+      "Offline/Demo and old preference ignore AIS"
+    ],
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "rows": [
+          {
+            "text": "Aircraft\n4",
+            "top": 202.1875,
+            "bottom": 283.1875
+          },
+          {
+            "text": "Satellites\n1",
+            "top": 283.1875,
+            "bottom": 364.1875
+          },
+          {
+            "text": "Earthquakes\n41",
+            "top": 364.1875,
+            "bottom": 445.1875
+          },
+          {
+            "text": "Weather\n1",
+            "top": 445.1875,
+            "bottom": 526.1875
+          }
+        ],
+        "overflow": false
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "rows": [
+          {
+            "text": "Aircraft\n4",
+            "top": 202.1875,
+            "bottom": 283.1875
+          },
+          {
+            "text": "Satellites\n1",
+            "top": 283.1875,
+            "bottom": 364.1875
+          },
+          {
+            "text": "Earthquakes\n41",
+            "top": 364.1875,
+            "bottom": 445.1875
+          },
+          {
+            "text": "Weather\n1",
+            "top": 445.1875,
+            "bottom": 526.1875
+          }
+        ],
+        "overflow": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "rows": [
+          {
+            "text": "Aircraft\n4",
+            "top": 202.1875,
+            "bottom": 283.1875
+          },
+          {
+            "text": "Satellites\n1",
+            "top": 283.1875,
+            "bottom": 364.1875
+          },
+          {
+            "text": "Earthquakes\n41",
+            "top": 364.1875,
+            "bottom": 445.1875
+          },
+          {
+            "text": "Weather\n1",
+            "top": 445.1875,
+            "bottom": 526.1875
+          }
+        ],
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "rows": [
+          {
+            "text": "Aircraft\n4",
+            "top": 406.90625,
+            "bottom": 487.90625
+          },
+          {
+            "text": "Satellites\n1",
+            "top": 487.90625,
+            "bottom": 568.90625
+          },
+          {
+            "text": "Earthquakes\n41",
+            "top": 568.90625,
+            "bottom": 649.90625
+          },
+          {
+            "text": "Weather\n1",
+            "top": 649.90625,
+            "bottom": 730.90625
+          }
+        ],
+        "overflow": false
+      }
+    ],
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/api/v1/local/ion/status"
+      },
+      {
+        "method": "GET",
+        "path": "/api/health"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/local/ion/status"
+      },
+      {
+        "method": "GET",
+        "path": "/api/health"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/seismic/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/satellites/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/weather/query"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/aircraft/demo-fixture/000001/trail"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/satellites/5/track"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/satellites/5/orbit"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/satellites/objects"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/weather/query"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/weather/query"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/timeline/history"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/timeline/satellites"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/timeline/satellites"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/seismic/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/satellites/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/refresh"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/seismic/events"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/satellites/objects"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/intelligence/objects"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/seismic/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/satellites/refresh"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intelligence/refresh"
+      }
+    ],
+    "analyticsCategories": [
+      "aircraft",
+      "satellite",
+      "seismic",
+      "Weather samples (not events)"
+    ],
+    "success": true
+  },
+  "developmentHD": {
+    "errors": [],
+    "aerialTiles": 93,
+    "maritimeRequests": 0,
+    "refreshRestoredHD": true,
+    "oldVesselPreferenceIgnored": true,
+    "success": true
+  },
+  "checks": {
+    "frontendTests": 224,
+    "frontendFiles": 42,
+    "backendPassed": 286,
+    "backendSkipped": 2,
+    "frontendLint": true,
+    "frontendTypecheck": true,
+    "frontendFormat": true,
+    "frontendBuild": true,
+    "backendRuff": true,
+    "nativeWindows": 19,
+    "nativeRuntimeMembers": 407
+  },
+  "limits": [
+    "Demo-backed browser regression is not a new live-provider coverage claim.",
+    "Existing Cesium bundle-size and backend deprecation warnings remain.",
+    "Legacy AIS modules are retained for isolated testing and future review, not activated."
+  ],
+  "packagedHD": {
+    "packaged": true,
+    "checks": [
+      "Automatic protected configuration loads real HD imagery.",
+      "HD restored after browser refresh without token entry.",
+      "HD restored after ATLAS process restart without token entry.",
+      "World Terrain still loads with provider-scoped credentials.",
+      "Offline cancels deferred credential provisioning without new provider requests."
+    ],
+    "errors": [],
+    "expectedRestartErrors": [],
+    "statuses": [
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/status",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/2",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/local/ion/endpoint/1",
+        "status": 200
+      }
+    ],
+    "imageryResponses": 280,
+    "terrainResponses": 27,
+    "restarts": 1,
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "overflow": false
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "overflow": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false
+      }
+    ]
+  }
+}
