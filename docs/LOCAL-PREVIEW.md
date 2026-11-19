@@ -141,3 +141,12 @@ it publicly, proxy it to the Internet or treat it as a multi-user service.
 
 See `docs/NOTICES.md` for licensing and provider restrictions and
 `docs/RELEASE-v0.2.0.md` for verification and limitations.
+
+
+## Optional global reference layers
+
+Open Layers → Global intelligence layers for bundled airports/ports, public NPS
+viewer links and opt-in NASA natural events. Setup requires no new keys or network
+download. Catalogs are dated references; hazards are approximate metadata with
+15-minute shared request backoff and memory-only offline retention. See
+[usage, sources and limitations](GLOBAL-LAYERS.md).

@@ -1,0 +1,235 @@
+{
+  "development": {
+    "base": "http://127.0.0.1:5173",
+    "errors": [],
+    "checks": [
+      "Real globe marker picking opens sourced reference card",
+      "Four original layers retained; no vessel controls",
+      "Sourced airport locate and globe details",
+      "Explicit catalog map-area load",
+      "Live NASA metadata reaches controls and renderer",
+      "22 official camera viewer links without embedded media",
+      "Offline retains timestamped NASA cache and local catalogs",
+      "Escape closes mobile modal; focus remains usable",
+      "No horizontal overflow at four target sizes"
+    ],
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "overflow": false,
+        "keyboardFocus": true
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "overflow": false,
+        "keyboardFocus": true
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false,
+        "keyboardFocus": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false,
+        "keyboardFocus": true
+      }
+    ],
+    "requests": [
+      {
+        "path": "/api/v1/global/catalog/airports",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/catalog/airports",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/catalog/ports",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/catalog/airports",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/catalog/ports",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/catalog/airports",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/catalog/ports",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/hazards",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/catalog/airports",
+        "mode": "live"
+      },
+      {
+        "path": "/api/v1/global/catalog/ports",
+        "mode": "live"
+      },
+      {
+        "path": "/api/v1/global/hazards",
+        "mode": "live"
+      },
+      {
+        "path": "/api/v1/global/cameras"
+      },
+      {
+        "path": "/api/v1/global/catalog/airports",
+        "mode": "offline"
+      },
+      {
+        "path": "/api/v1/global/catalog/ports",
+        "mode": "offline"
+      },
+      {
+        "path": "/api/v1/global/hazards",
+        "mode": "offline"
+      }
+    ],
+    "hazard": {
+      "status": "ready",
+      "count": 26,
+      "last_success_at": "2026-11-19T10:30:50.554125+00:00",
+      "retry_after_seconds": 797
+    }
+  },
+  "verification": {
+    "frontend_full": "236 tests / 47 files passed; lint, typecheck, format and build passed",
+    "backend_full": "318 passed, 2 opt-in skips; Ruff lint/format passed after import ordering fix",
+    "native_zip": "30 passed: CRC, manifest, required files, fresh extraction, offline wheel Setup, pip check, Start, health/assets, catalogs, cameras, empty cache-only hazards, no maritime API, graceful shutdown, port release",
+    "generator": "All catalog records and original download hashes exactly reproduced from reviewed source downloads; only retrieval timestamp differs.",
+    "affected_final": "39 frontend regression tests passed after final layout change; lint, typecheck, format passed. Release production build passed after that change."
+  },
+  "packaged": {
+    "base": "http://127.0.0.1:8002",
+    "errors": [],
+    "checks": [
+      "Real globe marker picking opens sourced reference card",
+      "Four original layers retained; no vessel controls",
+      "Sourced airport locate and globe details",
+      "Explicit catalog map-area load",
+      "Live NASA metadata reaches controls and renderer",
+      "22 official camera viewer links without embedded media",
+      "Offline retains timestamped NASA cache and local catalogs",
+      "Escape closes mobile modal; focus remains usable",
+      "No horizontal overflow at four target sizes"
+    ],
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "overflow": false,
+        "keyboardFocus": true
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "overflow": false,
+        "keyboardFocus": true
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false,
+        "keyboardFocus": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false,
+        "keyboardFocus": true
+      }
+    ],
+    "requests": [
+      {
+        "path": "/api/v1/global/catalog/airports",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/catalog/airports",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/catalog/ports",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/catalog/airports",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/catalog/ports",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/catalog/airports",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/catalog/ports",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/hazards",
+        "mode": "demo"
+      },
+      {
+        "path": "/api/v1/global/catalog/airports",
+        "mode": "live"
+      },
+      {
+        "path": "/api/v1/global/catalog/ports",
+        "mode": "live"
+      },
+      {
+        "path": "/api/v1/global/hazards",
+        "mode": "live"
+      },
+      {
+        "path": "/api/v1/global/cameras"
+      },
+      {
+        "path": "/api/v1/global/catalog/airports",
+        "mode": "offline"
+      },
+      {
+        "path": "/api/v1/global/catalog/ports",
+        "mode": "offline"
+      },
+      {
+        "path": "/api/v1/global/hazards",
+        "mode": "offline"
+      }
+    ],
+    "hazard": {
+      "status": "ready",
+      "count": 26,
+      "last_success_at": "2026-11-19T10:39:34.518340+00:00",
+      "retry_after_seconds": 899
+    }
+  },
+  "limitations": [
+    "Camera links only; no camera markers or embedded media",
+    "Hazards are approximate latest Point metadata, not authoritative alerts or forecasts",
+    "NASA cache/backoff is process-local and cleared on restart",
+    "Catalog data vintage and operation status are not verified by retrieval date",
+    "Existing Cesium chunk-size warning and two backend deprecation warnings remain",
+    "No new authenticated HD imagery verification or changed ion credential state",
+    "ZIP reflects existing uncommitted tracking-library work; those changes were not committed by this expansion",
+    "Use a short Windows extraction path; deeply nested paths can exceed legacy MAX_PATH"
+  ]
+}

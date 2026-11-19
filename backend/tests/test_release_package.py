@@ -176,6 +176,18 @@ def test_windows_extracted_release_setup_start_and_shutdown(tmp_path):
                 assert not any(
                     "maritime" in path for path in json.load(response)["paths"]
                 )
+            for endpoint, count in (("catalog/airports", None), ("cameras", 22)):
+                with opener.open(
+                    f"http://127.0.0.1:{port}/api/v1/global/{endpoint}"
+                ) as response:
+                    snapshot = json.load(response)
+                    assert snapshot["items"]
+                    if count is not None:
+                        assert len(snapshot["items"]) == count
+            with opener.open(
+                f"http://127.0.0.1:{port}/api/v1/global/hazards"
+            ) as response:
+                assert json.load(response)["items"] == []
             with pytest.raises(HTTPError) as retired:
                 opener.open(
                     f"http://127.0.0.1:{port}/api/v1/intelligence/maritime/objects"

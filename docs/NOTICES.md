@@ -97,3 +97,16 @@ and [terms](https://cesium.com/legal/terms-of-service/) apply. Google Photoreali
 3D through ion is an account-dependent option investigated, not implemented or
 authenticated here. There is no direct Google Maps dependency. See
 [Step 18 review](STEP18-REVIEW.md) for token workflow, screenshots and verification.
+
+
+## Global reference layers (2026-11-19)
+
+OurAirports large/medium airport data and Natural Earth port locations are public
+domain. Bundled records retain source links, UTC retrieval time and original
+download SHA256 hashes. NPS camera metadata is an official viewer link directory;
+no imagery/video is copied or redistributed. NASA EONET v3 metadata is attributed
+to NASA and retains geometry dates and event links; it is approximate information,
+not an official spatial/temporal warning product. See [sources, terms and usage
+limits](GLOBAL-LAYERS.md). ARGOS ATLAS was reviewed for high-level product ideas
+only; no code, design, assets or catalogs were reused. Existing imagery permissions
+and aircraft quota requirements remain unchanged.

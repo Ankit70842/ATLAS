@@ -2227,3 +2227,29 @@ it; OpenSky successful live access and real weather were unconfigured. Existing
 satellite prediction/freshness, imagery rights and redistribution-license limits
 remain. No physical-device/cross-browser, remote-CI or long-duration GPU claim.
 Stopped after Step 21.
+
+
+## Global Intelligence Layers — completed 2026-11-19
+
+- Reviewed root instructions, existing modified tracking-library work and ARGOS
+  ATLAS public product documentation. Used high-level ideas only; no ARGOS code,
+  design, assets or datasets reused. Existing work was preserved and not committed.
+- Bundled 5,282 OurAirports large/medium airports and 1,081 Natural Earth ports,
+  with source URLs, UTC retrieval and download hashes; explicit map-area query,
+  400-per-catalog cap, source details, filtering/locate and Cesium marker picking.
+- Added 22 official NPS viewer links without media embedding or guessed camera
+  coordinates. Opt-in NASA EONET covers selected open events from the past 30 days,
+  latest Point only; 200-event/2-MB cap, 15-minute shared backoff, 429 Retry-After,
+  timestamped stale/offline retention, honest empty/errors and no invented Demo.
+- Full frontend 236 tests / 47 files, lint/typecheck/format/build passed; final
+  layout additionally passed 39 affected tests and checks. Backend 318 passed /
+  two opt-in skips; Ruff lint/format passed. Native ZIP suite 30/30 passed after
+  using a short extraction path to avoid legacy MAX_PATH. Development/extracted
+  production Chromium passed four sizes, keyboard/picking/modes and no page errors
+  or overflow. Extracted production used port 8002 and released it on shutdown.
+- Existing four layers, Cesium UI, Step 21 aircraft regions/quotas, DPAPI/HD policy,
+  offline imagery and Windows packaging remain. No new dependency/key, vessel
+  activation, push, tag or publication. Existing deprecation/chunk warnings remain.
+- Usage, source assessment, actual evidence and limits: docs/GLOBAL-LAYERS.md,
+  GLOBAL-LAYERS-REVIEW.md, GLOBAL-LAYERS-MEASUREMENTS.json and global screenshots.
+  Commits 178605f and cffc595 precede the final documentation/packaging commit.

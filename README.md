@@ -1,5 +1,11 @@
 # ATLAS
 
+Optional **[Global Intelligence Layers](docs/GLOBAL-LAYERS.md)** now add sourced
+airport and port reference markers, official NPS camera links and opt-in NASA
+natural-event metadata. Open Layers → Global intelligence layers. The original
+four active tracking/weather layers and configured Windows port 8002 are preserved.
+See [verification and limits](docs/GLOBAL-LAYERS-REVIEW.md).
+
 ## v0.2.0 Windows Local Preview (after Step 21)
 
 The current app focuses on **aircraft, satellites, earthquakes and weather**.

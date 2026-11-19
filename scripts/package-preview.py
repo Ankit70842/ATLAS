@@ -11,6 +11,10 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "ATLAS-v0.2.0-Windows-Local-Preview"
 REQUIRED_RELEASE_FILES = (
+    "backend/app/api/global_layers.py",
+    "backend/app/global_layers/service.py",
+    "backend/app/global_layers/catalog.json",
+    "docs/GLOBAL-LAYERS.md",
     "Setup ATLAS.cmd",
     "Start ATLAS.cmd",
     "backend/requirements-preview.txt",
@@ -65,6 +69,9 @@ def collect_files(root: Path) -> dict[str, bytes]:
         "Start ATLAS.cmd",
         "Setup ATLAS.cmd",
         "backend/requirements-preview.txt",
+        "docs/GLOBAL-LAYERS.md",
+        "docs/GLOBAL-LAYERS-REVIEW.md",
+        "docs/GLOBAL-LAYERS-MEASUREMENTS.json",
         "docs/LOCAL-PREVIEW.md",
         "docs/RELEASE-v0.1.0.md",
         "docs/RELEASE-v0.2.0.md",
@@ -107,6 +114,8 @@ def collect_files(root: Path) -> dict[str, bytes]:
     for path in sorted((root / "docs/screenshots").glob("simplification-*.png")):
         files[path.relative_to(root).as_posix()] = path.read_bytes()
     for path in sorted((root / "docs/screenshots").glob("ion-persistence-*.png")):
+        files[path.relative_to(root).as_posix()] = path.read_bytes()
+    for path in sorted((root / "docs/screenshots").glob("global-*.png")):
         files[path.relative_to(root).as_posix()] = path.read_bytes()
     # Include actual dependency license texts, with package metadata identifying them.
     files["README.md"] = files["docs/LOCAL-PREVIEW.md"].replace(
