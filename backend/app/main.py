@@ -1,8 +1,7 @@
 from fastapi import FastAPI
 
-from app.api.global_layers import router as global_layers_router
-
 from app.api.geocode import router as geocode_router
+from app.api.global_layers import router as global_layers_router
 from app.api.health import router as health_router
 from app.api.intelligence import router as intelligence_router
 from app.api.library import router as library_router

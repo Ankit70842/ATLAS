@@ -1,3 +1,4 @@
+import { GlobalPanel } from '../global/GlobalPanel'
 import { LayerSummary } from './LayerSummary'
 import { SeismicControls } from '../intelligence/SeismicControls'
 import type { SeismicEvent } from '../intelligence/seismic'
@@ -23,6 +24,10 @@ export function LayerPanel({
         from the timeline. Demo is synthetic; Offline uses retained local data.
       </p>
       <LayerSummary />
+      <details>
+        <summary>Global intelligence layers</summary>
+        <GlobalPanel />
+      </details>
       <details>
         <summary>Advanced filters and object lists</summary>
         <AircraftControls onLocate={onLocate} />

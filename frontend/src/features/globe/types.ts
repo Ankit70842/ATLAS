@@ -10,6 +10,7 @@ export type GlobeStatus =
   { kind: 'loading' | 'ready' } | { kind: 'warning' | 'error'; message: string }
 export type CameraCommand = 'zoom-in' | 'zoom-out' | 'home' | 'reset' | 'north'
 export type GlobeHandle = {
+  globalLayers?: (items: import('../global/model').GlobalItem[]) => void
   follow?: (
     target: import('./TrackingContext').FollowTarget | null,
     reducedMotion: boolean,
@@ -64,6 +65,7 @@ export type GlobeHandle = {
   destroy: () => void
 }
 export type GlobeOptions = {
+  onGlobalSelect?: (id: string) => void
   onFollowStop?: (message: string) => void
   onTerrain?: (message: string) => void
   onImagery?: (state: import('./imageryConfig').ImageryState) => void

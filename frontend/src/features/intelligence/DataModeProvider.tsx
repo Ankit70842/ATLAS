@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { configureDataClient, type DataMode } from './dataClient'
+import { GlobalProvider } from '../global/GlobalProvider'
 import { DataModeContext } from './DataModeContext'
 
 function readMode(): DataMode {
@@ -47,7 +48,7 @@ export function DataModeProvider({ children }: { children: ReactNode }) {
         },
       }}
     >
-      {children}
+      <GlobalProvider>{children}</GlobalProvider>
     </DataModeContext.Provider>
   )
 }

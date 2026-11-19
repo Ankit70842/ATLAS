@@ -1,0 +1,79 @@
+.global-layers {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+.global-layers p,
+.global-details p {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.global-layer-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.global-layer-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.global-filter {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.global-filter input {
+  width: 100%;
+  min-width: 0;
+}
+.global-results {
+  list-style: none;
+  padding: 0;
+  max-height: 220px;
+  overflow: auto;
+}
+.global-results li {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+}
+.global-results button {
+  text-align: left;
+}
+.global-results small {
+  opacity: 0.75;
+}
+.global-details {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+.global-map-details {
+  position: absolute;
+  top: 88px;
+  left: 88px;
+  z-index: 4;
+  width: 300px;
+  max-width: calc(100% - 24px);
+  max-height: 40%;
+  overflow: auto;
+  background: var(--surface, #101820);
+  color: var(--text, #edf2f7);
+  box-shadow: 0 8px 28px #0006;
+}
+
+.global-filter input {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+@media (max-width: 1023px) {
+  .global-map-details {
+    left: 12px;
+  }
+}

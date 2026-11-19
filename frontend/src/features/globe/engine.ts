@@ -1,3 +1,4 @@
+import { createGlobalLayer } from './globalLayer'
 import { createImagery } from './imagery'
 import { createTerrain } from './terrain'
 import { createHover } from './hover'
@@ -227,6 +228,10 @@ export async function createGlobe(
       scene.requestRender(),
     )
     cleanups.push(() => satellites.destroy())
+    const globalLayers = createGlobalLayer(active.entities, () =>
+      scene.requestRender(),
+    )
+    cleanups.push(() => globalLayers.destroy())
     const weather = createWeatherLayer(active.entities, () =>
       scene.requestRender(),
     )
@@ -253,6 +258,13 @@ export async function createGlobe(
         const satellite = picked?.id?.id ? satellites.pick(picked.id.id) : null
         if (satellite) {
           options.onSatelliteSelect?.(satellite)
+          break
+        }
+        const reference = picked?.id?.id
+          ? globalLayers.pick(picked.id.id)
+          : null
+        if (reference) {
+          options.onGlobalSelect?.(reference)
           break
         }
         const key = picked?.id?.id ? aircraft.pick(picked.id.id) : null
@@ -380,6 +392,9 @@ export async function createGlobe(
     cleanups.push(() => signal.removeEventListener('abort', destroy))
     let terrainEnabled = false
     return {
+      globalLayers: (items) => {
+        if (!destroyed && !failed) globalLayers.update(items)
+      },
       follow: (target, reduced) => {
         if (!destroyed && !failed) {
           if (target) follow.start(target, reduced)

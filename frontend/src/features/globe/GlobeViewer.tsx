@@ -1,3 +1,5 @@
+import { useGlobalLayers } from '../global/GlobalContext'
+import { GlobalDetails } from '../global/GlobalPanel'
 import { useTimeline } from '../timeline/useTimeline'
 import { useTracking } from './TrackingContext'
 import { aircraftKey, observationStale } from '../intelligence/aircraft'
@@ -51,6 +53,12 @@ export function GlobeViewer({
   onRegion?: (region: Region) => void
   onCancelRegion?: () => void
 }) {
+  const global = useGlobalLayers()
+  const globalRef = useRef(global)
+  useEffect(() => {
+    globalRef.current = global
+    handle.current?.globalLayers?.(global?.visible ?? [])
+  }, [global])
   const tracking = useTracking()
   const trackingRef = useRef(tracking)
   useEffect(() => {
@@ -223,6 +231,14 @@ export function GlobeViewer({
     motion.current = reducedMotion || systemMotion
   }, [reducedMotion, systemMotion])
   useEffect(() => {
+    if (global?.focus)
+      handle.current?.locate?.(
+        { ...global.focus, focusOnly: true },
+        motion.current,
+      )
+  }, [global?.focus])
+
+  useEffect(() => {
     if (satellites?.focusTarget)
       handle.current?.focusSatellite?.(satellites.focusTarget, motion.current)
   }, [satellites?.focusTarget])
@@ -252,6 +268,7 @@ export function GlobeViewer({
         if (controller.signal.aborted || !container.current) return null
         return createGlobe(container.current, {
           signal: controller.signal,
+          onGlobalSelect: (id) => globalRef.current?.select(id),
           onFollowStop: (message) => trackingRef.current?.stop(message),
           onSeismicSelect: (id) => {
             aircraftRef.current?.select(null)
@@ -353,6 +370,7 @@ export function GlobeViewer({
         if (controller.signal.aborted) globe?.destroy()
         else {
           handle.current = globe ?? null
+          globe?.globalLayers?.(globalRef.current?.visible ?? [])
           globe?.configureIon?.(ionRef.current)
           globe?.imagery?.(imageryRef.current)
           globe?.terrain?.(terrainRef.current)
@@ -430,6 +448,17 @@ export function GlobeViewer({
   return (
     <div className="globe-root" aria-label="Interactive 3D Earth">
       <div ref={container} className="cesium-host" />
+      {global?.selection && (
+        <aside
+          className="global-details global-map-details"
+          aria-label="Reference details"
+        >
+          <GlobalDetails item={global.selection} />
+          <button className="text-button" onClick={() => global.select(null)}>
+            Close reference details
+          </button>
+        </aside>
+      )}
       {tracking?.target && (
         <div className="tracking-banner" role="status">
           Following {tracking.target.kind} ·{' '}
