@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 
+from app.api.global_layers import router as global_layers_router
+
 from app.api.geocode import router as geocode_router
 from app.api.health import router as health_router
 from app.api.intelligence import router as intelligence_router
@@ -27,3 +29,5 @@ app.include_router(seismic_router)
 
 
 app.include_router(timeline_router)
+
+app.include_router(global_layers_router)
