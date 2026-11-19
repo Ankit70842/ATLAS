@@ -38,3 +38,17 @@ async def natural_events(request: Request):
     local_access(request)
     # No implicit network access for unmarked callers.
     return await hazards.snapshot(mode(request) or "offline")
+
+
+@router.get("/index")
+def exploration_index(request: Request):
+    """Local-only reference index. Never invokes a live provider."""
+    local_access(request)
+    data = catalog()
+    return {
+        "items": data["airports"] + data["ports"] + data.get("located_cameras", []),
+        "cameras": data["cameras"] + data.get("camera_directories", []),
+        "places": data.get("places", []),
+        "retrieved_at": data["retrieved_at"],
+        "provenance": data["provenance"],
+    }
