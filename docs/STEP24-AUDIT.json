@@ -1,0 +1,793 @@
+{
+  "branch": "main",
+  "head": "c29d60a90139649025f232b7cfbaa42285438091",
+  "zip_sha256": "a3b481a21c6cc19ece5aa9099e225ef7b0ddfa1d448e94e622d535d9d500ec91",
+  "dirty": [
+    {
+      "status": " M",
+      "path": "backend/tests/test_library.py",
+      "bytes": 11482,
+      "sha256": "ca2ba127bb1f66ca95e39936fa9f0658610868af0800e4165f6bb4e1e069dd4d",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/App.tsx",
+      "bytes": 19726,
+      "sha256": "a6603e6319388cde89e8d9622fe1fabbca3e47eec51f70ecdb98138c2ed39275",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/inspector/Inspector.tsx",
+      "bytes": 11799,
+      "sha256": "c60679b343f1e51f4539f385b3055c1519d8c4c50236a9b7d4a6ef99848353a9",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/inspector/SatelliteInspector.tsx",
+      "bytes": 3992,
+      "sha256": "88b9a4d1dec8ef215a7ec09d67429e6773ac2a278b89e4601db666d93f5f51a3",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/intelligence/useAircraft.ts",
+      "bytes": 8701,
+      "sha256": "8b99741ddf9ee0a60f84f09bb9282d81970045f84f4efc4c9e4a8616bd13f13c",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/intelligence/useSatellites.ts",
+      "bytes": 7686,
+      "sha256": "7ff0f54743f32a81791d6b755ecce7f282a761bcfba96340360116a55cdc12cc",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/navigation/Sidebar.tsx",
+      "bytes": 2935,
+      "sha256": "7ea948c4572562af1d9ceee30811702448e134b4ccb87768737104234cabcd4c",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/settings/SettingsPanel.tsx",
+      "bytes": 9817,
+      "sha256": "30ca54dc379c35994835973f8c05cc90e4e9a41ddc754bb3384446b9c77161ae",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/timeline/Timeline.test.tsx",
+      "bytes": 13950,
+      "sha256": "2a55a797a0bd48c6688a0dc4446619056888697252cba1d4704144eb3e701d24",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/timeline/TimelineProvider.tsx",
+      "bytes": 8678,
+      "sha256": "7ece3bde2ebc531be316cf2723640a3b5d8269d09956db94dd0351b144bd89aa",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/timeline/model.ts",
+      "bytes": 5078,
+      "sha256": "bbacf20c72271af5ee9998fbb78cb84bc597da9d00b405de528ae70f3100633b",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/timeline/useTimeline.ts",
+      "bytes": 831,
+      "sha256": "83164f3d23547110efec40d0aeb6233d8c93c2abda220964d007593aad6dd3c5",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "scripts/package-preview.py",
+      "bytes": 11861,
+      "sha256": "cc83a4764cbdb27745fb81f78329838dcd6bf540f1259f96045911d276763171",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/STEP22-MEASUREMENTS.json",
+      "bytes": 7,
+      "sha256": "9e1ab83190bccc9ea53ba40f856fbe5e5718bbc45eaf43a0cbd4f42fd4f01657",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/STEP22-REVIEW.md",
+      "bytes": 285,
+      "sha256": "e812fd485783af79d8808474f854d0e93bf76e7624001193d230356b027ee55d",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-history.png",
+      "bytes": 135864,
+      "sha256": "937428bc7453edf7b0b4644681496317cb2c40ae4a34cef0021e5f0e19a3b533",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-library-1280.png",
+      "bytes": 99097,
+      "sha256": "e000877bdf6e60f85198bb6a3b28ff6078cf9fd3959eb69f461a1fd8b8660e21",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-library-1366.png",
+      "bytes": 105031,
+      "sha256": "be62eacfe1f92cacba18f69d917378e1426207e540a8b81f45e685148dec6d18",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-library-1920.png",
+      "bytes": 154808,
+      "sha256": "9d9dc1a947e0ee8a4a736f2715310ed6c536ff9d539ce911067b7bca69fbe281",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-library-390.png",
+      "bytes": 41563,
+      "sha256": "58101af1ee0b49ad81b7c5d91c9f23683d18b817a1bd99527a3a958f8158333c",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-regression-layers-1280.png",
+      "bytes": 447196,
+      "sha256": "88efd24b596a8c11ffb2cf3718ce958df13a4011e9b783703304951a03ed5eab",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-regression-layers-1366.png",
+      "bytes": 450077,
+      "sha256": "7ed6c5cea35078d190724da9526bcbb04a4cad190b980b98782ca0d44a842240",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-regression-layers-1920.png",
+      "bytes": 828731,
+      "sha256": "6b3875f5d2a3d0523bb5238f23ee8738b193692c41e41c11adb58781c1cf4ea6",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-regression-layers-390.png",
+      "bytes": 41316,
+      "sha256": "85e705e98358940f84b05c65ad5035d96022288da29495ebd5bd0e8ba8f67fb6",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-regression-satellite.png",
+      "bytes": 608031,
+      "sha256": "b0311d68fc2bec6455425ce16ba5e088a0c2bc2812ba140153b44132e766bf7c",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-reopened-history.png",
+      "bytes": 136236,
+      "sha256": "d7ca63a54b9c24bc44fa9ad331b08f8424a8224976230a9789772b33ad1d609f",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-satellite-history.png",
+      "bytes": 144339,
+      "sha256": "774fe612491aa299885e11984cbb81c104eedc89b341b65e375be54876795368",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-synthetic-350.png",
+      "bytes": 115491,
+      "sha256": "1fd8ab5d7e830d3f462d073082db013cfec47206fc6b0c4fc3c6ea02176e6d5d",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "frontend/src/features/library/LibraryPanel.test.tsx",
+      "bytes": 6317,
+      "sha256": "6d082e9f43f7e4ac588d5057303bd73adca619dcee838aa43fed77f703d1d455",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "frontend/src/features/library/LibraryPanel.tsx",
+      "bytes": 27167,
+      "sha256": "59db10b5d70fee7ac034ce6e8bfa6ca00f75811126e1682aa6ccf78db9141421",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "frontend/src/features/library/SaveObject.tsx",
+      "bytes": 579,
+      "sha256": "d8f0ba9766cfebd65c095f0006b3c666cae76e3e64da3cf13a3039bdb0ae2a38",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "frontend/src/features/library/StorageControls.tsx",
+      "bytes": 4107,
+      "sha256": "46fd94f6e12c5fbf655b5eb9e3110fad116ced2d514a71d7b7acc8f0045d98c1",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "frontend/src/features/library/api.ts",
+      "bytes": 2984,
+      "sha256": "bdf561b9bfe0870379aa719630c681bc430255345975648067d17b0ad99951fb",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "frontend/src/features/library/library.css",
+      "bytes": 1638,
+      "sha256": "768bd92b276f9a389d91ba423f0645302b98f306467f2473016a7029638d81ca",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "scripts/benchmark-step22.py",
+      "bytes": 3901,
+      "sha256": "30bab628d4ddeaba6d3f4f208aba5834c349cf66306130691a1f9d174311a31d",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "scripts/verify-step22-restart.cjs",
+      "bytes": 7302,
+      "sha256": "f60dfa25e3ed3671030a3ee19ef4a1232b28d3fb424f5c8f5dd20bfb9493d89e",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "scripts/verify-step22.cjs",
+      "bytes": 6572,
+      "sha256": "44bf69b0bd15dc99387122a573a1af40ca0117ac6f2d4bbcacc888f83951ca6e",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    }
+  ],
+  "zip_crc_ok": true,
+  "release_source_state": {
+    "git_head": "c29d60a90139649025f232b7cfbaa42285438091",
+    "source_inputs": {
+      "frontend/src/app/Dashboard.test.tsx": "1056de1d9c66039fdbfd9f45edbb948c968841a4494ec0562f796a5e93115c98",
+      "frontend/src/app/StatusBar.tsx": "63f0af67ddfacbcba98db7693d7e8a14be315a7e87e2aa2546e1153c6a1d0698",
+      "frontend/src/App.dom.test.tsx": "92ed8b20031e06d85dd7b7f3b226692fc42b7c00a586482ad13d9212b36a1594",
+      "frontend/src/App.test.tsx": "3661281f4947b0dc9dfd273b27b83f6c8cd54eb2cd7ae362c35a74b0dbc9a9b6",
+      "frontend/src/App.tsx": "a6603e6319388cde89e8d9622fe1fabbca3e47eec51f70ecdb98138c2ed39275",
+      "frontend/src/cinematic.css": "a525600c8a89aa699915a03735cbefe34aa50884c3feea5e74f5d7129d475592",
+      "frontend/src/components/Icon.tsx": "d1bda49300afc7e17cdf662404ec803cb12ba56dfdd556ef4ab2721ea2ef294f",
+      "frontend/src/components/Modal.tsx": "526048f6379ed46e0b3549107143aa653302f7eebf6cb1b1a668209631244073",
+      "frontend/src/components/ui.tsx": "b7c65d6d179d85f9e8e7f3a7da9c57b8011dd2372299943fea8b6522e367580b",
+      "frontend/src/features/global/explore.test.ts": "896fd85d74f5fce3d9edbf011b1bb3f38be78df6fab198986de802cdee7ce046",
+      "frontend/src/features/global/explore.ts": "65079b7e7771c7ccb2b7bd931cbe8c04d3171b0ea7e9224271dda62081982040",
+      "frontend/src/features/global/ExploreContext.tsx": "64a42b145d8290d367ce2c342f20cf4b74fb378059e144653cd7924ef5065eb9",
+      "frontend/src/features/global/global.css": "6d4b176774a677b10e2b0449f0d94e0013ca0f4563ea004b781a7b1afa744a8f",
+      "frontend/src/features/global/GlobalContext.ts": "2b9f08a1a81c70c301c89c968c333f4c6b76afe5184e3c19d03964c6de227211",
+      "frontend/src/features/global/GlobalPanel.tsx": "83b8bd99bbaf721bc237eebf14446d2eac1b826a184dbfc67599271001c1ebf8",
+      "frontend/src/features/global/GlobalProvider.test.tsx": "faca607968896c12626cdedf4a7f7a69f97e5d06d9ff6ccfcb0a246d50b5748b",
+      "frontend/src/features/global/GlobalProvider.tsx": "653168e548d655a2e76a7834c13e9a867ba81ebc959f954e49798f53b40a67fb",
+      "frontend/src/features/global/model.ts": "12355b9871dd1ae953ae1dbdb66a3a6cfbbd6a70a45d5e9b0e11157b1faa456c",
+      "frontend/src/features/globe/aircraftLayer.test.ts": "3233cc190ca9bc9af1a4c291775ee9e160dbfdb5ab7bd298aa194a8af9e92202",
+      "frontend/src/features/globe/aircraftLayer.ts": "4f7755e3b3042b1383b1a36b5c0765bad48e9d7ebfa73cc9cf16a72b260acdaa",
+      "frontend/src/features/globe/aircraftRegion.test.ts": "74b323177035a964eee8c3dd5a10cf527458c56a0cf1f55c605abf27aaf0910d",
+      "frontend/src/features/globe/aircraftRegion.ts": "8ddf4d76f1915d5f3233c01f77cdbac23a94fd37b00cc5c24056e1930da78db4",
+      "frontend/src/features/globe/aircraftTrail.test.ts": "022374f6a14e6d66d964ef81cf9fada9a4f9ba4823d143943b5d0766e2a386e1",
+      "frontend/src/features/globe/aircraftTrail.ts": "7ef6c9dc11fc938a898ad108f525b529ac0b36f27fa95ea855b1f9c57db83397",
+      "frontend/src/features/globe/camera.test.ts": "d11864359f49b7aa56cd84247ad97afb368f7cd5df408f917e5d75fb045565d1",
+      "frontend/src/features/globe/camera.ts": "01723a0078e1ac1af68b7c861846125bde951ace8f02e71269b261b5c7005709",
+      "frontend/src/features/globe/engine.ts": "418de2184cdba80898882e86c661a18a66857cd2b124f3cf39f623805cf95ddb",
+      "frontend/src/features/globe/follow.test.ts": "a49b9d5ad756e50fc6645b883b1e087ba2189fe8342a93b7475b630f2839f9ab",
+      "frontend/src/features/globe/follow.ts": "45c4eb7ba5f3dcf5284a723a0a7009294c0cc396f3029264b1179e864835914f",
+      "frontend/src/features/globe/globalClusters.ts": "7dcac5d4c285d8b5aa1e568a68f0cbc675ba51a65e8da0288c69f9151ddf1961",
+      "frontend/src/features/globe/globalLayer.test.ts": "109c554958413a0105f7317627ff2de4c0bbf59fa24d0801fd3318f80774c2ba",
+      "frontend/src/features/globe/globalLayer.ts": "5e207a04abe37199957df2b0533a21d79b9d3cfa22866d32bdf5e5efce0c5965",
+      "frontend/src/features/globe/globe.css": "acb991051613c7ab34ddae725b2dd734f6d5faf24bd9d220818f84f637c4682e",
+      "frontend/src/features/globe/GlobeViewer.test.tsx": "b09234a8095e364b036968f5e694e6cdd4a58f2f39fa7a0bf7099dc3f25e15aa",
+      "frontend/src/features/globe/GlobeViewer.tsx": "8d5ded842ddd67b64a3e28609982f48c8e5fbcfd53de5f71c870e03dc5c67065",
+      "frontend/src/features/globe/hover.test.ts": "6309bd9e1b7409d1929e6310dc10bae5488be41330e4aade495d6d3d8f02fc46",
+      "frontend/src/features/globe/hover.ts": "4de5736fe1c494a6ed768779850accd64d6ee101a06eeb510535deba5644ff66",
+      "frontend/src/features/globe/imagery.test.ts": "e3f7ddda6d0560811a433d2a4d980dbdf6b1a8102ac495e13e6db17d995337ae",
+      "frontend/src/features/globe/imagery.ts": "e7467db3ab80aedd3aad3b99801a4ce27ed71dcf907625f6857a703bfa208c0b",
+      "frontend/src/features/globe/imageryConfig.ts": "2913deecb87c1a05c1970b3061c480c12e20e36e65d592c53bf5be53d7e237b0",
+      "frontend/src/features/globe/ionAerial.test.ts": "4e3b350c2d1148ef71eb64cd33882c29b22cfdf5e772bb145593968870be010a",
+      "frontend/src/features/globe/ionAerial.ts": "8fd9420ddf6fddf752622e65e249df011dc19d89565f05be6f14bdf8a692e630",
+      "frontend/src/features/globe/ionTerrain.test.ts": "7692c3567e77acd4e96c725bfae187f5a493e248d0493c5fc1c52e16e485f363",
+      "frontend/src/features/globe/ionTerrain.ts": "71edd2e3a4905e050e4264b7d8d2b7bff3a474ee45082071b23e4fcaebb8b62e",
+      "frontend/src/features/globe/localIon.test.ts": "d3b2d0ef98c966e53dfcf72946f77cdbba4890a0477a36645479d0610394a49c",
+      "frontend/src/features/globe/localIon.ts": "25f014e8224b7dbe6e1b8bc43bd03c313f7a46f7c27897683ae2486313f7eb52",
+      "frontend/src/features/globe/markerStyle.ts": "1d999442de9049b5fc9edec87ed5ccb9c246c104a8f582091d22b84020135b90",
+      "frontend/src/features/globe/regionLayer.test.ts": "d9ee3d0b291efdb430280108445168413bca135d739518483f0e92b3be8cd0a7",
+      "frontend/src/features/globe/regionLayer.ts": "9f2c7ab333e45cb3ab88b2d788b4b1b56f4edd94c8c90dd5872a2b582c6e7e1c",
+      "frontend/src/features/globe/satelliteLayer.test.ts": "75ca26c32d52115a05aa523e88f6003ce5ca0bd32cb959408150a8ac8f74ef89",
+      "frontend/src/features/globe/satelliteLayer.ts": "28d67c0020901a8007dc9bd61b14411222c86596a5f5100a28e9d47be1f9a6b8",
+      "frontend/src/features/globe/seismicLayer.test.ts": "7517d0bed34ea0117a3f09c81c4dff133a0b56702d4e27e1f167c941984ae3e8",
+      "frontend/src/features/globe/seismicLayer.ts": "b356a49b61e3a7d72fad5c4d07e9d924e1f62645801820004432ca04df1f4ef4",
+      "frontend/src/features/globe/telemetry.test.ts": "8620065786880a6fbd2dc47b9aae345d8e199a9a32ecdca468c87e4b7cb66a55",
+      "frontend/src/features/globe/telemetry.ts": "c7f94d9151050fbf98b3008622e0cd95b6fbe931a665fbd7575d72058ed650c5",
+      "frontend/src/features/globe/terrain.test.ts": "d3e804791525d6fbc47b4a014ed204104a3f7a73dd12f866141595556ca232ad",
+      "frontend/src/features/globe/terrain.ts": "2360555f4943a1b038f77e3027876348cedcd13cafb7c25c135e85e86d282fbf",
+      "frontend/src/features/globe/TrackingContext.tsx": "049fc14d01f8ff32fbdc641ef34b4134b65b7f4f572a1c3ddf32be1e9535185f",
+      "frontend/src/features/globe/types.ts": "9c496a2a615e8d5a1e9a2dbd50a673043e3555e5e4e8c38b57aab90204c0a250",
+      "frontend/src/features/globe/vesselLayer.test.ts": "6abaf4fb5508a770e88fd52e85a5944b6b1249f3ab4c2be9e1a7451017c52992",
+      "frontend/src/features/globe/vesselLayer.ts": "4ddbe7f2a19b154ed3be79b2490ebc58b0a0f2f9fd855ef2183f7ba44d7c0b79",
+      "frontend/src/features/globe/weatherLayer.test.ts": "1f825a2f351aff3b8bf7c77e06b6e6e695fb9a59662d3106931a0527fabc6101",
+      "frontend/src/features/globe/weatherLayer.ts": "71ba6ae915f511ab37af89718a8057446345abaca7204283783f5c37eb4f6c0b",
+      "frontend/src/features/inspector/Inspector.tsx": "c60679b343f1e51f4539f385b3055c1519d8c4c50236a9b7d4a6ef99848353a9",
+      "frontend/src/features/inspector/MaritimeInspector.tsx": "2d1804154029c6c779cccb6c3ad0d3debeb56d563201bc5e090c7c56e11e85b1",
+      "frontend/src/features/inspector/SatelliteInspector.tsx": "88b9a4d1dec8ef215a7ec09d67429e6773ac2a278b89e4601db666d93f5f51a3",
+      "frontend/src/features/inspector/SeismicInspector.tsx": "a176d607d4624255c7415d43554b2775a6d79607224289cff4f5a70581e89084",
+      "frontend/src/features/inspector/TrackingControls.tsx": "50b95744cb8e192ca93cb89204b8e3f2e3f66085a183d4548f9b8efe6d0e055e",
+      "frontend/src/features/inspector/WeatherInspector.tsx": "1228fa134b106190b066f8ffa3b40261bf473c1d685dee035e3b228eda265730",
+      "frontend/src/features/intelligence/aircraft.test.ts": "2ef15f7786b78ea7b5175b23a9353828adf847cecd8339b531b1b337e677f3c7",
+      "frontend/src/features/intelligence/aircraft.ts": "1dc493f6128262dbe00bc3833ce4df30d0eb458f6f8048102d59c568dbe91afa",
+      "frontend/src/features/intelligence/AircraftContext.tsx": "e40fe80a6fd0dbad6d19efe8f0a0d3964324293b2c6fec82b06ecc2a37a8f13c",
+      "frontend/src/features/intelligence/AircraftControls.test.tsx": "0d655c97218212a1891f2d33e48ae6f8bce0eed27b7532d7eb9f64269dcf4802",
+      "frontend/src/features/intelligence/AircraftControls.tsx": "13f51a397489346c2316c60167f26216f37141462cb3169abd416094c58ff043",
+      "frontend/src/features/intelligence/aircraftFixture.ts": "8b3cd74509a0d7e2ac543017b71d7dbf7493435b5c012fca59840c5378d9bde8",
+      "frontend/src/features/intelligence/api.ts": "d1d453e4cface67c2af18c9f8fa4b8629eddad265e3bb8f2654fff9bb4c3ebcb",
+      "frontend/src/features/intelligence/dataClient.ts": "49705be7eb230d154e1e7d134b10d9e9ec0f13da7aaaec193cb72f79fb0be3e8",
+      "frontend/src/features/intelligence/DataModeContext.tsx": "57daaa027177506b036a23d3b03417c67f7f87ea1ced97ad590743434e4b291e",
+      "frontend/src/features/intelligence/DataModeProvider.tsx": "ee6cff3542704a6c6deaa12d9050177d3be61f861c85799430b2b02f69e7535b",
+      "frontend/src/features/intelligence/DataModeSelector.tsx": "f73dd4f9f260542dd9194229e893c51110301e70310a371617269e4e8860169c",
+      "frontend/src/features/intelligence/intelligence.test.tsx": "8f20164e14a0a5c2d6ebec3cb012457954d5eb13b9863a41253cb1ceb7517089",
+      "frontend/src/features/intelligence/LiveActivation.test.tsx": "00012c3ed9527bbb683a9e35e1030163c329921806157c40d2b71da840d5d810",
+      "frontend/src/features/intelligence/maritime.test.ts": "133d5337e4fddcd24aff229bc2d3c22ba028202bdfb34e466c7f049f5279bdab",
+      "frontend/src/features/intelligence/maritime.ts": "eade6159456d0fc290032e05fa3e3bf47a090b6cb9b935701dc674e1e24d8b31",
+      "frontend/src/features/intelligence/MaritimeContext.tsx": "ba69cd0a1751f08f4da286091f9e9b8901052280f8698492f596157a8e75fe2f",
+      "frontend/src/features/intelligence/MaritimeControls.test.tsx": "e50bb517966d7abf26e0bcd99a3e7f179eb390a71c850c099fc8799e21a8e93c",
+      "frontend/src/features/intelligence/MaritimeControls.tsx": "2523b99f140f51163b41051ec384232f2f65fc041f4d6cdfbdb996a3d47cc834",
+      "frontend/src/features/intelligence/SatelliteContext.tsx": "81ff0af580d74109ff35286475207eff76411f9f6a09cc96f1ac57a27890dae8",
+      "frontend/src/features/intelligence/SatelliteControls.test.tsx": "5758d289a5abecbea700394622ffa8e3d8aced0d0bf2e10adae12305e28597db",
+      "frontend/src/features/intelligence/SatelliteControls.tsx": "4300844405b8dfcd47f1a7535e996a2807ef8717c4cfc58ee1731d7e1f97ca5b",
+      "frontend/src/features/intelligence/satelliteFixture.ts": "5c04bfb2978b84cdbadf14fdb479016afcc568795a98114452421ac2e1af0233",
+      "frontend/src/features/intelligence/satellites.ts": "71fe96207e945beaf4dc296011f98e0edf83cd5d3ce4fde87e176876cbe462bf",
+      "frontend/src/features/intelligence/seismic.test.ts": "6238ce814cdda122d46e75cf7dbd6a7b10f75525fb216e54f8f86f5f20fabb41",
+      "frontend/src/features/intelligence/seismic.ts": "adbdb42e3249b1410c7e2d7f3494a13001b7e4ba463e2c845ead9c0c47f24fb3",
+      "frontend/src/features/intelligence/SeismicContext.tsx": "37d1e0d1b5049fa03639e3378a49ce4c057405f5cfbdeb6d54fbe4a6280d8d6b",
+      "frontend/src/features/intelligence/SeismicControls.test.tsx": "7843f79f3fe1d81b123aa897bdb9c053a94ab718833b8661ec90eb56bf56ef2e",
+      "frontend/src/features/intelligence/SeismicControls.tsx": "224d82eb476a34a5aabd2bbe4043a252a9aa5341283c7b42282c3b6a97c5399f",
+      "frontend/src/features/intelligence/seismicFixture.ts": "5224bca86e822b3f78e44bf387aa897d296519105366d4ff3099d2f84aa9cd73",
+      "frontend/src/features/intelligence/SeismicLegend.tsx": "38918550ce0fcae4be4a1d92a1672982dc1870f7f617d9d3b95fbd2baca6ae87",
+      "frontend/src/features/intelligence/SourceStatusView.tsx": "0c607927c66be16490ebe65f88a76e112a671075ebffcb2947eb6f4b067b1a22",
+      "frontend/src/features/intelligence/useAircraft.ts": "8b99741ddf9ee0a60f84f09bb9282d81970045f84f4efc4c9e4a8616bd13f13c",
+      "frontend/src/features/intelligence/useAircraftRegion.test.tsx": "a142969a94be7852c8f630648254e74186b96d344673623fe645c2bf6796850d",
+      "frontend/src/features/intelligence/useLiveLoading.test.tsx": "c5f0c495e96d3ca94e7eb98307443a970cb96d501cdf07dbfa39244a051c2d18",
+      "frontend/src/features/intelligence/useLiveLoading.ts": "b537950676d15d8c619efd2e8fde422726e95b1988380f753c80f23347781481",
+      "frontend/src/features/intelligence/useMaritime.ts": "946a4b35a6a0dedcbec080f57dbe1859c2b2dcdc4b4274600ce9a35d8e7d24e9",
+      "frontend/src/features/intelligence/useSatellites.ts": "7ff0f54743f32a81791d6b755ecce7f282a761bcfba96340360116a55cdc12cc",
+      "frontend/src/features/intelligence/useSeismic.ts": "741ebfdff6750650e3c3eb297f2bfdd30ab96a6ad2627f5e4054487b48ec433b",
+      "frontend/src/features/intelligence/useWeather.ts": "6cfd4e7cc3ac430030914c81a736c29adf8900b731b97010440e821ca5576188",
+      "frontend/src/features/intelligence/vesselFixture.ts": "c6a034531486cb91ef8dbdd979dcced26437dcb3d3fd2d18ca5817e4aaa097b1",
+      "frontend/src/features/intelligence/weather.ts": "72bae8dd958b94bf43d524e145a7a690202cd48d1ebe516ffe092fece636f975",
+      "frontend/src/features/intelligence/WeatherContext.tsx": "e27708962e63a4fa19368c2dc6c5acb5affed89a0d055a852ba0bdb192f802a4",
+      "frontend/src/features/intelligence/WeatherControls.test.tsx": "586383bbe04820e382185a442dfed790353353266b2640089655ebe1749362a8",
+      "frontend/src/features/intelligence/WeatherControls.tsx": "07b3ae1a69715ccdad21560e9ac26783ba47aebdcf7784c9e5390b357090b7bc",
+      "frontend/src/features/intelligence/WeatherLegend.tsx": "bce7f924a55fd92e775c336ad64db7267eb480d7b25860a9923a782adae33876",
+      "frontend/src/features/layers/catalog.ts": "bc9d980c932bed95b1c20f8949a8a236de5594345c94ef4baad444b963181ac7",
+      "frontend/src/features/layers/LayerPanel.tsx": "4da38d584950c2f926a541b15ae796492af119254a567e9cf2a12581a1fc3f6c",
+      "frontend/src/features/layers/layerStatus.ts": "e9fc7accf83611e25dc174c6409df17df1e787a0e1ccaf838243636b4e90f3e6",
+      "frontend/src/features/layers/LayerSummary.tsx": "f64e0b0ab6a95b5c50af4fd3bfab610fbded43b0ce4e390b6cd6565747617756",
+      "frontend/src/features/library/api.ts": "bdf561b9bfe0870379aa719630c681bc430255345975648067d17b0ad99951fb",
+      "frontend/src/features/library/library.css": "768bd92b276f9a389d91ba423f0645302b98f306467f2473016a7029638d81ca",
+      "frontend/src/features/library/LibraryPanel.test.tsx": "6d082e9f43f7e4ac588d5057303bd73adca619dcee838aa43fed77f703d1d455",
+      "frontend/src/features/library/LibraryPanel.tsx": "59db10b5d70fee7ac034ce6e8bfa6ca00f75811126e1682aa6ccf78db9141421",
+      "frontend/src/features/library/SaveObject.tsx": "d8f0ba9766cfebd65c095f0006b3c666cae76e3e64da3cf13a3039bdb0ae2a38",
+      "frontend/src/features/library/StorageControls.tsx": "46fd94f6e12c5fbf655b5eb9e3110fad116ced2d514a71d7b7acc8f0045d98c1",
+      "frontend/src/features/navigation/Sidebar.tsx": "7ea948c4572562af1d9ceee30811702448e134b4ccb87768737104234cabcd4c",
+      "frontend/src/features/search/investigation.css": "84f4ee8cd18dcb41cbe0b9932f2f49f666ff7e37927140a6e9df828b73a33255",
+      "frontend/src/features/search/investigation.test.ts": "a65e3dbed1ff4abb31a746e9aff7af63975851fc855bb979db113729743eed8e",
+      "frontend/src/features/search/investigation.ts": "1cb7ac4f0a6d25c10e3d3010f08cc0213f0ce05e4ff96c4c073f066010e3c4b8",
+      "frontend/src/features/search/locations.test.ts": "05dc68f7b0037eda4f07147d57e803bb4b885d6f0fc3fcbf20ee9ca1c3d6a97d",
+      "frontend/src/features/search/locations.ts": "336569e32c387ceda3ffa323e7503dbba6cd3bd58c4c445e139b42d65057b377",
+      "frontend/src/features/search/RegionalPanel.test.tsx": "27b8bcf373b96e19229968b0ca93837619f389e599ff7973b7e4caf84fbda05f",
+      "frontend/src/features/search/RegionalPanel.tsx": "98f2e54136e5bc17322eaa5eda9c50106c8bbbbc759c2e0ec67e923954842d2b",
+      "frontend/src/features/search/ResultList.tsx": "5f304a38a5c6aabbd55211c3e89427c080fdd039c6dc47d05176b2269153a0a1",
+      "frontend/src/features/search/SearchPanel.test.tsx": "790b1283455a33545f8451b7248ca223479b2dcee5ed0de5bd8a97b8cc117412",
+      "frontend/src/features/search/SearchPanel.tsx": "85066a1d8f342d3b3ba6fd31d8d7ea09b18fc06fd917a1c8e9682e7069e2d7fa",
+      "frontend/src/features/search/unified.ts": "e5e4d3a7c63ea63da77440e77f9527187b0ea6f72499e30bd44aec8b810afc60",
+      "frontend/src/features/search/UnifiedSearch.tsx": "46bc3d3c03f4b34ce815ebe36dff52dba53f7f8fa57832eeb380f80965837342",
+      "frontend/src/features/search/useInvestigation.ts": "a3db06d6cc55108e99e9214853a9b2291f894a7955f35edd5ccb304be042f27c",
+      "frontend/src/features/settings/SettingsPanel.test.tsx": "357057c5c0ef159bb9b0dadb631ef64093b25a772b0c5938cae1964733ab39d8",
+      "frontend/src/features/settings/SettingsPanel.tsx": "30ca54dc379c35994835973f8c05cc90e4e9a41ddc754bb3384446b9c77161ae",
+      "frontend/src/features/timeline/model.test.ts": "12079552b14aeb85736485142f384c88fa249823b3c270900dcafd9fa88d2590",
+      "frontend/src/features/timeline/model.ts": "bbacf20c72271af5ee9998fbb78cb84bc597da9d00b405de528ae70f3100633b",
+      "frontend/src/features/timeline/timeline.css": "ba59ff3e6ee87c6ed889fb92ee06c78f3ce79f9079979ae5b28ed735cf538a2d",
+      "frontend/src/features/timeline/Timeline.test.tsx": "2a55a797a0bd48c6688a0dc4446619056888697252cba1d4704144eb3e701d24",
+      "frontend/src/features/timeline/TimelinePanel.tsx": "4b8e841af4939692c06f34f85c5c1d4c47a798e7280b2cab5af19468121c9ab8",
+      "frontend/src/features/timeline/TimelineProvider.tsx": "7ece3bde2ebc531be316cf2723640a3b5d8269d09956db94dd0351b144bd89aa",
+      "frontend/src/features/timeline/useTimeline.ts": "83164f3d23547110efec40d0aeb6233d8c93c2abda220964d007593aad6dd3c5",
+      "frontend/src/features/viewport/Viewport.tsx": "68f998ea67cbbf06b9c16d1d2efbe725d3563ab5d6b5330b386c12f2aff54d56",
+      "frontend/src/hooks/useBackendHealth.ts": "31b01c11a3553ddce793a7cd5363a06951ee93247b27a76c485b903f23b6a9a1",
+      "frontend/src/hooks/useLocalIon.test.tsx": "1c43a003241fc5d01352084230ecd6d4fdb16e8ddceb8ac683bbdbcc39d17589",
+      "frontend/src/hooks/useLocalIon.ts": "71279ce5fa4bad7ba0e913d06a3e0a166b13728fa2c84a91dad177d1712d6da7",
+      "frontend/src/hooks/useMediaQuery.ts": "814c2ec93ac4b691278846163b002a18e7b0079dee4f8fa5b5504bb20a545c11",
+      "frontend/src/hooks/usePreferences.ts": "47a457e803cffa24ad5d04f5213328c631a61805504015a916ede5fce9528fb4",
+      "frontend/src/lib/health.test.ts": "9e8c18e7c80a5dd2977e449768f6447debebe08e4f1989274be11f57502c6643",
+      "frontend/src/lib/health.ts": "857300d128afaa509dde7799278e1940c9ae8763ee9c4427bbbd4dd900b9e430",
+      "frontend/src/lib/preferences.test.ts": "fb730835102b6f5ab79ab9d480f47d47ca020dc7734ee2d6254ae3e2b2e96efa",
+      "frontend/src/lib/preferences.ts": "6f7b9b67e8645ea046efc2ac2927096dfab2a6d55f9102523a2f0ffba3051fe9",
+      "frontend/src/main.tsx": "feb445cd4c692851f29533876eca367f46cfae27f062b6e996e666bf1ab82d35",
+      "frontend/src/styles.css": "5bfc4df75c1fabdd1a89ef30a96f69f2cb1b4551b1598303eeba4a654539899a",
+      "frontend/src/test/setup.ts": "06881335cfc8c81d0ec3ae7afebfb1dacfe7c92316c89719baad1c35d48184ca",
+      "frontend/src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+      "frontend/config/dev.test.ts": "8e7782e16d54f8d786bcfece8d35ec7641ffba1dab898efdbca008a8f8061996",
+      "frontend/config/dev.ts": "3e0a473109dc1fdefa340b88c6835742d4e0b72a226432b3eb98ef603b510b11",
+      "backend/app/__init__.py": "3ddf7ad7accc25fce19f3eeb9db02cfb774b4680bc881f03baf453327ff42f83",
+      "backend/app/api/__init__.py": "91a71aff4bd3390524cba41ba5284ae26d52d957909f8b364c0014752d5c2d2c",
+      "backend/app/api/geocode.py": "6af7f765db1dee9910a45d245fb5a2334e5624733c87e431d9f96226dd743f82",
+      "backend/app/api/global_layers.py": "991ea3f26d50fdc233d60b9091698fd2608291401281737b874f0ade218fd6f8",
+      "backend/app/api/health.py": "3cc5150335f03f0ef1987c3b7374e949a1dd4cd9aaa254a721da1d06616f2b98",
+      "backend/app/api/intelligence.py": "20dac171a66dbea934ee159d85d3a392c8f9799365e0c61d4700883a27bffc12",
+      "backend/app/api/library.py": "539d952301e162571a8909d7c39540b5aac0b30c1b2cc0b86446f1b242dc6043",
+      "backend/app/api/local_ion.py": "7658b9496c4027885427cff1ae7fc645549395db1108a38cb4f551533c45cd1a",
+      "backend/app/api/maritime.py": "0f777fc796222c70dce066f25746589d5f669785a4ed075b4fa878ac0087dff5",
+      "backend/app/api/satellites.py": "2caab70df144ae307862d022c8318c698a529a716dc0a14dec679b0a955fba41",
+      "backend/app/api/seismic.py": "2f2e99bfa73c9a91cae4cdbec030ee7805a65013b8eda0456b8f51687d079db3",
+      "backend/app/api/timeline.py": "1893e8ac8372a0ed6318457b82455fda461985f54f29d64293c99d8f205a886a",
+      "backend/app/api/weather.py": "9e13cbb0583d4d19602608522080bdc96250383314fd6a5d45d494d570850105",
+      "backend/app/dev.py": "5fd8563f29b6a24058df730af5d0be9a9199e000c1d6f36379a056f849839dea",
+      "backend/app/global_layers/__init__.py": "59c35d2b8c1751b7f49ddd2c7a86bab7cae7e42d6076c6a544d18d53abcb1ac9",
+      "backend/app/global_layers/catalog.json": "964948c9f075d00fbd768443fa6c9efa40b71216a311cf0985ea182080a32a10",
+      "backend/app/global_layers/service.py": "46f613845eb330c74063b8dece4857e2a14415a4d311902346b753a972cc8ec5",
+      "backend/app/intelligence/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "backend/app/intelligence/adsblol.py": "e28c4f226ce46f7ec63555fed71c675606b64a0c28857e449b4d4e7c3e85bf9f",
+      "backend/app/intelligence/aircraft_quota.py": "34a9980a78f61b46d13dd06d88b7d0bcf6835ad37fe7c2b287223aee85ad179f",
+      "backend/app/intelligence/aircraft_regions.py": "e5e55f2b5d0b9f6367eda6717a58352f8d5878e1e37b2bc8b133c7260e06fe79",
+      "backend/app/intelligence/aisstream.py": "fa8cbcf0e09ebba4923745a7ab71638ca38ed2963ede66edadff2bedde57c3ae",
+      "backend/app/intelligence/aviation.py": "44dc1e072e88f02a1db001cedd46126c35fd3df9f5bd57db6850bccfaaafab72",
+      "backend/app/intelligence/data_modes.py": "b7d063cd3d82f8c3a31890847e73dd1d7ab71adb60fd1ea86b4ba2761985422f",
+      "backend/app/intelligence/maritime.py": "ad3cb3c9675cd7d01486f09446c2575e5500aedd9f7332fd312fc3d54343410e",
+      "backend/app/intelligence/maritime_demo.py": "944e588ce23e8ef558bf3aca3805296d4cd279248debda0c3ea2d68ce3055e99",
+      "backend/app/intelligence/maritime_history.py": "300544b37f36d76f4278dc352ce7dbd1bdc338bc360feeb7560123cd14ee6618",
+      "backend/app/intelligence/models.py": "13cfe48349fe776b6ae2b742e00d19c966b5427b4fc41a6bc690baed1259b023",
+      "backend/app/intelligence/optional_maritime.py": "f9c0281e5209587d55b90755888cc4f3a617f2384da0c43cb040654b28772019",
+      "backend/app/intelligence/orbits.py": "ce62c89be30e89ebcc8b35a6442dd372188bfe2a6a3129d57403a45dd535e76d",
+      "backend/app/intelligence/providers.py": "30270ef4a59ab720fb66a302f3c632cbbef2764a02e18278c2529f8f61862236",
+      "backend/app/intelligence/satellite-demo.json": "8cf883bad458e443afa5b4bd70a6c12baa74f4bebf75c49ac2c5b714b0770914",
+      "backend/app/intelligence/satellites.py": "16118c5fceb60a6b90ee86a14126d1deeee3855afc254bc06e52f29f3143a11d",
+      "backend/app/intelligence/seismic.py": "a39bba6b94fb20f9efd78c0e38f67ab3c022f85185cce4114244d6e0ad14a003",
+      "backend/app/intelligence/seismic_demo.py": "36cb05f120a702a0ba6c3b9496d6b713702c840cdcf6479bdadd914359c4cd37",
+      "backend/app/intelligence/service.py": "5ceb16501a5b74992c47afba93ca3cc724f8ad8283b17799d42ee1ac16fff70c",
+      "backend/app/intelligence/temporal.py": "96e92c1c6aa1d990690870813c9d9d0ba407c0ad4b2b58e92f7ea7839f093036",
+      "backend/app/intelligence/weather.py": "2154a4c4b8ac03b734421f64b247fe7e1ad421b4e06260de63507e725a954405",
+      "backend/app/launch.py": "65ba9c9fac5fac928aa100aa09829d7ac2f49c932d09a606a1843046000d0e09",
+      "backend/app/library/__init__.py": "6e251fe153460e242ebe51e37d8051dfbd4e98d14c8560cd3604cf296191f74e",
+      "backend/app/library/models.py": "2ed3e57997830af9ecc2a0ca124f8e1c27ed3c8ba803832b99e544c5564bd524",
+      "backend/app/library/store.py": "397d0bff610a1b9ca084218f33897bee0d09d8edc2a9d084d148e6885e65593d",
+      "backend/app/local_access.py": "37700d4c13b71dc13b749f04b52a6d97da0c59d8ed2fc9c2686a26b84cb2c680",
+      "backend/app/local_ion.py": "f784b0830ca7bf9613cf27ab8a2f857962f6eb2db99c57af16ea68f29d7c5edd",
+      "backend/app/main.py": "b169e52786cccd4ee4ed7b3ecd21754720c9c2d690a65071586554a6ec072ead",
+      "backend/app/preview.py": "6a9c987644cf47c1e4946b502d24c02f89334b722272ded4e9fbe39696b008cf",
+      "frontend/package-lock.json": "6dd1b1d0012c8aab385c54eb27df390af3a78e34c6954c177781f1a6618020a5",
+      "frontend/package.json": "5637c0b0b8de6ec4ce6e40e0eb12d0579ddd510dc1b3bb645cbcc534555c2c4c",
+      "frontend/tsconfig.json": "bd32080379ea1d0aebe638cd0abeb11222c4e8487e1e6180ba1461d7bb92e062",
+      "frontend/vite.config.ts": "6840644008a3eb99248c1380614a822e9a23c59542dd88dfeb988de9cd89a1e9",
+      "frontend/index.html": "f94119519375438a236ee46464f0f9be004a6b03b446902adf12a81756e3febc",
+      "backend/requirements-dev.txt": "c0ffc0d87452eb1118237e6e21f2c16e5f632d1f749fb471bb5d4a4513089225",
+      "backend/requirements-lock.txt": "239cad49426197ce3933957e2125b0e3c9a15854696d14008568714e669708f7",
+      "backend/requirements-preview.txt": "2ae6618c167300489addb2b687431464a0a914105a35e93c033f335a560d8188",
+      "backend/requirements.txt": "80a911ed791454cfa57a03601b0fdc8a621f39e8ce8a80d47709f4be28a9aab6",
+      "scripts/package-preview.py": "cc83a4764cbdb27745fb81f78329838dcd6bf540f1259f96045911d276763171",
+      "Setup ATLAS.cmd": "3983c3a942f6ce0282aae27c01c90fca774acf290825239e66a17803d205f2e1",
+      "Start ATLAS.cmd": "8e94f6192f7f6d76fbac73f161d5df23043264e4a3345be6f5d6467fc64bbd03"
+    },
+    "initial_audit_head": "9ca4bf00bbacd386fffc8e5c613309f97a9006fb",
+    "preserved_preexisting_work": [
+      {
+        "path": "backend/tests/test_library.py",
+        "initial_sha256": "ca2ba127bb1f66ca95e39936fa9f0658610868af0800e4165f6bb4e1e069dd4d",
+        "current_sha256": "ca2ba127bb1f66ca95e39936fa9f0658610868af0800e4165f6bb4e1e069dd4d",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/App.tsx",
+        "initial_sha256": "c95cae322dc50c607a81250c7c9d12c5ec5546dc403bed0b22ef4b057913504e",
+        "current_sha256": "a6603e6319388cde89e8d9622fe1fabbca3e47eec51f70ecdb98138c2ed39275",
+        "integrated_step23_edits": true
+      },
+      {
+        "path": "frontend/src/features/inspector/Inspector.tsx",
+        "initial_sha256": "bef3272bdc97f1239da996bc6c7f2ef7781096080914e92b3acc0d10bec40722",
+        "current_sha256": "c60679b343f1e51f4539f385b3055c1519d8c4c50236a9b7d4a6ef99848353a9",
+        "integrated_step23_edits": true
+      },
+      {
+        "path": "frontend/src/features/inspector/SatelliteInspector.tsx",
+        "initial_sha256": "88b9a4d1dec8ef215a7ec09d67429e6773ac2a278b89e4601db666d93f5f51a3",
+        "current_sha256": "88b9a4d1dec8ef215a7ec09d67429e6773ac2a278b89e4601db666d93f5f51a3",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/features/intelligence/useAircraft.ts",
+        "initial_sha256": "8b99741ddf9ee0a60f84f09bb9282d81970045f84f4efc4c9e4a8616bd13f13c",
+        "current_sha256": "8b99741ddf9ee0a60f84f09bb9282d81970045f84f4efc4c9e4a8616bd13f13c",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/features/intelligence/useSatellites.ts",
+        "initial_sha256": "7ff0f54743f32a81791d6b755ecce7f282a761bcfba96340360116a55cdc12cc",
+        "current_sha256": "7ff0f54743f32a81791d6b755ecce7f282a761bcfba96340360116a55cdc12cc",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/features/navigation/Sidebar.tsx",
+        "initial_sha256": "7ea948c4572562af1d9ceee30811702448e134b4ccb87768737104234cabcd4c",
+        "current_sha256": "7ea948c4572562af1d9ceee30811702448e134b4ccb87768737104234cabcd4c",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/features/settings/SettingsPanel.tsx",
+        "initial_sha256": "30ca54dc379c35994835973f8c05cc90e4e9a41ddc754bb3384446b9c77161ae",
+        "current_sha256": "30ca54dc379c35994835973f8c05cc90e4e9a41ddc754bb3384446b9c77161ae",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/features/timeline/Timeline.test.tsx",
+        "initial_sha256": "2a55a797a0bd48c6688a0dc4446619056888697252cba1d4704144eb3e701d24",
+        "current_sha256": "2a55a797a0bd48c6688a0dc4446619056888697252cba1d4704144eb3e701d24",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/features/timeline/TimelineProvider.tsx",
+        "initial_sha256": "7ece3bde2ebc531be316cf2723640a3b5d8269d09956db94dd0351b144bd89aa",
+        "current_sha256": "7ece3bde2ebc531be316cf2723640a3b5d8269d09956db94dd0351b144bd89aa",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/features/timeline/model.ts",
+        "initial_sha256": "bbacf20c72271af5ee9998fbb78cb84bc597da9d00b405de528ae70f3100633b",
+        "current_sha256": "bbacf20c72271af5ee9998fbb78cb84bc597da9d00b405de528ae70f3100633b",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/features/timeline/useTimeline.ts",
+        "initial_sha256": "83164f3d23547110efec40d0aeb6233d8c93c2abda220964d007593aad6dd3c5",
+        "current_sha256": "83164f3d23547110efec40d0aeb6233d8c93c2abda220964d007593aad6dd3c5",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "scripts/package-preview.py",
+        "initial_sha256": "aece491c196a28a0e4424bb6b81abd55dc339f1fa17d26c8615cd70d5b3e5749",
+        "current_sha256": "cc83a4764cbdb27745fb81f78329838dcd6bf540f1259f96045911d276763171",
+        "integrated_step23_edits": true
+      },
+      {
+        "path": "docs/STEP22-MEASUREMENTS.json",
+        "initial_sha256": "9e1ab83190bccc9ea53ba40f856fbe5e5718bbc45eaf43a0cbd4f42fd4f01657",
+        "current_sha256": "9e1ab83190bccc9ea53ba40f856fbe5e5718bbc45eaf43a0cbd4f42fd4f01657",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "docs/STEP22-REVIEW.md",
+        "initial_sha256": "e812fd485783af79d8808474f854d0e93bf76e7624001193d230356b027ee55d",
+        "current_sha256": "e812fd485783af79d8808474f854d0e93bf76e7624001193d230356b027ee55d",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "docs/screenshots/step22-history.png",
+        "initial_sha256": "937428bc7453edf7b0b4644681496317cb2c40ae4a34cef0021e5f0e19a3b533",
+        "current_sha256": "937428bc7453edf7b0b4644681496317cb2c40ae4a34cef0021e5f0e19a3b533",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "docs/screenshots/step22-library-1280.png",
+        "initial_sha256": "e000877bdf6e60f85198bb6a3b28ff6078cf9fd3959eb69f461a1fd8b8660e21",
+        "current_sha256": "e000877bdf6e60f85198bb6a3b28ff6078cf9fd3959eb69f461a1fd8b8660e21",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "docs/screenshots/step22-library-1366.png",
+        "initial_sha256": "be62eacfe1f92cacba18f69d917378e1426207e540a8b81f45e685148dec6d18",
+        "current_sha256": "be62eacfe1f92cacba18f69d917378e1426207e540a8b81f45e685148dec6d18",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "docs/screenshots/step22-library-1920.png",
+        "initial_sha256": "9d9dc1a947e0ee8a4a736f2715310ed6c536ff9d539ce911067b7bca69fbe281",
+        "current_sha256": "9d9dc1a947e0ee8a4a736f2715310ed6c536ff9d539ce911067b7bca69fbe281",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "docs/screenshots/step22-library-390.png",
+        "initial_sha256": "58101af1ee0b49ad81b7c5d91c9f23683d18b817a1bd99527a3a958f8158333c",
+        "current_sha256": "58101af1ee0b49ad81b7c5d91c9f23683d18b817a1bd99527a3a958f8158333c",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "docs/screenshots/step22-regression-layers-1280.png",
+        "initial_sha256": "88efd24b596a8c11ffb2cf3718ce958df13a4011e9b783703304951a03ed5eab",
+        "current_sha256": "88efd24b596a8c11ffb2cf3718ce958df13a4011e9b783703304951a03ed5eab",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "docs/screenshots/step22-regression-layers-1366.png",
+        "initial_sha256": "7ed6c5cea35078d190724da9526bcbb04a4cad190b980b98782ca0d44a842240",
+        "current_sha256": "7ed6c5cea35078d190724da9526bcbb04a4cad190b980b98782ca0d44a842240",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "docs/screenshots/step22-regression-layers-1920.png",
+        "initial_sha256": "6b3875f5d2a3d0523bb5238f23ee8738b193692c41e41c11adb58781c1cf4ea6",
+        "current_sha256": "6b3875f5d2a3d0523bb5238f23ee8738b193692c41e41c11adb58781c1cf4ea6",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "docs/screenshots/step22-regression-layers-390.png",
+        "initial_sha256": "85e705e98358940f84b05c65ad5035d96022288da29495ebd5bd0e8ba8f67fb6",
+        "current_sha256": "85e705e98358940f84b05c65ad5035d96022288da29495ebd5bd0e8ba8f67fb6",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "docs/screenshots/step22-regression-satellite.png",
+        "initial_sha256": "b0311d68fc2bec6455425ce16ba5e088a0c2bc2812ba140153b44132e766bf7c",
+        "current_sha256": "b0311d68fc2bec6455425ce16ba5e088a0c2bc2812ba140153b44132e766bf7c",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "docs/screenshots/step22-reopened-history.png",
+        "initial_sha256": "d7ca63a54b9c24bc44fa9ad331b08f8424a8224976230a9789772b33ad1d609f",
+        "current_sha256": "d7ca63a54b9c24bc44fa9ad331b08f8424a8224976230a9789772b33ad1d609f",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "docs/screenshots/step22-satellite-history.png",
+        "initial_sha256": "774fe612491aa299885e11984cbb81c104eedc89b341b65e375be54876795368",
+        "current_sha256": "774fe612491aa299885e11984cbb81c104eedc89b341b65e375be54876795368",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "docs/screenshots/step22-synthetic-350.png",
+        "initial_sha256": "1fd8ab5d7e830d3f462d073082db013cfec47206fc6b0c4fc3c6ea02176e6d5d",
+        "current_sha256": "1fd8ab5d7e830d3f462d073082db013cfec47206fc6b0c4fc3c6ea02176e6d5d",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/features/library/LibraryPanel.test.tsx",
+        "initial_sha256": "6d082e9f43f7e4ac588d5057303bd73adca619dcee838aa43fed77f703d1d455",
+        "current_sha256": "6d082e9f43f7e4ac588d5057303bd73adca619dcee838aa43fed77f703d1d455",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/features/library/LibraryPanel.tsx",
+        "initial_sha256": "59db10b5d70fee7ac034ce6e8bfa6ca00f75811126e1682aa6ccf78db9141421",
+        "current_sha256": "59db10b5d70fee7ac034ce6e8bfa6ca00f75811126e1682aa6ccf78db9141421",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/features/library/SaveObject.tsx",
+        "initial_sha256": "d8f0ba9766cfebd65c095f0006b3c666cae76e3e64da3cf13a3039bdb0ae2a38",
+        "current_sha256": "d8f0ba9766cfebd65c095f0006b3c666cae76e3e64da3cf13a3039bdb0ae2a38",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/features/library/StorageControls.tsx",
+        "initial_sha256": "46fd94f6e12c5fbf655b5eb9e3110fad116ced2d514a71d7b7acc8f0045d98c1",
+        "current_sha256": "46fd94f6e12c5fbf655b5eb9e3110fad116ced2d514a71d7b7acc8f0045d98c1",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/features/library/api.ts",
+        "initial_sha256": "bdf561b9bfe0870379aa719630c681bc430255345975648067d17b0ad99951fb",
+        "current_sha256": "bdf561b9bfe0870379aa719630c681bc430255345975648067d17b0ad99951fb",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "frontend/src/features/library/library.css",
+        "initial_sha256": "768bd92b276f9a389d91ba423f0645302b98f306467f2473016a7029638d81ca",
+        "current_sha256": "768bd92b276f9a389d91ba423f0645302b98f306467f2473016a7029638d81ca",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "scripts/benchmark-step22.py",
+        "initial_sha256": "30bab628d4ddeaba6d3f4f208aba5834c349cf66306130691a1f9d174311a31d",
+        "current_sha256": "30bab628d4ddeaba6d3f4f208aba5834c349cf66306130691a1f9d174311a31d",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "scripts/verify-step22-restart.cjs",
+        "initial_sha256": "f60dfa25e3ed3671030a3ee19ef4a1232b28d3fb424f5c8f5dd20bfb9493d89e",
+        "current_sha256": "f60dfa25e3ed3671030a3ee19ef4a1232b28d3fb424f5c8f5dd20bfb9493d89e",
+        "integrated_step23_edits": false
+      },
+      {
+        "path": "scripts/verify-step22.cjs",
+        "initial_sha256": "44bf69b0bd15dc99387122a573a1af40ca0117ac6f2d4bbcacc888f83951ca6e",
+        "current_sha256": "44bf69b0bd15dc99387122a573a1af40ca0117ac6f2d4bbcacc888f83951ca6e",
+        "integrated_step23_edits": false
+      }
+    ],
+    "policy": "Working-tree release including explicitly audited Step 22 work; not a clean-HEAD-only build. No credentials or local databases are release inputs."
+  }
+}
