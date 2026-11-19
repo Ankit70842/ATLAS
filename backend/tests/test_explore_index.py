@@ -23,6 +23,7 @@ def test_complete_local_index_has_sourced_search_fields_and_no_live_calls():
             for r in cameras
         )
         assert all("unverified" in r["availability"] for r in cameras)
+        assert all("\u00c2" not in r["detail"] + r["source"] for r in cameras)
         assert all("latitude" not in r for r in data["cameras"])
         assert (
             len([r for r in rows if r["kind"] == "ports" and r.get("country")]) == 642
