@@ -1,5 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { GlobalItem, GlobalKind, GlobalSnapshot } from './model'
+import type { CameraEntry, Place } from './explore'
+import type { Location } from '../search/locations'
 export type GlobalState = {
   enabled: Record<GlobalKind, boolean>
   snapshots: Partial<Record<GlobalKind, GlobalSnapshot>>
@@ -9,6 +11,17 @@ export type GlobalState = {
   selection: GlobalItem | null
   focus: GlobalItem | null
   area: { latitude: number; longitude: number }
+  catalog: GlobalItem[]
+  cameras: CameraEntry[]
+  places: Place[]
+  indexStatus: string
+  context: Location | null
+  regionOnly: boolean
+  hazardCategory: string
+  setRegionOnly: (value: boolean) => void
+  setHazardCategory: (value: string) => void
+  explore: (point: Location) => void
+  returnToRegion: () => void
   toggle: (kind: GlobalKind, value: boolean) => void
   loadArea: () => void
   refreshHazards: () => void

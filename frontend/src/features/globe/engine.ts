@@ -232,6 +232,24 @@ export async function createGlobe(
       scene.requestRender(),
     )
     cleanups.push(() => globalLayers.destroy())
+    let globalItems: import('../global/model').GlobalItem[] = []
+    let globalSelected: string | null = null
+    const refreshGlobal = () => {
+      const rect = camera.computeViewRectangle(scene.globe.ellipsoid)
+      globalLayers.update(globalItems, {
+        altitude: camera.positionCartographic.height,
+        selected: globalSelected,
+        bounds: rect
+          ? {
+              west: CesiumMath.toDegrees(rect.west),
+              east: CesiumMath.toDegrees(rect.east),
+              south: CesiumMath.toDegrees(rect.south),
+              north: CesiumMath.toDegrees(rect.north),
+            }
+          : undefined,
+      })
+    }
+    cleanups.push(camera.moveEnd.addEventListener(refreshGlobal))
     const weather = createWeatherLayer(active.entities, () =>
       scene.requestRender(),
     )
@@ -241,6 +259,29 @@ export async function createGlobe(
     handler.setInputAction((event: { position: Cartesian2 }) => {
       if (region.pick(event.position)) return
       const picks = scene.drillPick(event.position, 8)
+      // Tracking objects win overlapping picks over infrastructure.
+      for (const hit of picks) {
+        const id = hit?.id?.id
+        if (!id) continue
+        const plane = aircraft.pick(id),
+          satellite = satellites.pick(id)
+        if (plane) {
+          options.onAircraftSelect?.(plane)
+          return
+        }
+        if (satellite) {
+          options.onSatelliteSelect?.(satellite)
+          return
+        }
+      }
+      if (
+        !picks.some(
+          (hit) =>
+            seismic?.pick(hit?.id) ||
+            (hit?.id?.id && globalLayers.pick(hit.id.id)),
+        )
+      )
+        options.onDeselect?.()
       const cluster = preferredSeismicPick(
         picks.map((picked) => seismic?.pick(picked?.id) ?? null),
       )
@@ -264,7 +305,17 @@ export async function createGlobe(
           ? globalLayers.pick(picked.id.id)
           : null
         if (reference) {
-          options.onGlobalSelect?.(reference)
+          if (typeof reference === 'string') options.onGlobalSelect?.(reference)
+          else if (!follow.active()) {
+            camera.flyTo({
+              destination: Cartesian3.fromDegrees(
+                reference.longitude,
+                reference.latitude,
+                Math.max(2000, camera.positionCartographic.height * 0.3),
+              ),
+              duration: 0.6,
+            })
+          }
           break
         }
         const key = picked?.id?.id ? aircraft.pick(picked.id.id) : null
@@ -281,6 +332,7 @@ export async function createGlobe(
       if (destroyed || failed || cameraMoving) return
       const hit = scene.pick(new Cartesian2(x, y))
       scene.canvas.style.cursor = hit?.id ? 'pointer' : 'grab'
+      globalLayers.hover(hit?.id?.id ?? null)
     })
     const down = () => {
       hover.down()
@@ -392,8 +444,12 @@ export async function createGlobe(
     cleanups.push(() => signal.removeEventListener('abort', destroy))
     let terrainEnabled = false
     return {
-      globalLayers: (items) => {
-        if (!destroyed && !failed) globalLayers.update(items)
+      globalLayers: (items, selected) => {
+        if (!destroyed && !failed) {
+          globalItems = items
+          globalSelected = selected ?? null
+          refreshGlobal()
+        }
       },
       follow: (target, reduced) => {
         if (!destroyed && !failed) {

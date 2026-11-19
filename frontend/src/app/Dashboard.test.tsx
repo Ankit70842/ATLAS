@@ -112,13 +112,6 @@ it('selects a hidden local search result into its Inspector and camera without l
   await click('Synthetic timeline demo')
   await click('Open global search')
   await act(async () => {
-    const scope = container.querySelector<HTMLSelectElement>(
-      '[aria-label="Search scope"]',
-    )!
-    scope.value = 'intelligence'
-    scope.dispatchEvent(new Event('change', { bubbles: true }))
-  })
-  await act(async () => {
     const input = container.querySelector<HTMLInputElement>(
       'input[type="search"]',
     )!
@@ -313,9 +306,17 @@ it('survives storage read failures', async () => {
 it('reports a connected backend and supports explicit rechecks', async () => {
   await mount()
   expect(container.textContent).toContain('Backend connected')
-  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(
+    vi
+      .mocked(fetch)
+      .mock.calls.filter(([url]) => String(url) === '/api/health'),
+  ).toHaveLength(1)
   await click('Check backend connection')
-  expect(fetch).toHaveBeenCalledTimes(2)
+  expect(
+    vi
+      .mocked(fetch)
+      .mock.calls.filter(([url]) => String(url) === '/api/health'),
+  ).toHaveLength(2)
 })
 
 it('remains usable after a backend failure and can recover', async () => {

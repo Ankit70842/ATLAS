@@ -157,7 +157,10 @@ it('automatically starts keyless layers, preserves mode preference, isolates dem
       ),
     )
     await tick()
-    const calls = () => vi.mocked(fetch).mock.calls
+    const calls = () =>
+      vi
+        .mocked(fetch)
+        .mock.calls.filter(([url]) => !String(url).includes('/api/v1/global/'))
     expect(
       calls().filter(
         ([url, init]) =>
@@ -243,6 +246,7 @@ it('debounces camera weather and aborts outdated requests when switching mode', 
           }),
         )
       })
+    vi.mocked(fetch).mockClear() // Local catalog GET is independent of weather debounce.
     await focus(45)
     await tick(600)
     await focus(46)

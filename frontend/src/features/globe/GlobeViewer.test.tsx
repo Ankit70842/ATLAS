@@ -1,3 +1,5 @@
+import { GlobalContext, type GlobalState } from '../global/GlobalContext'
+import type { GlobalItem } from '../global/model'
 // @vitest-environment jsdom
 import { act, StrictMode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -387,4 +389,72 @@ it('waits for settled camera focus, cancels during motion/follow, and ignores sk
   } finally {
     window.removeEventListener('atlas-aircraft-region', listener)
   }
+})
+
+it('inspects infrastructure without moving an active follow camera and returns to region explicitly', async () => {
+  let tracking: ReturnType<typeof useTracking>
+  function Probe() {
+    tracking = useTracking()
+    return null
+  }
+  const object = { ...aircraftFixture, observed_at: new Date().toISOString() }
+  const aircraft = {
+    visible: [object],
+    selection: object,
+    selected: 'demo-fixture/demo-1',
+    error: '',
+    snapshot: { source: { demo: true } },
+    now: Date.now(),
+    trail: [],
+    showTrail: false,
+    select: vi.fn(),
+  } as unknown as NonNullable<ContextType<typeof AircraftContext>>
+  const reference: GlobalItem = {
+    id: 'airport:VIDP',
+    kind: 'airports',
+    name: 'Delhi',
+    latitude: 28.55563,
+    longitude: 77.09519,
+    source: 'OurAirports',
+    detail: 'VIDP',
+    url: 'https://ourairports.com/airports/VIDP/',
+  }
+  let focus: GlobalItem | null = null
+  handle.locate = vi.fn()
+  const global = { visible: [reference], selection: reference, select: vi.fn() }
+  const render = () =>
+    root.render(
+      <TrackingProvider>
+        <AircraftContext.Provider value={aircraft}>
+          <GlobalContext.Provider
+            value={{ ...global, focus } as unknown as GlobalState}
+          >
+            <Probe />
+            <GlobeViewer reducedMotion={true} />
+          </GlobalContext.Provider>
+        </AircraftContext.Provider>
+      </TrackingProvider>,
+    )
+  await act(async () => render())
+  await act(async () =>
+    tracking!.start({
+      kind: 'aircraft',
+      key: aircraft.selected!,
+      perspective: 'above',
+    }),
+  )
+  focus = reference
+  await act(async () => render())
+  expect(tracking!.target?.kind).toBe('aircraft')
+  expect(handle.locate).not.toHaveBeenCalled()
+  await act(async () => options?.onDeselect?.())
+  expect(global.select).toHaveBeenCalledWith(null)
+  expect(aircraft.select).not.toHaveBeenCalled()
+  focus = { ...reference, id: 'overview' }
+  await act(async () => render())
+  expect(tracking!.target).toBeNull()
+  expect(handle.locate).toHaveBeenCalledWith(
+    expect.objectContaining({ id: 'overview' }),
+    true,
+  )
 })

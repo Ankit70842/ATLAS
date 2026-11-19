@@ -1,5 +1,4 @@
 import { useGlobalLayers } from '../global/GlobalContext'
-import { GlobalDetails } from '../global/GlobalPanel'
 import { useTimeline } from '../timeline/useTimeline'
 import { useTracking } from './TrackingContext'
 import { aircraftKey, observationStale } from '../intelligence/aircraft'
@@ -57,7 +56,12 @@ export function GlobeViewer({
   const globalRef = useRef(global)
   useEffect(() => {
     globalRef.current = global
-    handle.current?.globalLayers?.(global?.visible ?? [])
+    handle.current?.globalLayers?.(
+      global?.selection && !global.visible.includes(global.selection)
+        ? [...global.visible, global.selection]
+        : (global?.visible ?? []),
+      global?.selection?.id,
+    )
   }, [global])
   const tracking = useTracking()
   const trackingRef = useRef(tracking)
@@ -231,11 +235,17 @@ export function GlobeViewer({
     motion.current = reducedMotion || systemMotion
   }, [reducedMotion, systemMotion])
   useEffect(() => {
-    if (global?.focus)
+    if (
+      global?.focus &&
+      (!trackingRef.current?.target || global.focus.id === 'overview')
+    ) {
+      if (global.focus.id === 'overview')
+        trackingRef.current?.stop('Returned to regional overview.')
       handle.current?.locate?.(
         { ...global.focus, focusOnly: true },
         motion.current,
       )
+    }
   }, [global?.focus])
 
   useEffect(() => {
@@ -268,9 +278,21 @@ export function GlobeViewer({
         if (controller.signal.aborted || !container.current) return null
         return createGlobe(container.current, {
           signal: controller.signal,
-          onGlobalSelect: (id) => globalRef.current?.select(id),
+          onGlobalSelect: (id) => {
+            globalRef.current?.select(id)
+            selectRef.current?.()
+          },
+          onDeselect: () => {
+            globalRef.current?.select(null)
+            if (!trackingRef.current?.target) {
+              aircraftRef.current?.select(null)
+              satelliteRef.current?.select(null)
+              seismicRef.current?.select(null)
+            }
+          },
           onFollowStop: (message) => trackingRef.current?.stop(message),
           onSeismicSelect: (id) => {
+            globalRef.current?.select(null)
             aircraftRef.current?.select(null)
             satelliteRef.current?.select(null)
             seismicRef.current?.select(id)
@@ -279,12 +301,14 @@ export function GlobeViewer({
           onSeismicClusterSelect: (ids) =>
             handle.current?.focusSeismicCluster?.(ids, motion.current),
           onSatelliteSelect: (key) => {
+            globalRef.current?.select(null)
             seismicRef.current?.select(null)
             aircraftRef.current?.select(null)
             satelliteRef.current?.select(key)
             selectRef.current?.()
           },
           onAircraftSelect: (key) => {
+            globalRef.current?.select(null)
             seismicRef.current?.select(null)
             satelliteRef.current?.select(null)
             aircraftRef.current?.select(key)
@@ -370,7 +394,10 @@ export function GlobeViewer({
         if (controller.signal.aborted) globe?.destroy()
         else {
           handle.current = globe ?? null
-          globe?.globalLayers?.(globalRef.current?.visible ?? [])
+          globe?.globalLayers?.(
+            globalRef.current?.visible ?? [],
+            globalRef.current?.selection?.id,
+          )
           globe?.configureIon?.(ionRef.current)
           globe?.imagery?.(imageryRef.current)
           globe?.terrain?.(terrainRef.current)
@@ -448,17 +475,6 @@ export function GlobeViewer({
   return (
     <div className="globe-root" aria-label="Interactive 3D Earth">
       <div ref={container} className="cesium-host" />
-      {global?.selection && (
-        <aside
-          className="global-details global-map-details"
-          aria-label="Reference details"
-        >
-          <GlobalDetails item={global.selection} />
-          <button className="text-button" onClick={() => global.select(null)}>
-            Close reference details
-          </button>
-        </aside>
-      )}
       {tracking?.target && (
         <div className="tracking-banner" role="status">
           Following {tracking.target.kind} ·{' '}

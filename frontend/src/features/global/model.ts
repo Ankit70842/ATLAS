@@ -1,4 +1,4 @@
-export type GlobalKind = 'airports' | 'ports' | 'hazards'
+export type GlobalKind = 'airports' | 'ports' | 'hazards' | 'cameras'
 export type GlobalItem = {
   id: string
   name: string
@@ -9,6 +9,15 @@ export type GlobalItem = {
   source: string
   url: string
   observed_at?: string
+  country?: string | null
+  country_method?: string
+  city?: string
+  icao?: string
+  iata?: string
+  operator?: string
+  camera_type?: string
+  availability?: string
+  validated_at?: string
 }
 export type GlobalSnapshot = {
   items: GlobalItem[]
@@ -27,11 +36,13 @@ export const globalNames: Record<GlobalKind, string> = {
   airports: 'Airports',
   ports: 'Ports',
   hazards: 'Natural hazards',
+  cameras: 'Public cameras',
 }
 export const globalColors: Record<GlobalKind, string> = {
   airports: '#9cc9ff',
   ports: '#74ddc2',
   hazards: '#ffb568',
+  cameras: '#c2b4e8',
 }
 export function safeSourceUrl(url: string): string | undefined {
   try {
@@ -44,6 +55,9 @@ export function safeSourceUrl(url: string): string | undefined {
         'www.naturalearthdata.com',
         'eonet.gsfc.nasa.gov',
         'www.nps.gov',
+        'www.geonet.org.nz',
+        'www.trafficwatchni.com',
+        'www.data.jma.go.jp',
       ].includes(parsed.hostname)
     )
       return parsed.href

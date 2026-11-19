@@ -32,7 +32,16 @@ it('uses sourced coordinates, namespaces picks and removes only owned entities',
   layer.update(
     Array.from({ length: 1200 }, (_, i) => ({ ...item, id: String(i) })),
   )
-  expect(entities.values.length).toBe(1001)
+  expect(entities.values.length).toBe(2)
+  expect(layer.metrics().records).toBe(1200)
+  expect(layer.metrics().clusters).toBe(1)
+  const cluster = entities.values.find((e) => e.id.startsWith('atlas-global:'))!
+  expect(layer.pick(cluster.id)).toMatchObject({ count: 1200 })
+  layer.update(rows, { altitude: 30000, selected: item.id })
+  const same = entities.getById('atlas-global:airport:VIDP')!
+  layer.update([...rows], { altitude: 30000, selected: item.id })
+  expect(entities.getById(same.id)).toBe(same)
+  expect(same.label?.show?.getValue(JulianDate.now())).toBe(true)
   layer.destroy()
   expect(entities.values.map((e) => e.id)).toEqual(['existing-aircraft'])
 })

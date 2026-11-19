@@ -1,3 +1,5 @@
+import { useGlobalLayers } from '../global/GlobalContext'
+import { UnifiedSearch } from './UnifiedSearch'
 import { useDataMode } from '../intelligence/DataModeContext'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Icon } from '../../components/Icon'
@@ -11,7 +13,7 @@ export type SearchState =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
 
-export function SearchPanel({
+function LegacySearchPanel({
   state,
   onSelect,
   recents = [],
@@ -343,5 +345,14 @@ export function SearchPanel({
         </span>
       </div>
     </div>
+  )
+}
+
+export function SearchPanel(props: Parameters<typeof LegacySearchPanel>[0]) {
+  const global = useGlobalLayers()
+  return global ? (
+    <UnifiedSearch {...props} />
+  ) : (
+    <LegacySearchPanel {...props} />
   )
 }

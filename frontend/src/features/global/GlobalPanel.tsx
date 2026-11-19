@@ -1,5 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
-import { telemetryStore } from '../globe/telemetry'
+import { useState } from 'react'
 import { useDataMode } from '../intelligence/DataModeContext'
 import { useGlobalLayers } from './GlobalContext'
 import {
@@ -14,16 +13,71 @@ import './global.css'
 export function GlobalDetails({ item }: { item: GlobalItem }) {
   const url = safeSourceUrl(item.url)
   return (
-    <>
-      <strong>{item.name}</strong>
-      <p>{item.detail}</p>
+    <div className="inspector-content global-object-details">
+      <h3>{item.name}</h3>
       <p>
-        {item.latitude.toFixed(4)}°, {item.longitude.toFixed(4)}°
+        {item.kind === 'hazards'
+          ? 'Approximate event geometry'
+          : item.kind === 'cameras'
+            ? 'Published camera mount'
+            : 'Static infrastructure'}
       </p>
-      {item.observed_at && (
+      <p>{item.detail}</p>
+      <dl className="metadata">
+        <div>
+          <dt>Position{item.kind === 'hazards' ? ' (approximate)' : ''}</dt>
+          <dd>
+            {item.latitude.toFixed(4)}°, {item.longitude.toFixed(4)}°
+          </dd>
+        </div>
+        {item.country && (
+          <div>
+            <dt>Country context</dt>
+            <dd>{item.country}</dd>
+          </div>
+        )}
+        {item.country_method && (
+          <div>
+            <dt>Country method</dt>
+            <dd>{item.country_method}</dd>
+          </div>
+        )}
+        {item.observed_at && (
+          <div>
+            <dt>Geometry UTC</dt>
+            <dd>{item.observed_at}</dd>
+          </div>
+        )}
+        {item.operator && (
+          <div>
+            <dt>Operator</dt>
+            <dd>{item.operator}</dd>
+          </div>
+        )}
+        {item.camera_type && (
+          <div>
+            <dt>Camera type</dt>
+            <dd>{item.camera_type}</dd>
+          </div>
+        )}
+        {item.availability && (
+          <div>
+            <dt>Availability</dt>
+            <dd>{item.availability}</dd>
+          </div>
+        )}
+        {item.validated_at && (
+          <div>
+            <dt>Viewer link checked</dt>
+            <dd>{item.validated_at}</dd>
+          </div>
+        )}
+      </dl>
+      {item.kind === 'hazards' && (
         <p>
-          Event geometry dated {item.observed_at}. Approximate location; no
-          warning or forecast implied.
+          Latest dated Point supplied by NASA EONET. Not an incident perimeter,
+          current warning or forecast. Geometry can be old even when the feed
+          was just fetched.
         </p>
       )}
       <p>
@@ -38,233 +92,145 @@ export function GlobalDetails({ item }: { item: GlobalItem }) {
           </>
         )}
       </p>
-    </>
+    </div>
   )
 }
-
 export function GlobalPanel() {
-  const global = useGlobalLayers()
-  const mode = useDataMode()?.mode
-  const telemetry = useSyncExternalStore(
-    telemetryStore.subscribe,
-    telemetryStore.getSnapshot,
-    telemetryStore.getServerSnapshot,
-  )
-  const [query, setQuery] = useState('')
-  const [cameras, setCameras] = useState<
-    { id: string; name: string; url: string; detail: string }[]
-  >([])
-  const [cameraState, setCameraState] = useState('Not loaded')
-  const [showCameras, setShowCameras] = useState(false)
-  const [cameraRevision, setCameraRevision] = useState(0)
-  useEffect(() => {
-    if (!showCameras) return
-    const controller = new AbortController()
-    void (async () => {
-      setCameraState('Loading directory…')
-      try {
-        const response = await fetch('/api/v1/global/cameras', {
-          signal: controller.signal,
-        })
-        if (!response.ok) throw Error()
-        const data = await response.json()
-        if (!controller.signal.aborted) {
-          setCameras(data.items)
-          setCameraState(
-            'Official viewer directory · availability not monitored',
-          )
-        }
-      } catch {
-        if (!controller.signal.aborted)
-          setCameraState('Directory unavailable. Try again.')
-      }
-    })()
-    return () => controller.abort()
-  }, [showCameras, cameraRevision])
+  const global = useGlobalLayers(),
+    mode = useDataMode()?.mode
+  const [filter, setFilter] = useState('')
   if (!global) return null
-  const kinds: GlobalKind[] = ['airports', 'ports', 'hazards']
-  const matches = global.visible.filter((item) =>
-    `${item.name} ${item.detail}`.toLowerCase().includes(query.toLowerCase()),
+  const row = (kind: GlobalKind) => (
+    <div className="global-layer-row" key={kind}>
+      <label>
+        <input
+          type="checkbox"
+          checked={global.enabled[kind]}
+          onChange={(e) => global.toggle(kind, e.target.checked)}
+        />
+        <span style={{ color: globalColors[kind] }}>{globalNames[kind]}</span>
+        <small>
+          {global.snapshots[kind]?.items.length ?? 0} catalog records
+        </small>
+      </label>
+      {global.enabled[kind] && (
+        <p role="status">
+          {global.loading[kind]
+            ? 'Loading…'
+            : global.errors[kind] ||
+              global.snapshots[kind]?.error ||
+              global.snapshots[kind]?.status ||
+              'Not loaded'}
+        </p>
+      )}
+    </div>
   )
   return (
     <section className="global-layers" aria-label="Global intelligence layers">
-      <h3>Global intelligence layers</h3>
-      <p className="panel-intro">
-        Optional reference overlays. Airports and ports use bundled catalogs;
-        they do not indicate current operations. These overlays are independent
-        of the tracking timeline.
-      </p>
-      <button
-        className="button secondary"
-        disabled={!telemetry.focus || telemetry.moving || telemetry.following}
-        onClick={global.loadArea}
-      >
-        Load map area
-      </button>
-      <p>
-        Catalog area: {global.area.latitude.toFixed(2)}°,{' '}
-        {global.area.longitude.toFixed(2)}° ±10°. Up to 400 nearest entries per
-        catalog. Camera motion does not reload it.
-      </p>
-      {kinds.map((kind) => {
-        const snapshot = global.snapshots[kind]
-        return (
-          <div className="global-layer-row" key={kind}>
-            <label>
-              <input
-                type="checkbox"
-                checked={global.enabled[kind]}
-                onChange={(e) => global.toggle(kind, e.target.checked)}
-              />{' '}
-              <span style={{ color: globalColors[kind] }}>
-                {globalNames[kind]}
-              </span>
-            </label>
-            {global.enabled[kind] && (
-              <>
-                <p role="status">
-                  {global.loading[kind]
-                    ? 'Loading…'
-                    : global.errors[kind] ||
-                      snapshot?.error ||
-                      snapshot?.status ||
-                      'Waiting'}
-                  {snapshot &&
-                    !global.loading[kind] &&
-                    !global.errors[kind] && (
-                      <>
-                        {' '}
-                        ·{' '}
-                        {kind === 'hazards' && mode === 'demo'
-                          ? 0
-                          : snapshot.items.length}{' '}
-                        entries
-                        {snapshot.truncated
-                          ? ` of ${snapshot.matched} in area (limited)`
-                          : ''}
-                      </>
-                    )}
-                </p>
-                {snapshot?.retrieved_at && (
-                  <p>
-                    Catalog retrieved {snapshot.retrieved_at.slice(0, 10)} ·{' '}
-                    {snapshot.catalog_total} total worldwide · public domain
-                  </p>
-                )}
-                {kind === 'hazards' && (
-                  <>
-                    <p>
-                      NASA EONET · open wildfires, storms, volcanoes and floods
-                      with geometry in the past 30 days. Maximum 200 events;
-                      latest Point only. Approximate metadata, not an emergency
-                      warning.
-                    </p>
-                    <p>
-                      {mode === 'demo'
-                        ? 'No synthetic hazard data is supplied.'
-                        : mode === 'offline'
-                          ? 'Offline: retained server memory only, cleared on restart.'
-                          : 'Shared cache: at least 15 minutes between upstream attempts; no automatic polling.'}
-                    </p>
-                    <p>
-                      Last successful fetch:{' '}
-                      {snapshot?.last_success_at ?? 'none'}
-                      {snapshot?.stale ? ' · retained/stale' : ''}
-                    </p>
-                  </>
-                )}
-              </>
-            )}
-          </div>
-        )
-      })}
-      <button className="button secondary" onClick={global.refreshHazards}>
-        Retry enabled overlays / read cache
-      </button>
-      <label className="global-filter">
-        Find in loaded overlays
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      </label>
-      <p>{matches.length} loaded matches · showing up to 40</p>
-      <ul className="global-results">
-        {matches.slice(0, 40).map((item) => (
-          <li key={item.id}>
-            <button className="text-button" onClick={() => global.locate(item)}>
-              {item.name}
-            </button>
-            <small>
-              {globalNames[item.kind]} · {item.source}
-            </small>
-          </li>
-        ))}
-      </ul>
-      {global.selection && (
-        <div className="global-details">
-          <GlobalDetails item={global.selection} />
-          <button className="text-button" onClick={() => global.select(null)}>
-            Clear reference selection
-          </button>
-        </div>
+      <h3>Infrastructure</h3>
+      {row('airports')}
+      {row('ports')}
+      <h3>World events</h3>
+      {row('hazards')}
+      {global.enabled.hazards && (
+        <>
+          <label>
+            Hazard category
+            <select
+              aria-label="Hazard category"
+              value={global.hazardCategory}
+              onChange={(e) => global.setHazardCategory(e.target.value)}
+            >
+              <option value="all">All available</option>
+              <option value="wildfires">Wildfires</option>
+              <option value="severeStorms">Severe storms</option>
+              <option value="volcanoes">Volcanoes</option>
+              <option value="floods">Floods</option>
+            </select>
+          </label>
+          <p>
+            Approximate NASA EONET locations · latest dated Point only · not
+            emergency warnings.
+          </p>
+          <p>
+            Last fetch: {global.snapshots.hazards?.last_success_at ?? 'none'}
+            {global.snapshots.hazards?.stale ? ' · retained/stale' : ''}
+          </p>
+          <p>
+            {mode === 'offline'
+              ? 'Offline: server-memory cache; cleared on restart.'
+              : mode === 'demo'
+                ? 'No synthetic hazard data is supplied.'
+                : 'Shared 15-minute minimum upstream backoff. No background polling.'}
+          </p>
+        </>
       )}
-      <details onToggle={(e) => setShowCameras(e.currentTarget.open)}>
-        <summary>Public cameras · official NPS viewer links</summary>
+      <h3>Observation</h3>
+      {row('cameras')}
+      <details>
+        <summary>Official camera viewers and directories</summary>
         <p>
-          22 US park/scenery viewers. NPS describes images refreshed about every
-          15 minutes, not continuous video. Coordinates are absent from this
-          directory, so no camera markers are plotted. ATLAS does not embed,
-          proxy, record or poll camera images.
+          11 geolocated GeoNet views; 22 unlocated NPS viewers; two directory
+          links. Camera uptime and image freshness are unverified. No media is
+          embedded or polled.
         </p>
-        <p role="status">{cameraState}</p>
-        <button
-          className="text-button"
-          onClick={() => setCameraRevision((s) => s + 1)}
-        >
-          Retry camera directory
-        </button>
+        <label>
+          Filter camera links
+          <input value={filter} onChange={(e) => setFilter(e.target.value)} />
+        </label>
         <ul className="global-results">
-          {cameras.map((camera) => (
-            <li key={camera.id}>
-              <a
-                href={safeSourceUrl(camera.url)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {camera.name}
-              </a>
-              <small>{camera.detail} · NPS</small>
-            </li>
-          ))}
+          {global.cameras
+            .filter((c) =>
+              (c.name + ' ' + c.detail)
+                .toLowerCase()
+                .includes(filter.toLowerCase()),
+            )
+            .map((c) => (
+              <li key={c.id}>
+                <a
+                  href={safeSourceUrl(c.url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {c.name}
+                </a>
+                <small>
+                  {c.operator} · {c.camera_type} ·{' '}
+                  {c.availability ?? 'Status unverified'}
+                </small>
+              </li>
+            ))}
         </ul>
       </details>
-      <p>
-        <a
-          href="https://ourairports.com/data/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          OurAirports
-        </a>{' '}
-        ·{' '}
-        <a
-          href="https://www.naturalearthdata.com/about/terms-of-use/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Natural Earth
-        </a>{' '}
-        ·{' '}
-        <a
-          href="https://eonet.gsfc.nasa.gov/what-is-eonet"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          NASA EONET caveats
-        </a>
-      </p>
+      <details>
+        <summary>Visibility and source information</summary>
+        <label>
+          <input
+            type="checkbox"
+            checked={global.regionOnly}
+            onChange={(e) => global.setRegionOnly(e.target.checked)}
+          />{' '}
+          Only pinned region (±10°)
+        </label>
+        <button className="button secondary" onClick={global.loadArea}>
+          Use current map area
+        </button>
+        <p>
+          Pinned center: {global.area.latitude.toFixed(2)}°,{' '}
+          {global.area.longitude.toFixed(2)}°. Reference visibility never
+          requests aircraft data. Infrastructure clusters by zoom; click a
+          cluster to zoom in. Selected records remain visible.
+        </p>
+        <p>
+          {global.indexStatus}. Airport/port catalogs retrieved 2026-11-19;
+          source vintage and operations may differ. Camera metadata © GeoNet /
+          Earth Sciences NZ, CC BY 3.0 NZ; OurAirports / Natural Earth public
+          domain.
+        </p>
+        <button className="button secondary" onClick={global.refreshHazards}>
+          Retry enabled overlays / read cache
+        </button>
+      </details>
     </section>
   )
 }

@@ -1,3 +1,4 @@
+import { useGlobalLayers } from './features/global/GlobalContext'
 import { useDataMode } from './features/intelligence/DataModeContext'
 import { DataModeProvider } from './features/intelligence/DataModeProvider'
 import { DataModeSelector } from './features/intelligence/DataModeSelector'
@@ -61,6 +62,7 @@ export default function App() {
 }
 
 function Dashboard() {
+  const global = useGlobalLayers()
   const ion = useLocalIon()
   const dataMode = useDataMode()
   const investigation = useInvestigation()
@@ -91,6 +93,7 @@ function Dashboard() {
     )
   }
   const [overlay, setOverlay] = useState<Overlay>(null)
+
   const [location, setLocation] = useState<Location | null>(null)
   const [recents, setRecents] = useState<Location[]>(() =>
     typeof window === 'undefined' ? [] : readLocations('atlas.recents.v1'),
@@ -100,6 +103,8 @@ function Dashboard() {
   )
   const [storageError, setStorageError] = useState(false)
   function selectLocation(item: Location) {
+    global?.explore(item)
+    setInspectorOpen(true)
     seismic?.select(null)
     weather?.setLocation(item)
     if (weather?.enabled) {
@@ -115,6 +120,7 @@ function Dashboard() {
     setOverlay(null)
   }
   function selectResult(result: Result) {
+    global?.select(null)
     const current = investigation.rows.find((row) => row.id === result.id)
     if (!current) {
       setResultNotice(
@@ -170,6 +176,16 @@ function Dashboard() {
     setStorageError(!saveLocations('atlas.bookmarks.v1', next))
   }
   const [inspectorOpen, setInspectorOpen] = useState(false)
+  useEffect(() => {
+    const openReference = () => {
+      setInspectorOpen(true)
+      setOverlay(null)
+    }
+    window.addEventListener('atlas-reference-selected', openReference)
+    return () =>
+      window.removeEventListener('atlas-reference-selected', openReference)
+  }, [])
+
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       if (
@@ -358,7 +374,10 @@ function Dashboard() {
           </p>
         </main>
         {desktop && inspectorOpen && (
-          <Inspector onClose={() => setInspectorOpen(false)} />
+          <Inspector
+            onClose={() => setInspectorOpen(false)}
+            onResultSelect={selectResult}
+          />
         )}
       </div>
       <StatusBar health={health} onRetry={retry} />
@@ -476,7 +495,7 @@ function Dashboard() {
           className="inspector-dialog"
           onClose={() => setInspectorOpen(false)}
         >
-          <InspectorContent />
+          <InspectorContent onResultSelect={selectResult} />
         </Modal>
       )}
     </div>

@@ -1,3 +1,7 @@
+import { useGlobalLayers } from '../global/GlobalContext'
+import { GlobalDetails } from '../global/GlobalPanel'
+import { ExploreContext } from '../global/ExploreContext'
+import type { Result } from '../search/investigation'
 import { TrackingControls } from './TrackingControls'
 import { useTimeline } from '../timeline/useTimeline'
 import { SeismicInspector } from './SeismicInspector'
@@ -202,10 +206,13 @@ function InspectorDetails({
 }
 
 export function InspectorContent({
+  onResultSelect,
   state = { kind: 'empty' },
 }: {
   state?: InspectorState
+  onResultSelect?: (row: Result) => void
 }) {
+  const global = useGlobalLayers()
   const timeline = useTimeline()
   const aircraft = useAircraft()
   const satellites = useSatellites()
@@ -228,8 +235,19 @@ export function InspectorContent({
       v.object.id === obj?.id &&
       v.object.observed_at === obj?.observed_at,
   )
+  if (global?.selection)
+    return (
+      <>
+        <GlobalDetails item={global.selection} />
+        <button className="text-button" onClick={() => global.select(null)}>
+          Clear reference selection
+        </button>
+        <ExploreContext onResult={onResultSelect} />
+      </>
+    )
   return (
     <>
+      <ExploreContext onResult={onResultSelect} />
       <div className="inspector-content temporal-context">
         <p>
           {historical
@@ -278,7 +296,13 @@ export function InspectorContent({
   )
 }
 
-export function Inspector({ onClose }: { onClose: () => void }) {
+export function Inspector({
+  onClose,
+  onResultSelect,
+}: {
+  onClose: () => void
+  onResultSelect?: (row: Result) => void
+}) {
   return (
     <aside className="inspector" aria-label="Object inspector">
       <header className="panel-heading">
@@ -287,7 +311,7 @@ export function Inspector({ onClose }: { onClose: () => void }) {
         </h2>
         <IconButton label="Close inspector" icon="close" onClick={onClose} />
       </header>
-      <InspectorContent />
+      <InspectorContent onResultSelect={onResultSelect} />
     </aside>
   )
 }

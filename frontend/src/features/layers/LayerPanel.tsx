@@ -23,11 +23,9 @@ export function LayerPanel({
         Enabled layers load automatically in Live mode. Data mode is separate
         from the timeline. Demo is synthetic; Offline uses retained local data.
       </p>
+      <h3>Live intelligence</h3>
       <LayerSummary />
-      <details>
-        <summary>Global intelligence layers</summary>
-        <GlobalPanel />
-      </details>
+      <GlobalPanel />
       <details>
         <summary>Advanced filters and object lists</summary>
         <AircraftControls onLocate={onLocate} />
