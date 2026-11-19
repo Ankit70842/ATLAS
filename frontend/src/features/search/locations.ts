@@ -2,6 +2,7 @@ export type Location = {
   name: string
   latitude: number
   longitude: number
+  viewAltitude?: number
   focusOnly?: boolean
 }
 

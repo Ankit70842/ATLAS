@@ -548,7 +548,9 @@ export async function createGlobe(
           destination: Cartesian3.fromDegrees(
             location.longitude,
             location.latitude,
-            30000,
+            location.viewAltitude && Number.isFinite(location.viewAltitude)
+              ? Math.max(1500, Math.min(MAX_ALTITUDE, location.viewAltitude))
+              : 30000,
           ),
           orientation: { heading: 0, pitch: -Math.PI / 2, roll: 0 },
           duration: reducedMotion ? 0 : 1.2,

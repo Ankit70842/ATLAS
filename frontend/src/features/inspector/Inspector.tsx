@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useGlobalLayers } from '../global/GlobalContext'
 import { GlobalDetails } from '../global/GlobalPanel'
 import { ExploreContext } from '../global/ExploreContext'
@@ -228,6 +229,13 @@ export function InspectorContent({
         : null
   const hasSelection =
     seismic?.selected || satellites?.selected || aircraft?.selected
+  const selectionKey = global?.selection?.id ?? selected?.id ?? ''
+  useEffect(() => {
+    for (const pane of document.querySelectorAll<HTMLElement>(
+      '.inspector, .inspector-dialog .dialog-body',
+    ))
+      pane.scrollTop = 0
+  }, [selectionKey])
   const obj = satellites?.selected ? satellites.selection : aircraft?.selection
   const record = timeline?.history?.observations.find(
     (v) =>
@@ -235,11 +243,21 @@ export function InspectorContent({
       v.object.id === obj?.id &&
       v.object.observed_at === obj?.observed_at,
   )
+  if (
+    global?.context &&
+    !hasSelection &&
+    !global.selection &&
+    !weather?.enabled
+  )
+    return <ExploreContext onResult={onResultSelect} />
   if (global?.selection)
     return (
       <>
         <GlobalDetails item={global.selection} />
-        <button className="text-button" onClick={() => global.select(null)}>
+        <button
+          className="text-button reference-clear"
+          onClick={() => global.select(null)}
+        >
           Clear reference selection
         </button>
         <ExploreContext onResult={onResultSelect} />
@@ -247,7 +265,6 @@ export function InspectorContent({
     )
   return (
     <>
-      <ExploreContext onResult={onResultSelect} />
       <div className="inspector-content temporal-context">
         <p>
           {historical
@@ -292,6 +309,7 @@ export function InspectorContent({
       ) : (
         <InspectorDetails state={state} />
       )}
+      <ExploreContext onResult={onResultSelect} />
     </>
   )
 }

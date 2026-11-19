@@ -63,8 +63,8 @@ afterEach(async () => {
 })
 it('loads one local index, preserves preferences and never refreshes providers on context or camera movement', async () => {
   localStorage.setItem('atlas.explore.v1', JSON.stringify({ airports: true }))
-  const fetcher = vi.fn(async (url: string, _options: RequestInit) => ({
-    ok: true,
+  const fetcher = vi.fn(async (url: string, options: RequestInit) => ({
+    ok: Boolean(options.signal),
     json: async () =>
       url.includes('hazards')
         ? { items: [], status: 'retained', stale: true }
@@ -156,4 +156,49 @@ it('reports local-index errors without invented rows', async () => {
   await mount('offline')
   expect(state!.catalog).toEqual([])
   expect(state!.indexStatus).toContain('unavailable')
+})
+
+it('keeps timestamped hazard metadata inspectable after a failed refresh and labels it stale', async () => {
+  let fail = false
+  const hazard = {
+    ...item,
+    id: 'hazard:fixture',
+    kind: 'hazards',
+    source: 'NASA EONET',
+    observed_at: '2026-11-18T12:00:00Z',
+  }
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      if (url.includes('hazards')) {
+        if (fail) throw Error('network unavailable')
+        return {
+          ok: true,
+          json: async () => ({
+            items: [hazard],
+            status: 'ready',
+            last_success_at: '2026-11-19T10:00:00Z',
+            stale: false,
+          }),
+        }
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          items: [item],
+          cameras: [],
+          places: [],
+          retrieved_at: '2026-11-19',
+        }),
+      }
+    }),
+  )
+  await mount('live')
+  await act(async () => state!.toggle('hazards', true))
+  await act(async () => state!.select(hazard.id))
+  fail = true
+  await act(async () => state!.refreshHazards())
+  expect(state!.selection?.observed_at).toBe(hazard.observed_at)
+  expect(state!.snapshots.hazards?.stale).toBe(true)
+  expect(state!.snapshots.hazards?.last_success_at).toBe('2026-11-19T10:00:00Z')
 })

@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
 import { useTracking } from '../globe/TrackingContext'
+import { useSatellites } from '../intelligence/useSatellites'
+import { useSeismic } from '../intelligence/useSeismic'
 import { useAircraft } from '../intelligence/useAircraft'
 import { useDataMode } from '../intelligence/DataModeContext'
 import { useInvestigation } from '../search/useInvestigation'
@@ -18,6 +20,8 @@ export function ExploreContext({
     tracking = useTracking(),
     mode = useDataMode()?.mode
   const investigation = useInvestigation()
+  const satellites = useSatellites(),
+    seismic = useSeismic()
   const context = global?.context
   const references = useMemo(
     () =>
@@ -53,6 +57,9 @@ export function ExploreContext({
         className="button secondary"
         onClick={() => {
           tracking?.stop('Returned to regional overview.')
+          aircraft?.select(null)
+          satellites?.select(null)
+          seismic?.select(null)
           global.returnToRegion()
         }}
       >

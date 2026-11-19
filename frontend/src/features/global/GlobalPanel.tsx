@@ -11,6 +11,7 @@ import {
 import './global.css'
 
 export function GlobalDetails({ item }: { item: GlobalItem }) {
+  const hazardSnapshot = useGlobalLayers()?.snapshots.hazards
   const url = safeSourceUrl(item.url)
   return (
     <div className="inspector-content global-object-details">
@@ -22,7 +23,22 @@ export function GlobalDetails({ item }: { item: GlobalItem }) {
             ? 'Published camera mount'
             : 'Static infrastructure'}
       </p>
-      <p>{item.detail}</p>
+      <p>
+        {item.kind === 'hazards'
+          ? item.detail
+              .split(', ')
+              .map(
+                (category) =>
+                  ({
+                    wildfires: 'Wildfire',
+                    severeStorms: 'Severe storm',
+                    volcanoes: 'Volcano',
+                    floods: 'Flood',
+                  })[category] ?? category,
+              )
+              .join(', ')
+          : item.detail}
+      </p>
       <dl className="metadata">
         <div>
           <dt>Position{item.kind === 'hazards' ? ' (approximate)' : ''}</dt>
@@ -45,7 +61,16 @@ export function GlobalDetails({ item }: { item: GlobalItem }) {
         {item.observed_at && (
           <div>
             <dt>Geometry UTC</dt>
-            <dd>{item.observed_at}</dd>
+            <dd>
+              <time dateTime={item.observed_at}>
+                {new Date(item.observed_at).toLocaleString('en-GB', {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                  timeZone: 'UTC',
+                })}{' '}
+                UTC
+              </time>
+            </dd>
           </div>
         )}
         {item.operator && (
@@ -80,6 +105,14 @@ export function GlobalDetails({ item }: { item: GlobalItem }) {
           was just fetched.
         </p>
       )}
+      {item.kind === 'hazards' && (
+        <p>
+          Feed fetched: {hazardSnapshot?.last_success_at ?? 'unknown'} ·{' '}
+          {hazardSnapshot?.stale
+            ? 'Retained/stale metadata'
+            : 'Available catalog metadata; not a live incident position'}
+        </p>
+      )}
       <p>
         Source: {item.source}
         {url && (
@@ -105,6 +138,7 @@ export function GlobalPanel() {
       <label>
         <input
           type="checkbox"
+          aria-label={globalNames[kind]}
           checked={global.enabled[kind]}
           onChange={(e) => global.toggle(kind, e.target.checked)}
         />

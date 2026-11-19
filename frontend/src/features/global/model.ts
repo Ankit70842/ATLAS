@@ -8,6 +8,7 @@ export type GlobalItem = {
   detail: string
   source: string
   url: string
+  viewAltitude?: number
   observed_at?: string
   country?: string | null
   country_method?: string

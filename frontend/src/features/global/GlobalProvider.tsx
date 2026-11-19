@@ -100,16 +100,18 @@ export function GlobalProvider({ children }: { children: ReactNode }) {
         items: index.items.filter((i) => i.kind === 'cameras'),
         status: 'Sourced camera mounts; stream status unverified',
       },
-      hazards,
+      hazards: hazards
+        ? {
+            ...hazards,
+            stale: hazards.stale || Boolean(error) || mode === 'offline',
+          }
+        : undefined,
     }),
-    [index, indexStatus, hazards],
+    [index, indexStatus, hazards, error, mode],
   )
   const available = useMemo(
-    () => [
-      ...index.items,
-      ...(mode === 'demo' || loading || error ? [] : (hazards?.items ?? [])),
-    ],
-    [index, hazards, mode, loading, error],
+    () => [...index.items, ...(mode === 'demo' ? [] : (hazards?.items ?? []))],
+    [index, hazards, mode],
   )
   const visible = useMemo(
     () =>
@@ -168,6 +170,7 @@ export function GlobalProvider({ children }: { children: ReactNode }) {
           if (context) {
             setFocus({
               id: 'overview',
+              viewAltitude: 450000,
               kind: 'airports',
               detail: 'Regional overview',
               source: 'Selected location',

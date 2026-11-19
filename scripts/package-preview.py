@@ -11,6 +11,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "ATLAS-v0.2.0-Windows-Local-Preview"
 REQUIRED_RELEASE_FILES = (
+    "RELEASE-SOURCE-STATE.json",
+    "docs/STEP23-REVIEW.md",
     "backend/app/api/global_layers.py",
     "backend/app/global_layers/service.py",
     "backend/app/global_layers/catalog.json",
@@ -51,6 +53,77 @@ def validate_release(files: dict[str, bytes]) -> None:
             raise ValueError(f"Release is missing {prefix}")
 
 
+def release_source_state(root: Path) -> bytes:
+    """Hash build inputs and disclose preserved pre-existing work, never secrets."""
+    inputs = {}
+    for folder in ("frontend/src", "frontend/config", "backend/app"):
+        for path in sorted((root / folder).rglob("*")):
+            if path.is_file() and path.suffix in (
+                ".ts",
+                ".tsx",
+                ".css",
+                ".py",
+                ".json",
+            ):
+                inputs[path.relative_to(root).as_posix()] = hashlib.sha256(
+                    path.read_bytes()
+                ).hexdigest()
+    for pattern in (
+        "frontend/package*.json",
+        "frontend/tsconfig*.json",
+        "frontend/vite.config.ts",
+        "frontend/index.html",
+        "backend/requirements*.txt",
+        "scripts/package-preview.py",
+        "*ATLAS.cmd",
+    ):
+        for path in sorted(root.glob(pattern)):
+            inputs[path.relative_to(root).as_posix()] = hashlib.sha256(
+                path.read_bytes()
+            ).hexdigest()
+    try:
+        head = subprocess.check_output(
+            [
+                "git",
+                "-c",
+                "safe.directory=" + root.as_posix(),
+                "-C",
+                str(root),
+                "rev-parse",
+                "HEAD",
+            ],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise ValueError("Cannot identify release source Git HEAD") from error
+    audit = json.loads((root / "docs/STEP23-AUDIT.json").read_text("utf-8"))
+    preserved = []
+    for entry in audit["dirty"]:
+        path = root / entry["path"]
+        current = (
+            hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+        )
+        preserved.append(
+            {
+                "path": entry["path"],
+                "initial_sha256": entry["sha256"],
+                "current_sha256": current,
+                "integrated_step23_edits": current != entry["sha256"],
+            }
+        )
+    return json.dumps(
+        {
+            "git_head": head,
+            "source_inputs": inputs,
+            "initial_audit_head": audit["head"],
+            "preserved_preexisting_work": preserved,
+            "policy": "Working-tree release including explicitly audited Step 22 work; not a clean-HEAD-only build. No credentials or local databases are release inputs.",
+        },
+        indent=2,
+    ).encode()
+
+
 def collect_files(root: Path) -> dict[str, bytes]:
     files: dict[str, bytes] = {}
     for folder in ("frontend/dist", "backend/app", "dist/wheelhouse"):
@@ -69,6 +142,12 @@ def collect_files(root: Path) -> dict[str, bytes]:
         "Start ATLAS.cmd",
         "Setup ATLAS.cmd",
         "backend/requirements-preview.txt",
+        "docs/STEP23-AUDIT.md",
+        "docs/STEP23-AUDIT.json",
+        "docs/STEP23-SOURCES.md",
+        "docs/STEP23-REVIEW.md",
+        "docs/STEP23-MEASUREMENTS.json",
+        "docs/RELEASE-STEP23.md",
         "docs/GLOBAL-LAYERS.md",
         "docs/GLOBAL-LAYERS-REVIEW.md",
         "docs/GLOBAL-LAYERS-MEASUREMENTS.json",
@@ -117,6 +196,9 @@ def collect_files(root: Path) -> dict[str, bytes]:
         files[path.relative_to(root).as_posix()] = path.read_bytes()
     for path in sorted((root / "docs/screenshots").glob("global-*.png")):
         files[path.relative_to(root).as_posix()] = path.read_bytes()
+    for path in sorted((root / "docs/screenshots").glob("step23-*.png")):
+        files[path.relative_to(root).as_posix()] = path.read_bytes()
+    files["RELEASE-SOURCE-STATE.json"] = release_source_state(root)
     # Include actual dependency license texts, with package metadata identifying them.
     files["README.md"] = files["docs/LOCAL-PREVIEW.md"].replace(
         b"(STEP21-REVIEW.md)", b"(docs/STEP21-REVIEW.md)"
