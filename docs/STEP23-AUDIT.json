@@ -1,0 +1,327 @@
+{
+  "branch": "main",
+  "head": "9ca4bf00bbacd386fffc8e5c613309f97a9006fb",
+  "zip_sha256": "0f1aeff61fd3e09041a9f0c2c208eb56ff98eb70785491f18f2a143f1440d6a0",
+  "dirty": [
+    {
+      "status": " M",
+      "path": "backend/tests/test_library.py",
+      "bytes": 11482,
+      "sha256": "ca2ba127bb1f66ca95e39936fa9f0658610868af0800e4165f6bb4e1e069dd4d",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/App.tsx",
+      "bytes": 19166,
+      "sha256": "c95cae322dc50c607a81250c7c9d12c5ec5546dc403bed0b22ef4b057913504e",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/inspector/Inspector.tsx",
+      "bytes": 10545,
+      "sha256": "bef3272bdc97f1239da996bc6c7f2ef7781096080914e92b3acc0d10bec40722",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/inspector/SatelliteInspector.tsx",
+      "bytes": 3992,
+      "sha256": "88b9a4d1dec8ef215a7ec09d67429e6773ac2a278b89e4601db666d93f5f51a3",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/intelligence/useAircraft.ts",
+      "bytes": 8701,
+      "sha256": "8b99741ddf9ee0a60f84f09bb9282d81970045f84f4efc4c9e4a8616bd13f13c",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/intelligence/useSatellites.ts",
+      "bytes": 7686,
+      "sha256": "7ff0f54743f32a81791d6b755ecce7f282a761bcfba96340360116a55cdc12cc",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/navigation/Sidebar.tsx",
+      "bytes": 2935,
+      "sha256": "7ea948c4572562af1d9ceee30811702448e134b4ccb87768737104234cabcd4c",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/settings/SettingsPanel.tsx",
+      "bytes": 9817,
+      "sha256": "30ca54dc379c35994835973f8c05cc90e4e9a41ddc754bb3384446b9c77161ae",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/timeline/Timeline.test.tsx",
+      "bytes": 13950,
+      "sha256": "2a55a797a0bd48c6688a0dc4446619056888697252cba1d4704144eb3e701d24",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/timeline/TimelineProvider.tsx",
+      "bytes": 8678,
+      "sha256": "7ece3bde2ebc531be316cf2723640a3b5d8269d09956db94dd0351b144bd89aa",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/timeline/model.ts",
+      "bytes": 5078,
+      "sha256": "bbacf20c72271af5ee9998fbb78cb84bc597da9d00b405de528ae70f3100633b",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/features/timeline/useTimeline.ts",
+      "bytes": 831,
+      "sha256": "83164f3d23547110efec40d0aeb6233d8c93c2abda220964d007593aad6dd3c5",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": " M",
+      "path": "scripts/package-preview.py",
+      "bytes": 8787,
+      "sha256": "aece491c196a28a0e4424bb6b81abd55dc339f1fa17d26c8615cd70d5b3e5749",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/STEP22-MEASUREMENTS.json",
+      "bytes": 7,
+      "sha256": "9e1ab83190bccc9ea53ba40f856fbe5e5718bbc45eaf43a0cbd4f42fd4f01657",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/STEP22-REVIEW.md",
+      "bytes": 285,
+      "sha256": "e812fd485783af79d8808474f854d0e93bf76e7624001193d230356b027ee55d",
+      "zip_member": true,
+      "zip_exact_match": true,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-history.png",
+      "bytes": 135864,
+      "sha256": "937428bc7453edf7b0b4644681496317cb2c40ae4a34cef0021e5f0e19a3b533",
+      "zip_member": true,
+      "zip_exact_match": true
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-library-1280.png",
+      "bytes": 99097,
+      "sha256": "e000877bdf6e60f85198bb6a3b28ff6078cf9fd3959eb69f461a1fd8b8660e21",
+      "zip_member": true,
+      "zip_exact_match": true
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-library-1366.png",
+      "bytes": 105031,
+      "sha256": "be62eacfe1f92cacba18f69d917378e1426207e540a8b81f45e685148dec6d18",
+      "zip_member": true,
+      "zip_exact_match": true
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-library-1920.png",
+      "bytes": 154808,
+      "sha256": "9d9dc1a947e0ee8a4a736f2715310ed6c536ff9d539ce911067b7bca69fbe281",
+      "zip_member": true,
+      "zip_exact_match": true
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-library-390.png",
+      "bytes": 41563,
+      "sha256": "58101af1ee0b49ad81b7c5d91c9f23683d18b817a1bd99527a3a958f8158333c",
+      "zip_member": true,
+      "zip_exact_match": true
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-regression-layers-1280.png",
+      "bytes": 447196,
+      "sha256": "88efd24b596a8c11ffb2cf3718ce958df13a4011e9b783703304951a03ed5eab",
+      "zip_member": true,
+      "zip_exact_match": true
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-regression-layers-1366.png",
+      "bytes": 450077,
+      "sha256": "7ed6c5cea35078d190724da9526bcbb04a4cad190b980b98782ca0d44a842240",
+      "zip_member": true,
+      "zip_exact_match": true
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-regression-layers-1920.png",
+      "bytes": 828731,
+      "sha256": "6b3875f5d2a3d0523bb5238f23ee8738b193692c41e41c11adb58781c1cf4ea6",
+      "zip_member": true,
+      "zip_exact_match": true
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-regression-layers-390.png",
+      "bytes": 41316,
+      "sha256": "85e705e98358940f84b05c65ad5035d96022288da29495ebd5bd0e8ba8f67fb6",
+      "zip_member": true,
+      "zip_exact_match": true
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-regression-satellite.png",
+      "bytes": 608031,
+      "sha256": "b0311d68fc2bec6455425ce16ba5e088a0c2bc2812ba140153b44132e766bf7c",
+      "zip_member": true,
+      "zip_exact_match": true
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-reopened-history.png",
+      "bytes": 136236,
+      "sha256": "d7ca63a54b9c24bc44fa9ad331b08f8424a8224976230a9789772b33ad1d609f",
+      "zip_member": true,
+      "zip_exact_match": true
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-satellite-history.png",
+      "bytes": 144339,
+      "sha256": "774fe612491aa299885e11984cbb81c104eedc89b341b65e375be54876795368",
+      "zip_member": true,
+      "zip_exact_match": true
+    },
+    {
+      "status": "??",
+      "path": "docs/screenshots/step22-synthetic-350.png",
+      "bytes": 115491,
+      "sha256": "1fd8ab5d7e830d3f462d073082db013cfec47206fc6b0c4fc3c6ea02176e6d5d",
+      "zip_member": true,
+      "zip_exact_match": true
+    },
+    {
+      "status": "??",
+      "path": "frontend/src/features/library/LibraryPanel.test.tsx",
+      "bytes": 6317,
+      "sha256": "6d082e9f43f7e4ac588d5057303bd73adca619dcee838aa43fed77f703d1d455",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "frontend/src/features/library/LibraryPanel.tsx",
+      "bytes": 27167,
+      "sha256": "59db10b5d70fee7ac034ce6e8bfa6ca00f75811126e1682aa6ccf78db9141421",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "frontend/src/features/library/SaveObject.tsx",
+      "bytes": 579,
+      "sha256": "d8f0ba9766cfebd65c095f0006b3c666cae76e3e64da3cf13a3039bdb0ae2a38",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "frontend/src/features/library/StorageControls.tsx",
+      "bytes": 4107,
+      "sha256": "46fd94f6e12c5fbf655b5eb9e3110fad116ced2d514a71d7b7acc8f0045d98c1",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "frontend/src/features/library/api.ts",
+      "bytes": 2984,
+      "sha256": "bdf561b9bfe0870379aa719630c681bc430255345975648067d17b0ad99951fb",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "frontend/src/features/library/library.css",
+      "bytes": 1638,
+      "sha256": "768bd92b276f9a389d91ba423f0645302b98f306467f2473016a7029638d81ca",
+      "zip_member": false,
+      "zip_exact_match": null
+    },
+    {
+      "status": "??",
+      "path": "scripts/benchmark-step22.py",
+      "bytes": 3901,
+      "sha256": "30bab628d4ddeaba6d3f4f208aba5834c349cf66306130691a1f9d174311a31d",
+      "zip_member": false,
+      "zip_exact_match": null,
+      "credential_pattern_count": 0
+    },
+    {
+      "status": "??",
+      "path": "scripts/verify-step22-restart.cjs",
+      "bytes": 7302,
+      "sha256": "f60dfa25e3ed3671030a3ee19ef4a1232b28d3fb424f5c8f5dd20bfb9493d89e",
+      "zip_member": false,
+      "zip_exact_match": null
+    },
+    {
+      "status": "??",
+      "path": "scripts/verify-step22.cjs",
+      "bytes": 6572,
+      "sha256": "44bf69b0bd15dc99387122a573a1af40ca0117ac6f2d4bbcacc888f83951ca6e",
+      "zip_member": false,
+      "zip_exact_match": null
+    }
+  ],
+  "zip_frontend_matches_current_dist": true,
+  "suspicious_zip_paths": [],
+  "zip_crc_ok": true
+}
