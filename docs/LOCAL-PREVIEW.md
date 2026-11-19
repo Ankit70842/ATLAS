@@ -150,3 +150,16 @@ viewer links and opt-in NASA natural events. Setup requires no new keys or netwo
 download. Catalogs are dated references; hazards are approximate metadata with
 15-minute shared request backoff and memory-only offline retention. See
 [usage, sources and limitations](GLOBAL-LAYERS.md).
+
+
+## Step 23 exploration
+
+Use Global search for places, coordinates, airport codes, ports and loaded
+intelligence. Select a place for nearby source-linked information in the Inspector;
+select a reference to inspect it. Infrastructure clusters by zoom; click a cluster
+to zoom in. Use Return to regional overview to exit follow and revisit the region.
+Layers groups Live intelligence, Infrastructure, World events and Observation.
+Camera viewers open externally; availability is unverified. See
+[Step 23 verification and limitations](STEP23-REVIEW.md). The ZIP's source-state
+manifest explicitly discloses preserved uncommitted library work. Prefer a short
+Windows extraction path. Existing setup/start/port and protected-token behavior remain.

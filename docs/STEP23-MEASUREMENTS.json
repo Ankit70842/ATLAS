@@ -1,0 +1,146 @@
+{
+  "date": "2026-11-19",
+  "version": "0.2.0",
+  "scope": "Step 23 only",
+  "algorithms": {
+    "sourceRecords": 6374,
+    "airports": 5282,
+    "ports": 1081,
+    "cameraViews": 11,
+    "placeNames": 243,
+    "iterations": 100,
+    "indexMs": 12.039600000000007,
+    "search": {
+      "medianMs": 0.6111999999999966,
+      "p95Ms": 1.417100000000005,
+      "maxMs": 21.069500000000005
+    },
+    "globalClusters": {
+      "medianMs": 1.279200000000003,
+      "p95Ms": 1.9484999999999673,
+      "maxMs": 4.750699999999995
+    },
+    "globalMarkerCount": 194,
+    "nodeHeapDeltaBytes": 4677464,
+    "method": "Local algorithm benchmark; browser frame and memory measurements are separate."
+  },
+  "production_zip_browser": {
+    "base": "http://127.0.0.1:8002",
+    "errors": [],
+    "checks": [
+      "Actual infrastructure cluster click zooms into its region",
+      "Delhi local place -> nearby airport -> sourced Inspector and exact globe positioning; missing Delhi aircraft shown honestly",
+      "Infrastructure inspection preserves active aircraft follow",
+      "Explicit regional overview exits follow and frames the region",
+      "Optional layer preferences survive browser reload",
+      "350 aircraft synthetic load with satellite predictions, earthquakes, full catalogs and camera records",
+      "Live NASA metadata -> category controls -> approximate Inspector -> retained offline"
+    ],
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "overflow": false
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "overflow": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false
+      }
+    ],
+    "performance": {
+      "initialGlobal": {
+        "globalMarkers": 194,
+        "clusters": 158
+      },
+      "mixedCounts": {
+        "aircraft": 350,
+        "satellites": 1,
+        "infrastructure": 96,
+        "earthquakeSources": 1,
+        "cameraRecords": 11
+      },
+      "frameIntervals": {
+        "medianMs": 7.299999952316284,
+        "p95Ms": 13.799999952316284,
+        "maxMs": 19.600000023841858,
+        "samples": 89
+      },
+      "mixedSourceNote": "Aircraft fixture and routed satellite/earthquake/weather responses retain demo=true and synthetic source labels. NASA hazard records are real provider metadata.",
+      "allLayerCounts": {
+        "aircraft": 350,
+        "satellites": 1,
+        "hazards": 26,
+        "globalMarkers": 220,
+        "earthquakes": 40
+      },
+      "browserHeap": {
+        "usedBytes": 90821104,
+        "totalBytes": 137992348
+      },
+      "searchUi": {
+        "medianMs": 12.039400000001478,
+        "p95Ms": 18.331700000002456,
+        "maxMs": 18.331700000002456,
+        "samples": 5
+      },
+      "layerSwitchPairMs": 85.92700000000332
+    },
+    "hd": {
+      "configured": true,
+      "aerialResponses": 131,
+      "terrainResponses": 44,
+      "revisionPreservedAfterReload": true
+    },
+    "syntheticPerformanceFixture": true,
+    "hazards": {
+      "count": 26,
+      "last_success_at": "2026-11-19T11:37:05.455516+00:00"
+    },
+    "success": true
+  },
+  "final_camera_metadata_check": {
+    "success": true,
+    "errors": [],
+    "consoleErrors": [],
+    "encodingCorrect": true,
+    "nearbyRegionCorrect": true,
+    "selectionClickToInspectorMs": 349.99260000000004
+  },
+  "verification": {
+    "frontend_full": "242 passed / 48 files; lint, TypeScript and formatting passed",
+    "frontend_final_affected": "29 passed after final context/accessibility corrections; release build passed",
+    "backend_full": "326 passed, 2 opt-in skips; Ruff lint/format passed",
+    "backend_final_metadata": "15 affected API/catalog tests passed after encoding correction",
+    "native_windows_zip": "33 passed: fresh extraction, offline Setup, pip check, Start, APIs/assets, source state, graceful shutdown and port release"
+  },
+  "preservation": {
+    "unchanged_baseline_files": 34,
+    "shared_files_integrating_owned_edits": [
+      "frontend/src/App.tsx",
+      "frontend/src/features/inspector/Inspector.tsx",
+      "scripts/package-preview.py"
+    ],
+    "runtime_members": 420,
+    "release_source_manifest_present": true,
+    "qa_globals_absent": true
+  },
+  "limits": [
+    "Headless Chromium, not physical-device or long-duration GPU measurements",
+    "350-aircraft stress fixture is explicitly synthetic; live aircraft coverage was not expanded or scanned",
+    "Port country context exists for 642/1081 records; other assignments remain unknown",
+    "11 GeoNet camera views have mount coordinates; 22 NPS viewers and two directories remain unlocated",
+    "NASA points are approximate, capped and memory-cached; not emergency warnings",
+    "Existing uncommitted Step 22 work remains intentionally uncommitted and included in the reconciled working-tree release"
+  ]
+}

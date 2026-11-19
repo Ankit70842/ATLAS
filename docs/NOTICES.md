@@ -110,3 +110,16 @@ not an official spatial/temporal warning product. See [sources, terms and usage
 limits](GLOBAL-LAYERS.md). ARGOS ATLAS was reviewed for high-level product ideas
 only; no code, design, assets or catalogs were reused. Existing imagery permissions
 and aircraft quota requirements remain unchanged.
+
+
+## Step 23 reference enrichment
+
+Natural Earth populated places and country polygons and OurAirports country fields
+are public-domain metadata. Port country context is a conservative cartographic
+point join, not a jurisdiction claim. GeoNet / Earth Sciences New Zealand camera
+mount/view metadata is attributed under CC BY 3.0 NZ; see
+[GeoNet data policy](https://www.geonet.org.nz/policy). We acknowledge the GeoNet
+programme and its sponsors NHC, Earth Sciences NZ, LINZ, NEMA and MBIE. Only official
+viewer links/metadata are used; no camera imagery or stream is redistributed.
+TrafficWatchNI and JMA entries are external directories, not camera-count claims.
+Full source URLs/hashes and reuse/availability limits: [Step 23 sources](STEP23-SOURCES.md).

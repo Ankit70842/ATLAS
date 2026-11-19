@@ -2253,3 +2253,32 @@ Stopped after Step 21.
 - Usage, source assessment, actual evidence and limits: docs/GLOBAL-LAYERS.md,
   GLOBAL-LAYERS-REVIEW.md, GLOBAL-LAYERS-MEASUREMENTS.json and global screenshots.
   Commits 178605f and cffc595 precede the final documentation/packaging commit.
+
+
+## Step 23 — Global Intelligence Experience (completed 2026-11-19)
+
+- Audited 13 modified/24 untracked Step 22 paths before implementation. Preserved
+  all work; 34 files remain byte-identical and three shared files integrate owned
+  changes without committing prior library work. Added release-source reconciliation.
+- Unified local grouped search across static catalogs, 243 place names and loaded
+  four-layer intelligence/hazards/camera viewers; local coordinates, keyboard
+  selection, explicit optional geocoder and source attribution. No provider typing calls.
+- Zoom-aware geographic clusters, viewport filtering, hover/selection labels,
+  tracking pick priority, reused entities and throttled follow-camera updates.
+  Added 200-km nearby context and explicit regional overview/aircraft refresh.
+- Added 11 sourced GeoNet camera views, retained 22 unlocated NPS links and two
+  official directories. Corrected and regression-tested camera text encoding.
+  Natural hazards retain source/date/approximation labels, filters, cached stale
+  inspection, shared backoff and Offline behavior. No vessel activation or new deps.
+- Frontend full 242/48 files, lint/TS/format/build passed; final affected 29 passed.
+  Backend 326 passed/two opt-in skips; final metadata 15 affected passed; Ruff passed.
+  Native final ZIP 33/33 passed. Production/extracted Chromium passed four sizes,
+  real cluster selection, Delhi/context/search/follow/overview, camera/hazard and
+  Offline flows. Authorized HD/terrain and protected credentials survived reload/
+  restart; original credential bytes stayed unchanged. Existing warnings remain.
+- Benchmarked full 6,374 references and the explicitly synthetic 350-aircraft
+  fixture with other layers. Actual measurements, screenshots and limits are in
+  docs/STEP23-REVIEW.md and STEP23-MEASUREMENTS.json. Reconciled Windows ZIP rebuilt;
+  final docs preserve all 420 native-tested runtime/wheel/launcher members.
+- No push, tag, publication or work beyond Step 23. Existing library work remains
+  uncommitted and explicitly disclosed in the release source-state manifest.

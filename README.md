@@ -1,12 +1,14 @@
 # ATLAS
 
-Optional **[Global Intelligence Layers](docs/GLOBAL-LAYERS.md)** now add sourced
-airport and port reference markers, official NPS camera links and opt-in NASA
-natural-event metadata. Open Layers → Global intelligence layers. The original
-four active tracking/weather layers and configured Windows port 8002 are preserved.
-See [verification and limits](docs/GLOBAL-LAYERS-REVIEW.md).
+**[Step 23 — Global Intelligence Experience](docs/STEP23-REVIEW.md)** connects
+one local search, nearby source-linked information, the existing Inspector and
+zoom-dependent airport/port/camera clustering. Open Global search or Layers.
+Existing tracking, modes, quotas, DPAPI, HD restrictions and port 8002 are preserved.
+The Windows ZIP includes an explicit source-state manifest for the separately
+preserved uncommitted library work. See [release notes](docs/RELEASE-STEP23.md),
+[source assessment](docs/STEP23-SOURCES.md) and [audit](docs/STEP23-AUDIT.md).
 
-## v0.2.0 Windows Local Preview (after Step 21)
+## v0.2.0 Windows Local Preview (after Step 23)
 
 The current app focuses on **aircraft, satellites, earthquakes and weather**.
 Ships/Vessels controls, status, search/analytics rows and history are removed.
