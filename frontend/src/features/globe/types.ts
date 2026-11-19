@@ -68,6 +68,7 @@ export type GlobeHandle = {
   destroy: () => void
 }
 export type GlobeOptions = {
+  reducedMotion?: () => boolean
   onGlobalSelect?: (id: string | null) => void
   onDeselect?: () => void
   onFollowStop?: (message: string) => void

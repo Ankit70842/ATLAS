@@ -3,7 +3,12 @@ import { telemetryStore, validPoint } from '../globe/telemetry'
 import { useDataMode } from '../intelligence/DataModeContext'
 import type { Location } from '../search/locations'
 import { GlobalContext } from './GlobalContext'
-import { inArea, readExplorePreferences, type ExploreIndex } from './explore'
+import {
+  distanceKm,
+  inArea,
+  readExplorePreferences,
+  type ExploreIndex,
+} from './explore'
 import type { GlobalItem, GlobalSnapshot } from './model'
 
 export function GlobalProvider({ children }: { children: ReactNode }) {
@@ -157,6 +162,16 @@ export function GlobalProvider({ children }: { children: ReactNode }) {
         locate: (item) => {
           setSelected(item.id)
           setEnabled((s) => ({ ...s, [item.kind]: true }))
+          setContext((current) =>
+            current && distanceKm(current, item) <= 200
+              ? current
+              : {
+                  name: item.name,
+                  latitude: item.latitude,
+                  longitude: item.longitude,
+                },
+          )
+          setArea({ latitude: item.latitude, longitude: item.longitude })
           setFocus({ ...item })
           window.dispatchEvent(new Event('atlas-reference-selected'))
         },

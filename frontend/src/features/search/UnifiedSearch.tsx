@@ -261,6 +261,21 @@ export function UnifiedSearch({
         Look up additional place names
       </button>
       {notice && <p role="status">{notice}</p>}
+      <p className="panel-footnote">
+        Optional place lookup:{' '}
+        <a href="https://opencagedata.com" target="_blank" rel="noreferrer">
+          OpenCage
+        </a>{' '}
+        /{' '}
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noreferrer"
+        >
+          © OpenStreetMap contributors
+        </a>{' '}
+        · development/testing only.
+      </p>
     </div>
   )
 }

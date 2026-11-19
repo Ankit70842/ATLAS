@@ -195,6 +195,9 @@ export async function createGlobe(
             : null,
       }
       onTelemetry(data)
+      // The existing 200 ms telemetry throttle also keeps reference decluttering
+      // in step with follow-camera zoom and motion, without a per-frame scan.
+      refreshGlobal()
     }
     const schedule = () => {
       if (telemetryTimer === undefined)
@@ -313,7 +316,7 @@ export async function createGlobe(
                 reference.latitude,
                 Math.max(2000, camera.positionCartographic.height * 0.3),
               ),
-              duration: 0.6,
+              duration: options.reducedMotion?.() ? 0 : 0.6,
             })
           }
           break

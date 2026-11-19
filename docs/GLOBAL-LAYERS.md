@@ -1,3 +1,12 @@
+# Step 23 supersedes the original expansion UI
+
+For current search, clustering, camera coverage and release verification see
+[Step 23](STEP23-REVIEW.md). The historical description below records the first
+expansion. Its 400-entry area UI and 22-link-only camera scope have been superseded.
+The legacy base-catalog generator alone does not reproduce Step 23 enrichment;
+review the pinned enriched snapshot and source hashes in STEP23-SOURCES.md before
+a deliberate refresh.
+
 # Global Intelligence Layers
 
 Implemented 2026-11-19. Optional reference overlays complement the four existing

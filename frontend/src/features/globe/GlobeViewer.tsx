@@ -278,6 +278,7 @@ export function GlobeViewer({
         if (controller.signal.aborted || !container.current) return null
         return createGlobe(container.current, {
           signal: controller.signal,
+          reducedMotion: () => motion.current,
           onGlobalSelect: (id) => {
             globalRef.current?.select(id)
             selectRef.current?.()
