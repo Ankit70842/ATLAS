@@ -122,6 +122,18 @@ export function useSatelliteState() {
       setLoading(false)
     }
   }, [enabled, activeTab, load, historical])
+  useEffect(() => {
+    const focus = timeline?.history?.focus
+    if (
+      !historical ||
+      !timeline?.history?.archive ||
+      focus?.category !== 'satellite'
+    )
+      return
+    // Run after the existing live-loader reset on this timeline transition.
+    const timer = setTimeout(() => select(focus.object_id), 0)
+    return () => clearTimeout(timer)
+  }, [historical, timeline?.history])
   const total = historical ? timeline.predictions : (snapshot?.objects ?? [])
   // Simulated demo timestamps use a historical date; network age uses receipt time.
   const positionStale =

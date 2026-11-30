@@ -53,6 +53,20 @@ export function GlobeViewer({
   onCancelRegion?: () => void
 }) {
   const global = useGlobalLayers()
+  const eventTimeline = useTimeline()?.clock
+  const setEventClock = global?.news?.setClock
+  useEffect(() => {
+    setEventClock?.(
+      eventTimeline?.mode === 'historical'
+        ? { at: eventTimeline.at, start: eventTimeline.start }
+        : null,
+    )
+  }, [
+    eventTimeline?.mode,
+    eventTimeline?.at,
+    eventTimeline?.start,
+    setEventClock,
+  ])
   const globalRef = useRef(global)
   useEffect(() => {
     globalRef.current = global

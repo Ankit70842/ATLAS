@@ -3,6 +3,7 @@ import type { CameraEntry, Place } from '../global/explore'
 import { normalized } from '../global/explore'
 import { parseCoordinates, type Location } from './locations'
 import type { Result } from './investigation'
+import { categories, type WorldEvent } from '../events/model'
 export type SearchRow = {
   id: string
   group: string
@@ -13,14 +14,26 @@ export type SearchRow = {
   reference?: GlobalItem
   intelligence?: Result
   directory?: CameraEntry
+  event?: WorldEvent
 }
 export function buildSearchIndex(
   catalog: GlobalItem[],
   places: Place[],
   cameras: CameraEntry[],
   intelligence: Result[],
+  events: WorldEvent[] = [],
 ): SearchRow[] {
   const rows: SearchRow[] = [
+    ...events.map((e) => ({
+      id: e.id,
+      group: 'Reported world events',
+      label: e.title,
+      detail: `${categories[e.category]} · ${e.location_name ?? 'Unlocated'} · ${e.geo_precision} · ${e.provider} · publication: ${e.published_at ?? 'unknown'}`,
+      text: normalized(
+        `${e.title} ${e.category} ${e.location_name ?? ''} ${e.country ?? ''} ${e.provider}`,
+      ),
+      event: e,
+    })),
     ...places.map((p) => ({
       id: p.id,
       group: 'Locations',

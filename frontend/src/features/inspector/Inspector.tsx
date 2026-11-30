@@ -1,6 +1,8 @@
+import { SaveObject } from '../library/SaveObject'
 import { useEffect } from 'react'
 import { useGlobalLayers } from '../global/GlobalContext'
 import { GlobalDetails } from '../global/GlobalPanel'
+import { EventDetails } from '../events/EventDetails'
 import { ExploreContext } from '../global/ExploreContext'
 import type { Result } from '../search/investigation'
 import { TrackingControls } from './TrackingControls'
@@ -24,6 +26,7 @@ function InspectorDetails({
 }: {
   state?: InspectorState
 }) {
+  const historical = useTimeline()?.clock.mode === 'historical'
   const seismic = useSeismic()
   const weather = useWeather()
   const data = useAircraft()
@@ -74,16 +77,18 @@ function InspectorDetails({
         : obj.source === 'adsblol'
           ? 'adsb.lol contributors - ODbL 1.0'
           : 'The OpenSky Network',
-      Freshness:
-        observationStale(obj, data.now) ||
-        data.snapshot?.stale ||
-        data.snapshot?.source.status === 'error'
+      Freshness: historical
+        ? 'Saved/retained historical observation; not current live data'
+        : observationStale(obj, data.now) ||
+            data.snapshot?.stale ||
+            data.snapshot?.source.status === 'error'
           ? 'Stale observation'
           : 'Recent observation (may be delayed)',
     }
     return (
       <div className="inspector-content aircraft-details">
         <h3>{obj.name}</h3>
+        <SaveObject object={obj} />
         <TrackingControls
           kind="aircraft"
           object={obj}
@@ -229,7 +234,8 @@ export function InspectorContent({
         : null
   const hasSelection =
     seismic?.selected || satellites?.selected || aircraft?.selected
-  const selectionKey = global?.selection?.id ?? selected?.id ?? ''
+  const selectionKey =
+    global?.news?.selected?.id ?? global?.selection?.id ?? selected?.id ?? ''
   useEffect(() => {
     for (const pane of document.querySelectorAll<HTMLElement>(
       '.inspector, .inspector-dialog .dialog-body',
@@ -243,6 +249,8 @@ export function InspectorContent({
       v.object.id === obj?.id &&
       v.object.observed_at === obj?.observed_at,
   )
+  if (global?.news?.selected)
+    return <EventDetails event={global.news.selected} />
   if (
     global?.context &&
     !hasSelection &&

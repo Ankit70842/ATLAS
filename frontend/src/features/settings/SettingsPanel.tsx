@@ -1,3 +1,4 @@
+import { StorageControls } from '../library/StorageControls'
 import type { Preferences } from '../../lib/preferences'
 import { useState } from 'react'
 
@@ -23,6 +24,7 @@ export function SettingsPanel({
   const [token, setToken] = useState('')
   return (
     <div className="settings-panel">
+      <StorageControls />
       <p className="panel-intro">
         Make this workspace yours. Preferences stay in this browser.
       </p>

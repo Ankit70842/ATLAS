@@ -76,11 +76,7 @@ def test_watchlists_investigations_revision_clear_and_retention(tmp_path):
     assert again.lists()[0]["entries"][0]["last_known"]["object"]["id"] == "abc123"
     data = again.investigations()[0]
     assert data["notes"] == saved.notes and data["region"]["west"] == -99
-    update = (
-        Investigation(**{**data, "title": "Renamed", "revision": 1, "id": None})
-        if False
-        else saved.model_copy(update={"title": "Renamed", "revision": 1})
-    )
+    update = saved.model_copy(update={"title": "Renamed", "revision": 1})
     again.save_investigation(update, identifier)
     with pytest.raises(LibraryError, match="changed"):
         again.save_investigation(update, identifier)
@@ -179,6 +175,14 @@ def test_api_boundaries_pagination_and_saved_history(isolated_library):
             history["archive"]
             and not history["demo"]
             and len(history["observations"]) == 105
+        )
+        anchored = client.get(
+            "/api/v1/library/history",
+            params={"before": page[-1]["record_id"]},
+            headers=headers,
+        ).json()
+        assert anchored["observations"] and all(
+            r["record_id"] < page[-1]["record_id"] for r in anchored["observations"]
         )
         assert (
             client.put(

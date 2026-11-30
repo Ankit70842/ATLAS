@@ -11,6 +11,7 @@ import {
 } from 'cesium'
 import { globalColors, globalNames, type GlobalItem } from '../global/model'
 import { clusterGlobal, type GlobalView } from './globalClusters'
+import { eventColors, eventSymbols } from '../events/model'
 export function createGlobalLayer(
   entities: EntityCollection,
   render: () => void,
@@ -87,7 +88,9 @@ export function createGlobalLayer(
               : Color.fromCssColorString(
                   item.kind === 'hazards'
                     ? hazardColor
-                    : globalColors[item.kind],
+                    : item.event
+                      ? eventColors[item.event.category]
+                      : globalColors[item.kind],
                 ),
           )
           entity.point!.outlineColor = new ConstantProperty(
@@ -95,7 +98,11 @@ export function createGlobalLayer(
           )
           entity.point!.outlineWidth = new ConstantProperty(selected ? 2 : 1)
           entity.label!.text = new ConstantProperty(
-            cluster ? String(marker.items.length) : item.name,
+            cluster
+              ? String(marker.items.length)
+              : item.event
+                ? `${eventSymbols[item.event.category]} ${item.name} · approximate ${item.event.geo_precision}`
+                : item.name,
           )
           entity.label!.show = new ConstantProperty(
             cluster || selected || id === hovered,

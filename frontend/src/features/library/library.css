@@ -1,0 +1,93 @@
+﻿.library-panel {
+  min-width: 0;
+}
+.library-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: 12px;
+}
+.library-tabs [aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.library-content {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.library-panel label,
+.library-panel form {
+  display: grid;
+  gap: 6px;
+  margin-block: 10px;
+}
+.library-panel input:not([type='checkbox']),
+.library-panel textarea,
+.library-panel select {
+  width: 100%;
+  min-width: 0;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+}
+.library-panel textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+.library-panel p,
+.library-storage p {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.library-item {
+  margin-block: 14px;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+.library-entry {
+  margin-block: 10px;
+  padding: 8px;
+  background: #ffffff04;
+}
+.library-panel .button {
+  margin: 3px 4px 3px 0;
+  font-size: 11px;
+}
+.library-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.library-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.library-table td,
+.library-table th {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.library-table small {
+  display: block;
+  max-width: 270px;
+}
+.library-notes,
+.storage-path {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.library-storage {
+  margin-block: 12px;
+}
+.library-storage summary {
+  cursor: pointer;
+}
+.library-storage select {
+  max-width: 100%;
+}

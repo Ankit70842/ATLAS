@@ -1,7 +1,10 @@
-﻿import { TrackingControls } from './TrackingControls'
+﻿import { SaveObject } from '../library/SaveObject'
+import { useTimeline } from '../timeline/useTimeline'
+import { TrackingControls } from './TrackingControls'
 import { useSatellites } from '../intelligence/useSatellites'
 
 export function SatelliteInspector() {
+  const timeline = useTimeline()
   const data = useSatellites()
   if (!data?.selected) return null
   const obj = data.selection
@@ -34,19 +37,22 @@ export function SatelliteInspector() {
     Prediction: data.snapshot?.source.demo
       ? 'DEMO — historical reference orbit, simulated UTC time; never live'
       : 'SGP4 calculated position, not observed telemetry',
-    Freshness: data.snapshot?.source.demo
-      ? 'Historical elements; simulated clock, not current freshness'
-      : data.positionStale
-        ? 'Position update delayed/unavailable'
-        : detail.element_stale ||
-            data.snapshot?.stale ||
-            data.snapshot?.source.status === 'error'
-          ? 'Stale orbital elements; prediction accuracy reduced'
-          : 'Recent elements; prediction accuracy not guaranteed',
+    Freshness: timeline?.history?.archive
+      ? 'Saved historical prediction; not observed telemetry or current data'
+      : data.snapshot?.source.demo
+        ? 'Historical elements; simulated clock, not current freshness'
+        : data.positionStale
+          ? 'Position update delayed/unavailable'
+          : detail.element_stale ||
+              data.snapshot?.stale ||
+              data.snapshot?.source.status === 'error'
+            ? 'Stale orbital elements; prediction accuracy reduced'
+            : 'Recent elements; prediction accuracy not guaranteed',
   }
   return (
     <div className="inspector-content aircraft-details">
       <h3>{obj.name}</h3>
+      <SaveObject object={obj} />
       <TrackingControls
         kind="satellite"
         object={obj}

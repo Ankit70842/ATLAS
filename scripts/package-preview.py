@@ -29,6 +29,10 @@ REQUIRED_RELEASE_FILES = (
     "backend/app/local_access.py",
     "backend/app/api/local_ion.py",
     "backend/app/intelligence/satellite-demo.json",
+    "backend/app/api/library.py",
+    "backend/app/library/__init__.py",
+    "backend/app/library/models.py",
+    "backend/app/library/store.py",
     "backend/app/intelligence/aircraft_regions.py",
     "backend/app/intelligence/aircraft_quota.py",
     "backend/app/intelligence/adsblol.py",
@@ -164,6 +168,9 @@ def collect_files(root: Path) -> dict[str, bytes]:
         "docs/STEP18-MEASUREMENTS.json",
         "docs/STEP19-REVIEW.md",
         "docs/STEP19-MEASUREMENTS.json",
+        "docs/STEP22-REVIEW.md",
+        "docs/STEP22-PROVIDERS.md",
+        "docs/STEP22-MEASUREMENTS.json",
         "docs/STEP21-DIAGNOSIS.md",
         "docs/STEP21-REVIEW.md",
         "docs/STEP21-MEASUREMENTS.json",
@@ -185,6 +192,8 @@ def collect_files(root: Path) -> dict[str, bytes]:
     for path in sorted((root / "docs/screenshots").glob("step18-*.png")):
         files[path.relative_to(root).as_posix()] = path.read_bytes()
     for path in sorted((root / "docs/screenshots").glob("step19-*.png")):
+        files[path.relative_to(root).as_posix()] = path.read_bytes()
+    for path in sorted((root / "docs/screenshots").glob("step22-*.png")):
         files[path.relative_to(root).as_posix()] = path.read_bytes()
     for path in sorted((root / "docs/screenshots").glob("step21-*.png")):
         files[path.relative_to(root).as_posix()] = path.read_bytes()

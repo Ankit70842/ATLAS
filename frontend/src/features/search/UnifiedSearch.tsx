@@ -33,8 +33,15 @@ export function UnifiedSearch({
     [global.catalog, global.snapshots.hazards, mode],
   )
   const referenceIndex = useMemo(
-    () => buildSearchIndex(catalog, global.places, global.cameras, []),
-    [catalog, global.places, global.cameras],
+    () =>
+      buildSearchIndex(
+        catalog,
+        global.places,
+        global.cameras,
+        [],
+        global.news?.filtered,
+      ),
+    [catalog, global.places, global.cameras, global.news?.filtered],
   )
   const index = useMemo(
     () => [...referenceIndex, ...buildSearchIndex([], [], [], intelligence)],
@@ -54,7 +61,8 @@ export function UnifiedSearch({
   ]
   const groups = [...new Set(displayed.map((r) => r.group))]
   function select(row: SearchRow) {
-    if (row.reference) global.locate(row.reference)
+    if (row.event) global.openEvent?.(row.event, true)
+    else if (row.reference) global.locate(row.reference)
     else if (row.intelligence) onResultSelect?.(row.intelligence)
     else if (row.location) onSelect?.(row.location)
   }

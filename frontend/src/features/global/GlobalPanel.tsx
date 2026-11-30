@@ -9,6 +9,7 @@ import {
   type GlobalKind,
 } from './model'
 import './global.css'
+import { EventFeed } from '../events/EventFeed'
 
 export function GlobalDetails({ item }: { item: GlobalItem }) {
   const hazardSnapshot = useGlobalLayers()?.snapshots.hazards
@@ -144,17 +145,23 @@ export function GlobalPanel() {
         />
         <span style={{ color: globalColors[kind] }}>{globalNames[kind]}</span>
         <small>
-          {global.snapshots[kind]?.items.length ?? 0} catalog records
+          {kind === 'events'
+            ? `${global.news?.items.length ?? 0} retained reports · ${global.news?.filtered.filter((e) => e.location).length ?? 0} mapped`
+            : `${global.snapshots[kind]?.items.length ?? 0} catalog records`}
         </small>
       </label>
       {global.enabled[kind] && (
         <p role="status">
-          {global.loading[kind]
-            ? 'Loading…'
-            : global.errors[kind] ||
-              global.snapshots[kind]?.error ||
-              global.snapshots[kind]?.status ||
-              'Not loaded'}
+          {kind === 'events'
+            ? global.news?.loading
+              ? 'Loading bounded metadata…'
+              : global.news?.error || global.news?.snapshot.status
+            : global.loading[kind]
+              ? 'Loading…'
+              : global.errors[kind] ||
+                global.snapshots[kind]?.error ||
+                global.snapshots[kind]?.status ||
+                'Not loaded'}
         </p>
       )}
     </div>
@@ -165,6 +172,8 @@ export function GlobalPanel() {
       {row('airports')}
       {row('ports')}
       <h3>World events</h3>
+      {row('events')}
+      <EventFeed />
       {row('hazards')}
       {global.enabled.hazards && (
         <>

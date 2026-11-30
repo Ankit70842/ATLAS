@@ -72,7 +72,7 @@ export function clusterGlobal(
       continue
     }
     const longitude = ((item.longitude + 180) % 360) - 180
-    const key = `${item.kind}:${step}:${Math.floor((item.latitude + 90) / step)}:${Math.floor((longitude + 180) / step)}`
+    const key = `${item.kind}:${item.event?.category ?? ''}:${step}:${Math.floor((item.latitude + 90) / step)}:${Math.floor((longitude + 180) / step)}`
     const list = buckets.get(key)
     if (list) list.push(item)
     else buckets.set(key, [item])

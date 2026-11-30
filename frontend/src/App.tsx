@@ -1,3 +1,5 @@
+import { LibraryPanel } from './features/library/LibraryPanel'
+import type { IntelligenceObject } from './features/intelligence/api'
 import { useGlobalLayers } from './features/global/GlobalContext'
 import { useDataMode } from './features/intelligence/DataModeContext'
 import { DataModeProvider } from './features/intelligence/DataModeProvider'
@@ -39,7 +41,8 @@ import {
   type Location,
 } from './features/search/locations'
 
-type Overlay = 'search' | 'settings' | 'layers' | 'navigation' | 'region' | null
+type Overlay =
+  'search' | 'settings' | 'layers' | 'navigation' | 'region' | 'library' | null
 
 export default function App() {
   return (
@@ -94,6 +97,39 @@ function Dashboard() {
   }
   const [overlay, setOverlay] = useState<Overlay>(null)
 
+  useEffect(() => {
+    const open = () => setOverlay('library')
+    window.addEventListener('atlas-open-library', open)
+    return () => window.removeEventListener('atlas-open-library', open)
+  }, [])
+  function openSavedObject(obj: IntelligenceObject, historical: boolean) {
+    aircraft?.select(null)
+    satellites?.select(null)
+    seismic?.select(null)
+    if (obj.aircraft) {
+      aircraft?.toggle(true)
+      aircraft?.select(`${obj.source}/${obj.id}`)
+    }
+    if (obj.satellite) {
+      satellites?.toggle(true)
+      satellites?.select(obj.id)
+      satellites?.focus(obj)
+    }
+    setLocation({
+      name: obj.name,
+      latitude: obj.latitude,
+      longitude: obj.longitude,
+      focusOnly: true,
+    })
+    setResultNotice(
+      historical
+        ? 'Saved historical data. Satellite positions are predictions; gaps are not filled.'
+        : 'Selected from current loaded data.',
+    )
+    setSection('Global View')
+    setInspectorOpen(true)
+    setOverlay(null)
+  }
   const [location, setLocation] = useState<Location | null>(null)
   const [recents, setRecents] = useState<Location[]>(() =>
     typeof window === 'undefined' ? [] : readLocations('atlas.recents.v1'),
@@ -220,6 +256,7 @@ function Dashboard() {
       onSettings={() => openOverlay('settings')}
       onLayers={() => openOverlay('layers')}
       onAnalytics={() => openOverlay('region')}
+      onLibrary={() => openOverlay('library')}
       onCollapse={() =>
         update({ ...preferences, sidebar: compact ? 'expanded' : 'compact' })
       }
@@ -421,6 +458,29 @@ function Dashboard() {
               setRegionFocus((value) => value + 1)
               setOverlay(null)
             }}
+          />
+        </Modal>
+      )}
+      {overlay === 'library' && (
+        <Modal
+          title="Saved tracking library"
+          className="search-dialog"
+          onClose={() => setOverlay(null)}
+        >
+          <LibraryPanel
+            selected={aircraft?.selection ?? satellites?.selection ?? null}
+            region={
+              region ??
+              (aircraft?.snapshot?.aircraft_region
+                ? {
+                    south: aircraft.snapshot.aircraft_region.south,
+                    north: aircraft.snapshot.aircraft_region.north,
+                    west: aircraft.snapshot.aircraft_region.west,
+                    east: aircraft.snapshot.aircraft_region.east,
+                  }
+                : null)
+            }
+            onObject={openSavedObject}
           />
         </Modal>
       )}

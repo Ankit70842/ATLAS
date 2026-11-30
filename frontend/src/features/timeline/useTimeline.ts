@@ -13,6 +13,7 @@ export type Timeline = {
   setSatelliteEnabled: (value: boolean) => void
   eventWindow: number
   setEventWindow: (value: number) => void
+  restore?: (history: History) => void
   load: (demo: boolean) => void
   live: () => void
   seek: (at: number) => void

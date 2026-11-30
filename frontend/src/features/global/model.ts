@@ -1,4 +1,5 @@
-export type GlobalKind = 'airports' | 'ports' | 'hazards' | 'cameras'
+import type { WorldEvent } from '../events/model'
+export type GlobalKind = 'airports' | 'ports' | 'hazards' | 'cameras' | 'events'
 export type GlobalItem = {
   id: string
   name: string
@@ -19,6 +20,7 @@ export type GlobalItem = {
   camera_type?: string
   availability?: string
   validated_at?: string
+  event?: WorldEvent
 }
 export type GlobalSnapshot = {
   items: GlobalItem[]
@@ -38,12 +40,14 @@ export const globalNames: Record<GlobalKind, string> = {
   ports: 'Ports',
   hazards: 'Natural hazards',
   cameras: 'Public cameras',
+  events: 'World events',
 }
 export const globalColors: Record<GlobalKind, string> = {
   airports: '#9cc9ff',
   ports: '#74ddc2',
   hazards: '#ffb568',
   cameras: '#c2b4e8',
+  events: '#a8bfd5',
 }
 export function safeSourceUrl(url: string): string | undefined {
   try {

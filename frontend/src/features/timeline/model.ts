@@ -11,6 +11,8 @@ export type Observation = {
   ingested_at: string | null
 }
 export type History = {
+  archive?: boolean
+  focus?: { category: string; source: string; object_id: string }
   observations: Observation[]
   events: SeismicEvent[]
   weather: WeatherResponse | null

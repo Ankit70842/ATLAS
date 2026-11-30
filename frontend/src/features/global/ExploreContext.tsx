@@ -9,6 +9,7 @@ import type { Result } from '../search/investigation'
 import { useGlobalLayers } from './GlobalContext'
 import { globalNames } from './model'
 import { nearby } from './explore'
+import { distanceKm } from './explore'
 
 export function ExploreContext({
   onResult,
@@ -124,6 +125,39 @@ export function ExploreContext({
             this does not mean no activity.
           </p>
         )}
+      </details>
+      <details>
+        <summary>Nearby reported events (cached; approximate)</summary>
+        <ul className="global-results">
+          {global.news?.filtered
+            .filter(
+              (e) =>
+                e.location &&
+                e.geo_precision !== 'country centroid' &&
+                distanceKm(e.location, context) <= 200,
+            )
+            .slice(0, 12)
+            .map((e) => (
+              <li key={e.id}>
+                <button
+                  className="text-button"
+                  onClick={() => global.openEvent?.(e, true)}
+                >
+                  {e.title}
+                </button>
+                <small>
+                  {e.provider} · {e.geo_precision} · publication:{' '}
+                  {e.published_at ?? 'unknown'} · discovered:{' '}
+                  {e.discovered_at ?? 'unknown'}
+                </small>
+              </li>
+            ))}
+        </ul>
+        <p>
+          Only source-associated locations within 200 km. Country centroids and
+          unlocated mentions are excluded. Enable World events to load reports;
+          opening this panel makes no request.
+        </p>
       </details>
       <details>
         <summary>Aircraft coverage in this region</summary>

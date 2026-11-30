@@ -125,6 +125,21 @@ export function useAircraftState() {
     setEnabled(value)
     if (!value) select(null)
   }
+  useEffect(() => {
+    const focus = timeline?.history?.focus
+    if (
+      !historical ||
+      !timeline?.history?.archive ||
+      focus?.category !== 'aircraft'
+    )
+      return
+    // Run after the existing live-loader reset on this timeline transition.
+    const timer = setTimeout(
+      () => select(`${focus.source}/${focus.object_id}`),
+      0,
+    )
+    return () => clearTimeout(timer)
+  }, [historical, timeline?.history])
   const total = useMemo(
     () =>
       selectedTime !== null

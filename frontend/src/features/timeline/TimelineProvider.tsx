@@ -2,6 +2,7 @@ import { useDataMode } from '../intelligence/DataModeContext'
 import { dataRequest } from '../intelligence/dataClient'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
+  observationsAt,
   advance,
   historyRequest,
   seek,
@@ -50,6 +51,16 @@ export function TimelineProvider({ children }: { children: ReactNode }) {
     }, 0)
     return () => clearTimeout(timer)
   }, [dataMode])
+  useEffect(() => {
+    const clear = () => {
+      request.current?.abort()
+      setHistory(null)
+      setPrediction(null)
+      setClock((c) => ({ ...c, mode: 'live', at: Date.now(), playing: false }))
+    }
+    window.addEventListener('atlas-library-cleared', clear)
+    return () => window.removeEventListener('atlas-library-cleared', clear)
+  }, [])
   async function load(demo: boolean) {
     request.current?.abort()
     const controller = new AbortController()
@@ -110,7 +121,7 @@ export function TimelineProvider({ children }: { children: ReactNode }) {
   const historical = clock.mode === 'historical'
   const demo = history?.demo ?? false
   useEffect(() => {
-    if (!historical || !visible || !satelliteEnabled) return
+    if (!historical || !visible || !satelliteEnabled || history?.archive) return
     const controller = new AbortController()
     let deadline: ReturnType<typeof setTimeout> | undefined
     // Scrubs coalesce; playback is bounded to one local calculation per second.
@@ -162,7 +173,7 @@ export function TimelineProvider({ children }: { children: ReactNode }) {
       clearTimeout(deadline)
       controller.abort()
     }
-  }, [historical, clock.at, demo, visible, satelliteEnabled])
+  }, [historical, clock.at, demo, visible, satelliteEnabled, history?.archive])
   return (
     <TimelineContext.Provider
       value={{
@@ -175,13 +186,42 @@ export function TimelineProvider({ children }: { children: ReactNode }) {
         predictionError,
         setSatelliteEnabled,
         predictionPending:
+          !history?.archive &&
           historical &&
           satelliteEnabled &&
           (prediction?.at !== clock.at || prediction?.demo !== demo),
-        predictions:
-          prediction?.at === clock.at && prediction.demo === demo
+        predictions: history?.archive
+          ? observationsAt(history, 'satellite', clock.at)
+          : prediction?.at === clock.at && prediction.demo === demo
             ? prediction.objects
             : [],
+        restore: (saved) => {
+          if (!saved.start || !saved.end) return
+          request.current?.abort()
+          setLoading(false)
+          setError('')
+          setPredictionError('')
+          setHistory({
+            ...saved,
+            focus: saved.observations[0]
+              ? {
+                  category: saved.observations[0].object.category,
+                  source: saved.observations[0].object.source,
+                  object_id: saved.observations[0].object.id,
+                }
+              : undefined,
+          })
+          setClock((c) => ({
+            ...c,
+            mode: 'historical',
+            start: utc(saved.start!),
+            end: utc(saved.end!),
+            at: saved.observations[0]
+              ? utc(saved.observations[0].object.observed_at)
+              : utc(saved.start!),
+            playing: false,
+          }))
+        },
         load: (demo) => {
           void load(demo)
         },

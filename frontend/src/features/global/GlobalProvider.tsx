@@ -10,6 +10,8 @@ import {
   type ExploreIndex,
 } from './explore'
 import type { GlobalItem, GlobalSnapshot } from './model'
+import { useEvents } from '../events/useEvents'
+import { eventMarker, type WorldEvent } from '../events/model'
 
 export function GlobalProvider({ children }: { children: ReactNode }) {
   const mode = useDataMode()?.mode ?? 'offline'
@@ -29,6 +31,12 @@ export function GlobalProvider({ children }: { children: ReactNode }) {
   const [focus, setFocus] = useState<GlobalItem | null>(null)
   const [context, setContext] = useState<Location | null>(null)
   const [area, setArea] = useState({ latitude: 47, longitude: 8 })
+  const news = useEvents(enabled.events, area)
+  const eventMarkers = useMemo(
+    () =>
+      news.filtered.map(eventMarker).filter((i): i is GlobalItem => i !== null),
+    [news.filtered],
+  )
   const [regionOnly, setRegionOnly] = useState(false)
   const [hazardCategory, setHazardCategory] = useState('all')
   useEffect(() => {
@@ -115,8 +123,12 @@ export function GlobalProvider({ children }: { children: ReactNode }) {
     [index, indexStatus, hazards, error, mode],
   )
   const available = useMemo(
-    () => [...index.items, ...(mode === 'demo' ? [] : (hazards?.items ?? []))],
-    [index, hazards, mode],
+    () => [
+      ...index.items,
+      ...(mode === 'demo' ? [] : (hazards?.items ?? [])),
+      ...eventMarkers,
+    ],
+    [index, hazards, mode, eventMarkers],
   )
   const visible = useMemo(
     () =>
@@ -130,10 +142,28 @@ export function GlobalProvider({ children }: { children: ReactNode }) {
       ),
     [available, enabled, regionOnly, area, hazardCategory],
   )
-  const selection = available.find((i) => i.id === selected) ?? null
+  const selection =
+    available.find((i) => i.id === selected) ??
+    (selected && news.selected ? eventMarker(news.selected) : null)
   return (
     <GlobalContext.Provider
       value={{
+        news,
+        openEvent: (event: WorldEvent, fly = false) => {
+          news.select(event)
+          const marker = eventMarker(event)
+          setSelected(marker?.id ?? null)
+          if (marker && fly) {
+            setFocus({ ...marker })
+            setArea(marker)
+            setContext({
+              name: `${event.location_name ?? event.title} (approximate)`,
+              latitude: marker.latitude,
+              longitude: marker.longitude,
+            })
+          }
+          window.dispatchEvent(new Event('atlas-reference-selected'))
+        },
         enabled,
         snapshots,
         loading: { hazards: loading },
@@ -158,8 +188,12 @@ export function GlobalProvider({ children }: { children: ReactNode }) {
             setArea(t.focus)
         },
         refreshHazards: () => setRevision((s) => s + 1),
-        select: setSelected,
+        select: (id) => {
+          setSelected(id)
+          news.select(id ? (news.items.find((e) => e.id === id) ?? null) : null)
+        },
         locate: (item) => {
+          news.select(item.event ?? null)
           setSelected(item.id)
           setEnabled((s) => ({ ...s, [item.kind]: true }))
           setContext((current) =>
@@ -176,6 +210,7 @@ export function GlobalProvider({ children }: { children: ReactNode }) {
           window.dispatchEvent(new Event('atlas-reference-selected'))
         },
         explore: (point) => {
+          news.select(null)
           setContext(point)
           setArea(point)
           setEnabled((s) => ({ ...s, airports: true }))

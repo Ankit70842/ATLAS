@@ -389,3 +389,30 @@ it('keeps history controls collapsed until requested and exposes compact scrub/p
   )
   expect(vi.getTimerCount()).toBe(0)
 })
+
+it('restores saved aircraft selection, keeps archived satellite samples distinct and clears deleted history', async () => {
+  const archived = {
+    ...history,
+    archive: true,
+    observations: [history.observations[0]],
+  }
+  await act(async () => timeline.restore!(archived))
+  await act(async () => aircraft.toggle(true))
+  await act(async () => satellites.toggle(true))
+  await act(async () => vi.advanceTimersByTime(300))
+  expect(timeline.clock.mode).toBe('historical')
+  expect(aircraft.selection?.id).toBe(aircraftFixture.id)
+  expect(satellites.visible).toEqual([])
+  expect(
+    vi
+      .mocked(fetch)
+      .mock.calls.every(
+        ([url]) => !String(url).includes('/timeline/satellites'),
+      ),
+  ).toBe(true)
+  await act(async () =>
+    window.dispatchEvent(new Event('atlas-library-cleared')),
+  )
+  expect(timeline.history).toBeNull()
+  expect(timeline.clock.mode).toBe('live')
+})

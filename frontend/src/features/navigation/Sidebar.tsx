@@ -10,6 +10,7 @@ export function Sidebar({
   onSettings,
   onLayers,
   onAnalytics,
+  onLibrary,
   onCollapse,
   mobile = false,
 }: {
@@ -19,6 +20,7 @@ export function Sidebar({
   onSearch: () => void
   onSettings: () => void
   onLayers: () => void
+  onLibrary?: () => void
   onAnalytics?: () => void
   onCollapse: () => void
   mobile?: boolean
@@ -50,6 +52,7 @@ export function Sidebar({
       action: () => onNavigate('Bookmarks'),
       active: section === 'Bookmarks',
     },
+    { name: 'Saved library', icon: 'bookmark', action: () => onLibrary?.() },
     { name: 'Settings', icon: 'settings', action: onSettings },
   ]
   return (

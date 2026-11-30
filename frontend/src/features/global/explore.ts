@@ -25,7 +25,7 @@ export function normalized(value: string) {
     .trim()
 }
 export function distanceKm(
-  a: Location,
+  a: { latitude: number; longitude: number },
   b: { latitude: number; longitude: number },
 ) {
   const rad = Math.PI / 180
@@ -76,8 +76,15 @@ export function readExplorePreferences() {
       ports: data.ports === true,
       hazards: data.hazards === true,
       cameras: data.cameras === true,
+      events: data.events === true,
     }
   } catch {
-    return { airports: false, ports: false, hazards: false, cameras: false }
+    return {
+      airports: false,
+      ports: false,
+      hazards: false,
+      cameras: false,
+      events: false,
+    }
   }
 }
