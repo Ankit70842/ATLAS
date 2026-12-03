@@ -6,6 +6,8 @@ Explore aircraft, satellite orbits, natural hazards, and global places in one ma
 
 **React · TypeScript · CesiumJS · FastAPI · Python · SQLite**
 
+**Try it locally:** [Windows setup guide](docs/LOCAL-PREVIEW.md) · Demo mode and bundled imagery work without API credentials.
+
 ![ATLAS globe workspace](docs/screenshots/step23-global.png)
 
 ## What you can do
